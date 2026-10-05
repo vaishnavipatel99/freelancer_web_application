@@ -1,0 +1,74 @@
+const mongoose = require("mongoose");
+
+const OrderSchema = new mongoose.Schema(
+  {
+    clientId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Client",
+      required: true,
+    },
+
+    freelancerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Freelancer",
+      required: true,
+    },
+
+    serviceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Service",
+      required: true,
+    },
+
+    amount: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
+    requirements: {
+      type: [String],
+      default: [],
+    },
+
+    status: {
+      type: String,
+      enum: [
+        "Pending Payment",
+        "Paid",
+        "In Progress",
+        "Delivered",
+        "Revision Requested",
+        "Delivered Again",
+        "Completed",
+        "Cancelled",
+      ],
+      default: "Pending Payment",
+    },
+
+    orderDate: {
+      type: Date,
+      default: Date.now,
+    },
+
+    deliveryDate: {
+      type: Date,
+      default: null,
+    },
+
+    deliveredAt: {
+      type: Date,
+      default: null,
+    },
+
+    completedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+module.exports = mongoose.model("Order", OrderSchema);

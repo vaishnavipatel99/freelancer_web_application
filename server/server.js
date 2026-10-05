@@ -3,14 +3,17 @@ const express = require("express");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 const morgan = require("morgan");
-
+const dashboardRoute = require("./routes/dashboardRoute");
 const connectDB = require("./config/db");
 
 // import routes
-const authRouter = require("./routes/auth.route");
-const userRotuer = require("./routes/user.route");
-const gigRouter = require("./routes/gig.route");
-const conversationRouter = require("./routes/conversation.route");
+// const authRouter = require("./routes/auth.route");
+const authRouter = require("./routes/authRoutes");
+const group = require("./models/GroupMaster");
+const category = require("./models/Category");
+// const userRotuer = require("./routes/user.route");
+// const gigRouter = require("./routes/gig.route");
+// const conversationRouter = require("./routes/conversation.route");
 
 const app = express();
 const ENV = process.env;
@@ -29,9 +32,12 @@ app.use(cookieParser());
 
 // mount routes
 app.use("/api/auth", authRouter);
-app.use("/api/user", userRotuer);
-app.use("/api/gigs", gigRouter);
-app.use("/api/conversation", conversationRouter);
+// app.use("/api/user", userRotuer);
+// app.use("/api/gigs", gigRouter);
+// app.use("/api/conversation", conversationRouter);
+
+// dashboard route
+app.use("/api/dashboard", dashboardRoute);
 
 app.use((err, req, res, next) => {
   const errorStatus = err.status || 500;
