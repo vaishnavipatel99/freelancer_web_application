@@ -1,7 +1,7 @@
-const Order = require("../models/order.model");
-const Service = require("../models/service.model");
+const Order = require("../models/Order");
+const Service = require("../models/Service");
 const createError = require("../utils/createError");
-const Payment = require("../models/payment.model");
+const Payment = require("../models/Payment");
 
 const stripe = require("stripe")(
   process.env.STRIPE_SECRET

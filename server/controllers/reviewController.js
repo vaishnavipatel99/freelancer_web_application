@@ -1,5 +1,5 @@
-const Review = require("../models/review.model");
-const Order = require("../models/order.model");
+const Review = require("../models/Review");
+const Order = require("../models/Order");
 const createError = require("../utils/createError");
 
 exports.getReviews = async (req, res, next) => {

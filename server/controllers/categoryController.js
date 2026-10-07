@@ -1,4 +1,4 @@
-const Category = require("../models/category.model");
+const Category = require("../models/Category");
 const createError = require("../utils/createError");
 
 exports.createCategory = async (req, res, next) => {

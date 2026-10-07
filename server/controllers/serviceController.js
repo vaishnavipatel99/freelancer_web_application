@@ -1,4 +1,4 @@
-const Service = require("../models/service.model");
+const Service = require("../models/Service");
 const createError = require("../utils/createError");
 
 exports.addService = async (req, res, next) => {

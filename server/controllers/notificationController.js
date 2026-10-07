@@ -1,4 +1,4 @@
-const Notification = require("../models/notification.model");
+const Notification = require("../models/Notification");
 const createError = require("../utils/createError");
 
 exports.getNotifications = async (req, res, next) => {

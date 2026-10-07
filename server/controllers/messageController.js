@@ -1,4 +1,4 @@
-const Message = require("../models/message.model");
+const Message = require("../models/Message");
 const createError = require("../utils/createError");
 
 exports.createMessage = async (req, res, next) => {

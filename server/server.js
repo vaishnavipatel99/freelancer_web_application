@@ -4,6 +4,16 @@ const cookieParser = require("cookie-parser");
 const cors = require("cors");
 const morgan = require("morgan");
 const dashboardRoute = require("./routes/dashboardRoute");
+const clientRoute = require("./routes/clientRoutes");
+const adminRoute = require("./routes/adminRoutes");
+const freelancerRoute = require("./routes/freelancerRoutes");
+const categoryRoute = require("./routes/categoryRoutes");
+const serviceRoute = require("./routes/serviceRoutes");
+const orderRoute = require("./routes/orderRoutes");
+const messageRoute = require("./routes/messageRoutes");
+const notificationRoute = require("./routes/notificationRoutes");
+
+
 const connectDB = require("./config/db");
 
 // import routes
@@ -38,6 +48,14 @@ app.use("/api/auth", authRouter);
 
 // dashboard route
 app.use("/api/dashboard", dashboardRoute);
+app.use("/api/clients", clientRoute);
+app.use("/api/admins", adminRoute);
+app.use("/api/freelancers", freelancerRoute);
+app.use("/api/categories", categoryRoute);
+app.use("/api/orders", orderRoute);
+app.use("/api/services", serviceRoute);
+app.use("/api/messages", messageRoute);
+app.use("/api/notifications", notificationRoute);
 
 app.use((err, req, res, next) => {
   const errorStatus = err.status || 500;

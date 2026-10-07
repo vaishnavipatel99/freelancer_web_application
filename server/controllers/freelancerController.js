@@ -1,4 +1,4 @@
-const Freelancer = require("../models/freelancer.model");
+const Freelancer = require("../models/Freelancer");
 const createError = require("../utils/createError");
 
 exports.getFreelancer = async (req, res, next) => {
