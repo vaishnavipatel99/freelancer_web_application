@@ -149,20 +149,277 @@ const Register = () => {
     languages: "",
   });
 
+  const [errors, setErrors] = useState({});
+
+
   const groupIds = {
     Client: "6ac392dadcc608f838c8b95b",
     Freelancer: "6ac392f1dcc608f838c8b95d",
   };
 
-  const handleChange = (e) => {
+  // const handleChange = (e) => {
+  //   setUser({
+  //     ...user,
+  //     [e.target.name]: e.target.value,
+  //   });
+  // };
+
+
+    const handleChange = (e) => {
+    const { name, value } = e.target;
+
     setUser({
       ...user,
-      [e.target.name]: e.target.value,
+      [name]: value,
+    });
+
+    // Remove error while user is correcting the field
+    setErrors({
+      ...errors,
+      [name]: "",
     });
   };
 
+  // =========================
+  // Validation
+  // =========================
+
+  const validate = () => {
+    const newErrors = {};
+
+    // -------------------------
+    // Name
+    // -------------------------
+
+    const name = user.name.trim();
+
+   if (!name) {
+      newErrors.name = "Name is required.";
+    } else if (name.length < 2) {
+      newErrors.name = "Name must contain at least 2 characters.";
+    } else if (name.length > 50) {
+      newErrors.name = "Name cannot exceed 50 characters.";
+    } else if (!/^[A-Za-z][A-Za-z ]*$/.test(name)) {
+      newErrors.name =
+        "Name must start with a letter and contain only letters and spaces.";
+    }
+
+    // -------------------------
+    // Email
+    // -------------------------
+
+    const email = user.email.trim();
+
+    if (!email) {
+      newErrors.email = "Email is required.";
+    } else if (email.length > 100) {
+      newErrors.email = "Email cannot exceed 100 characters.";
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+      newErrors.email = "Enter a valid email address.";
+    }
+
+    // -------------------------
+    // Password
+    // -------------------------
+
+    const password = user.password;
+
+    if (!password) {
+      newErrors.password = "Password is required.";
+    } else if (password.length < 8) {
+      newErrors.password =
+        "Password must contain at least 8 characters.";
+    } else if (password.length > 64) {
+      newErrors.password =
+        "Password cannot exceed 64 characters.";
+    } else if (!/[A-Z]/.test(password)) {
+      newErrors.password =
+        "Password must contain at least one uppercase letter.";
+    } else if (!/[a-z]/.test(password)) {
+      newErrors.password =
+        "Password must contain at least one lowercase letter.";
+    } else if (!/[0-9]/.test(password)) {
+      newErrors.password =
+        "Password must contain at least one number.";
+    } else if (!/[!@#$%^&*(),.?":{}|<>_\-\\[\]/+=;']/ .test(password)) {
+      newErrors.password =
+        "Password must contain at least one special character.";
+    }
+
+    // -------------------------
+    // Role
+    // -------------------------
+
+    if (!["Client", "Freelancer"].includes(user.role)) {
+      newErrors.role = "Please select a valid role.";
+    }
+
+    // -------------------------
+    // Phone
+    // -------------------------
+
+    const phone = user.phone.trim();
+
+    if (!phone) {
+      newErrors.phone = "Phone number is required.";
+    } else if (!/^[6-9]\d{9}$/.test(phone)) {
+      newErrors.phone =
+        "Enter a valid 10-digit Indian mobile number.";
+    }
+
+    // -------------------------
+    // Location
+    // -------------------------
+
+    const location = user.location.trim();
+
+    if (!location) {
+      newErrors.location = "Location is required.";
+    } else if (location.length < 2) {
+      newErrors.location =
+        "Location must contain at least 2 characters.";
+    } else if (location.length > 100) {
+      newErrors.location =
+        "Location cannot exceed 100 characters.";
+    }
+
+    // =========================
+    // Freelancer Validation
+    // =========================
+
+    if (user.role === "Freelancer") {
+      // -----------------------
+      // Bio
+      // -----------------------
+
+      const bio = user.bio.trim();
+
+      if (!bio) {
+        newErrors.bio = "Bio is required for freelancers.";
+      } else if (bio.length < 20) {
+        newErrors.bio =
+          "Bio must contain at least 20 characters.";
+      } else if (bio.length > 500) {
+        newErrors.bio =
+          "Bio cannot exceed 500 characters.";
+      }
+
+      // -----------------------
+      // Skills
+      // -----------------------
+
+      const skills = user.skills
+        .split(",")
+        .map((skill) => skill.trim())
+        .filter(Boolean);
+
+      if (skills.length === 0) {
+        newErrors.skills =
+          "Please enter at least one skill.";
+      } else if (skills.length > 10) {
+        newErrors.skills =
+          "You can add a maximum of 10 skills.";
+      } else if (
+        skills.some(
+          (skill) =>
+            skill.length < 2 ||
+            skill.length > 30
+        )
+      ) {
+        newErrors.skills =
+          "Each skill must contain 2–30 characters.";
+      }
+
+      // -----------------------
+      // Experience
+      // -----------------------
+
+      const experience = user.experience.trim();
+
+      if (!experience) {
+        newErrors.experience =
+          "Experience is required.";
+      } else if (!/^\d+$/.test(experience)) {
+        newErrors.experience =
+          "Experience must be a number.";
+      } else if (Number(experience) > 50) {
+        newErrors.experience =
+          "Experience cannot exceed 50 years.";
+      }
+
+      // -----------------------
+      // Education
+      // -----------------------
+
+      const education = user.education.trim();
+
+      if (!education) {
+        newErrors.education =
+          "Education is required.";
+      } else if (education.length < 2) {
+        newErrors.education =
+          "Education must contain at least 2 characters.";
+      } else if (education.length > 150) {
+        newErrors.education =
+          "Education cannot exceed 150 characters.";
+      }
+
+      // -----------------------
+      // Languages
+      // -----------------------
+
+      const languages = user.languages
+        .split(",")
+        .map((language) => language.trim())
+        .filter(Boolean);
+
+      if (languages.length === 0) {
+        newErrors.languages =
+          "Please enter at least one language.";
+      } else if (languages.length > 5) {
+        newErrors.languages =
+          "You can add a maximum of 5 languages.";
+      }
+    }
+
+    // -------------------------
+    // Profile Image
+    // -------------------------
+
+    if (file) {
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+      ];
+
+      if (!allowedTypes.includes(file.type)) {
+        newErrors.file =
+          "Only JPG, PNG and WEBP images are allowed.";
+      }
+
+      // 2 MB
+      if (file.size > 2 * 1024 * 1024) {
+        newErrors.file =
+          "Profile image must be smaller than 2 MB.";
+      }
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
+
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+     if (!validate()) {
+        return;
+      }
+
 
     try {
       setLoading(true);
@@ -229,6 +486,11 @@ const Register = () => {
             onChange={handleChange}
             required
           />
+          {errors.name && (
+            <span className="validation-error">
+              {errors.name}
+            </span>
+          )}
 
           <label>Email</label>
           <input
@@ -239,6 +501,12 @@ const Register = () => {
             required
           />
 
+          {errors.email && (
+            <span className="validation-error">
+              {errors.email}
+            </span>
+          )}
+
           <label>Password</label>
           <input
             type="password"
@@ -246,6 +514,12 @@ const Register = () => {
             onChange={handleChange}
             required
           />
+
+          {errors.password && (
+            <span className="validation-error">
+              {errors.password}
+            </span>
+          )}
 
           <label>Role</label>
           <select
@@ -270,12 +544,24 @@ const Register = () => {
             onChange={handleChange}
           />
 
+          {errors.phone && (
+            <span className="validation-error">
+              {errors.phone}
+            </span>
+          )}
+
           <label>Location</label>
           <input
             type="text"
             name="location"
             onChange={handleChange}
           />
+          
+          {errors.location && (
+            <span className="validation-error">
+              {errors.location}
+            </span>
+          )}
 
           <button disabled={loading}>
             {loading ? "Registering..." : "Register"}

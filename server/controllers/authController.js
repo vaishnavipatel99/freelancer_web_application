@@ -57,9 +57,9 @@ exports.register = async (req, res, next) => {
       );
     }
 
-    if (!["Client", "Freelancer"].includes(role)) {
+    if (!["Client", "Freelancer","Admin"].includes(role)) {
       return next(
-        createError(400, "Role must be Client or Freelancer")
+        createError(400, "Role must be Client, Freelancer or Admin")
       );
     }
 
@@ -94,10 +94,25 @@ exports.register = async (req, res, next) => {
       });
     }
 
+
+
+    // -------------------------
+    // ADMIN
+    // -------------------------
+    if (role === "Admin") {
+        user = await Admin.create({
+          groupId,
+          name,
+          email,
+          password,
+        });
+      }
+
     sendToken(user, res, 201);
   } catch (err) {
     next(err);
   }
+  
 };
 
 exports.login = async (req, res, next) => {

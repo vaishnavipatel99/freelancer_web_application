@@ -1,0 +1,180 @@
+.client-dashboard {
+  min-height: calc(100vh - 80px);
+  background: #f7f7f7;
+  padding: 40px 60px;
+  box-sizing: border-box;
+
+  .client-header {
+    background: white;
+    padding: 30px 35px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    border: 1px solid #e5e5e5;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      color: #333;
+    }
+
+    p {
+      margin: 0;
+      color: #777;
+      font-size: 16px;
+    }
+
+    .post-project-btn {
+      border: none;
+      background: #1dbf73;
+      color: white;
+      padding: 14px 22px;
+      border-radius: 5px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+
+      &:hover {
+        background: #19a463;
+      }
+    }
+  }
+
+  .client-content {
+
+    h2 {
+      margin: 0 0 20px;
+      font-size: 24px;
+      color: #333;
+    }
+  }
+
+  .client-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .client-card {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    padding: 25px;
+
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+
+    transition: all 0.2s ease;
+
+    &:hover {
+      transform: translateY(-4px);
+      border-color: #1dbf73;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-icon {
+      width: 50px;
+      height: 50px;
+      min-width: 50px;
+
+      background: #e9f9f1;
+      border-radius: 8px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      font-size: 24px;
+    }
+
+    .card-content {
+
+      h3 {
+        margin: 2px 0 8px;
+        font-size: 18px;
+        color: #333;
+      }
+
+      p {
+        margin: 0 0 15px;
+        color: #777;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      button {
+        border: 1px solid #1dbf73;
+        background: white;
+        color: #1dbf73;
+
+        padding: 8px 14px;
+        border-radius: 4px;
+
+        font-size: 13px;
+        cursor: pointer;
+
+        &:hover {
+          background: #1dbf73;
+          color: white;
+        }
+      }
+    }
+  }
+}
+
+
+/* Tablet */
+@media (max-width: 900px) {
+
+  .client-dashboard {
+    padding: 30px 25px;
+
+    .client-cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .client-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+}
+
+
+/* Mobile */
+@media (max-width: 600px) {
+
+  .client-dashboard {
+    padding: 20px 15px;
+
+    .client-header {
+      padding: 25px 20px;
+
+      h1 {
+        font-size: 26px;
+      }
+
+      p {
+        font-size: 14px;
+      }
+
+      .post-project-btn {
+        width: 100%;
+      }
+    }
+
+    .client-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .client-card {
+      padding: 20px;
+    }
+  }
+}

@@ -15,6 +15,9 @@ import {
   Register,
   Pay,
   Success,
+  ClientDashboard,
+  FreelancerDashboard,
+  AdminDashboard,
 } from "../pages";
 
 import { Navbar, Footer } from "../components";
@@ -39,6 +42,19 @@ const Routes = [
       {
         path: "/",
         element: <Home />,
+      },
+      // Dashboard routes
+      {
+        path: "/client-dashboard",
+        element: <ClientDashboard />,
+      },
+      {
+        path: "/freelancer-dashboard",
+        element: <FreelancerDashboard />,
+      },
+      {
+        path: "/admin-dashboard",
+        element: <AdminDashboard />,
       },
       {
         path: "/gigs",

@@ -104,4 +104,11 @@
         }
       }
     }
+          .validation-error {
+        display: block;
+        color: #e74c3c;
+        font-size: 13px;
+        margin-top: -8px;
+        margin-bottom: 12px;
+      }
   }

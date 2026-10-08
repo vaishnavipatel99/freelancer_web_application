@@ -106,7 +106,21 @@ const Login = () => {
         res.data.data.token
       );
 
-      navigate("/");
+      // Store role
+      localStorage.setItem("role", role);
+
+    
+      // Redirect according to role
+      if (role === "Client") {
+        navigate("/client-dashboard");
+      } else if (role === "Freelancer") {
+        navigate("/freelancer-dashboard");
+      } else if (role === "Admin") {
+        navigate("/admin-dashboard");
+      }
+
+
+      // navigate("/");
     } catch (err) {
       console.error("Login error:", err);
 
