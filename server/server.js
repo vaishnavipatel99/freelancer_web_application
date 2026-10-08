@@ -13,7 +13,7 @@ const orderRoute = require("./routes/orderRoutes");
 const messageRoute = require("./routes/messageRoutes");
 const notificationRoute = require("./routes/notificationRoutes");
 
-
+const uploadRoutes = require("./routes/uploadRoutes");
 const connectDB = require("./config/db");
 
 // import routes
@@ -42,6 +42,9 @@ app.use(cookieParser());
 
 // mount routes
 app.use("/api/auth", authRouter);
+
+app.use("/api/upload", uploadRoutes);
+app.use("/uploads", express.static("uploads"));
 // app.use("/api/user", userRotuer);
 // app.use("/api/gigs", gigRouter);
 // app.use("/api/conversation", conversationRouter);
