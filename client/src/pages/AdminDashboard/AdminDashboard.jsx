@@ -1,7 +1,11 @@
 import React from "react";
 import "./AdminDashboard.scss";
+import { useNavigate } from "react-router-dom";
 
 const AdminDashboard = () => {
+
+  const navigate = useNavigate();
+
   return (
     <div className="admin-dashboard">
 
@@ -34,7 +38,9 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div className="admin-card">
+          <div className="admin-card"
+              onClick={()=>navigate("/admin/categories")}
+              style={{cursor:"pointer"}}>
             <div className="card-icon">📂</div>
             <div>
               <h3>Manage Categories</h3>

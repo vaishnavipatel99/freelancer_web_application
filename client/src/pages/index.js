@@ -14,3 +14,4 @@ export { default as Success } from "./success/Success.jsx";
 export { default as ClientDashboard } from "./ClientDashboard/ClientDashboard";
 export { default as FreelancerDashboard } from "./FreelancerDashboard/FreelancerDashboard";
 export { default as AdminDashboard } from "./AdminDashboard/AdminDashboard";
+export { default as AdminCategories } from "./AdminCategories/AdminCategories";
