@@ -69,6 +69,31 @@ const FreelancerSchema = new mongoose.Schema(
       default: "",
     },
 
+    portfolio: [
+      {
+        title: {
+          type: String,
+          trim: true,
+          default: "",
+        },
+        description: {
+          type: String,
+          trim: true,
+          default: "",
+        },
+        projectUrl: {
+          type: String,
+          trim: true,
+          default: "",
+        },
+        imageUrl: {
+          type: String,
+          trim: true,
+          default: "",
+        },
+      },
+    ],
+    
     status: {
       type: String,
       enum: ["Active", "Inactive", "Blocked"],

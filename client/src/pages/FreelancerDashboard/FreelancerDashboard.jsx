@@ -1,7 +1,9 @@
 import React from "react";
 import "./FreelancerDashboard.scss";
+import { useNavigate } from "react-router-dom";
 
 const FreelancerDashboard = () => {
+  const navigate = useNavigate();
   return (
     <div className="freelancer-dashboard">
 
@@ -15,9 +17,20 @@ const FreelancerDashboard = () => {
           </p>
         </div>
 
-        <button className="create-service-btn">
-          + Create Service
-        </button>
+        <div className="freelancer-header-actions">
+          <button
+            className="my-profile-btn"
+            onClick={() => navigate("/freelancer-profile")}
+          >
+            My Profile
+          </button>
+
+          <button className="create-service-btn" 
+            onClick={() => navigate("/freelancer-services")}
+          >
+            + Create Service
+          </button>
+        </div>
       </div>
 
       {/* Dashboard Content */}

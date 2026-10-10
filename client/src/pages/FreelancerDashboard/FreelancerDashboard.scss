@@ -43,6 +43,31 @@
         background: #19a463;
       }
     }
+    .freelancer-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.my-profile-btn {
+  padding: 12px 20px;
+  border: 1px solid #3563e9;
+  border-radius: 8px;
+  background: #fff;
+  color: #3563e9;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: #eef3ff;
+  }
+}
+
+@media (max-width: 600px) {
+  .freelancer-header-actions {
+    flex-wrap: wrap;
+  }
+}
   }
 
   .freelancer-content {

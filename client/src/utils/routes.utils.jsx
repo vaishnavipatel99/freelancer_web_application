@@ -22,6 +22,8 @@ import {
 } from "../pages";
 
 import { Navbar, Footer } from "../components";
+import FreelancerProfile from "../pages/FreelancerProfile/FreelancerProfile";
+import Services from "../pages/Services/Services";
 
 const Layout = () => {
   const queryClient = new QueryClient();
@@ -52,6 +54,14 @@ const Routes = [
       {
         path: "/freelancer-dashboard",
         element: <FreelancerDashboard />,
+      },
+      {
+        path: "/freelancer-profile",
+        element: <FreelancerProfile />,
+      },
+      {
+        path: "/freelancer-services",
+        element: <Services />,
       },
       {
         path: "/admin-dashboard",
