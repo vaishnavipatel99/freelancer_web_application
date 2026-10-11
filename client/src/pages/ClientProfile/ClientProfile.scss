@@ -1,0 +1,8 @@
+// Reuse the exact existing Freelancer Profile styles.
+// Adjust this import path if your folder structure differs.
+@import "../FreelancerProfile/FreelancerProfile.scss";
+
+// Give the client page the same styling as the freelancer page.
+.client-profile {
+  @extend .freelancer-profile;
+}

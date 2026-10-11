@@ -1,7 +1,11 @@
 import React from "react";
 import "./ClientDashboard.scss";
+import { useNavigate } from "react-router-dom";
 
 const ClientDashboard = () => {
+
+  const navigate = useNavigate();
+
   return (
     <div className="client-dashboard">
 
@@ -15,9 +19,22 @@ const ClientDashboard = () => {
           </p>
         </div>
 
-        <button className="post-project-btn">
+          <div className="client-header-actions">
+          <button
+            className="my-profile-btn"
+            onClick={() => navigate("/client-profile")}
+          >
+            My Profile
+          </button>
+
+          <button className="post-project-btn">
+            + Post a Project
+          </button>
+        </div>
+
+        {/* <button className="post-project-btn">
           + Post a Project
-        </button>
+        </button> */}
       </div>
 
       {/* Dashboard Content */}
