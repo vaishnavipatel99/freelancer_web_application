@@ -52,7 +52,7 @@ const FreelancerDashboard = () => {
                 to clients.
               </p>
 
-              <button>
+              <button onClick={() => navigate("/freelancer-services")}>
                 Manage Services
               </button>
             </div>

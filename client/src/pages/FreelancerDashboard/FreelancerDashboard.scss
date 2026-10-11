@@ -51,15 +51,16 @@
 
 .my-profile-btn {
   padding: 12px 20px;
-  border: 1px solid #3563e9;
+  border: 1px solid #1dbf73;
   border-radius: 8px;
   background: #fff;
-  color: #3563e9;
+  color: #1dbf73;
   font-weight: 600;
   cursor: pointer;
 
   &:hover {
-    background: #eef3ff;
+    background: #e3fff2;
+    color: #1dbf73;
   }
 }
 

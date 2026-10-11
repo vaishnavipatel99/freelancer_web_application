@@ -58,7 +58,7 @@
   }
 
   .services-eyebrow {
-    color: #6741d9;
+    color: #1dbf73;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.2px;
@@ -71,9 +71,9 @@
     justify-content: center;
     min-height: 43px;
     padding: 11px 18px;
-    border: 1px solid #6741d9;
+    border: 1px solid #1dbf73;
     border-radius: 7px;
-    background: #6741d9;
+    background: #1dbf73;
     color: #fff;
     font-size: 14px;
     font-weight: 600;
@@ -81,8 +81,9 @@
     transition: background 0.2s ease;
 
     &:hover:not(:disabled) {
-      border-color: #5531c3;
-      background: #5531c3;
+      border-color: #1dbf73;
+      background: #e3fff2;
+      color: #1dbf73;
     }
 
     &:disabled {
@@ -186,7 +187,7 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
       &:focus {
-        border-color: #7352dc;
+        border-color: #1dbf73;
         box-shadow: 0 0 0 2px rgba(103, 65, 217, 0.08);
       }
 
@@ -321,7 +322,7 @@
     padding: 7px 11px;
     border-radius: 20px;
     background: #f0edff;
-    color: #6741d9;
+    color: #1dbf73;
     font-size: 12px;
     font-weight: 700;
   }
@@ -363,7 +364,7 @@
   }
 
   .service-image-placeholder {
-    color: #6741d9;
+    color: #1dbf73;
     font-size: 48px;
   }
 
@@ -388,7 +389,7 @@
 
   .service-category {
     margin-bottom: 8px;
-    color: #6741d9;
+    color: #1dbf73;
     font-size: 12px;
     font-weight: 600;
   }
@@ -453,12 +454,12 @@
     }
 
     .service-edit-btn {
-      border: 1px solid #6741d9;
+      border: 1px solid #1dbf73;
       background: #fff;
-      color: #6741d9;
+      color: #1dbf73;
 
       &:hover {
-        background: #f0edff;
+        background: #e3fff2;
       }
     }
 
@@ -499,7 +500,7 @@
     margin: 0 auto;
     border-radius: 50%;
     background: #f0edff;
-    color: #6741d9;
+    color: #1dbf73;
     font-size: 26px;
   }
 
