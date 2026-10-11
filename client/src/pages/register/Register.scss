@@ -1,114 +1,665 @@
+// .register {
+//     display: flex;
+//     align-items: center;
+//     justify-content: center;
+  
+//     form {
+//       width: 960px;
+//       padding: 100px 0px;
+//       display: flex;
+//       gap: 120px;
+  
+//       h1 {
+//         color: gray;
+//         margin-bottom: 20px;
+//       }
+  
+//       .left,
+//       .right {
+//         flex: 1;
+//         display: flex;
+//         flex-direction: column;
+//         gap: 10px;
+//         justify-content: space-between;
+  
+//         label {
+//           color: gray;
+//           font-size: 18px;
+//         }
+  
+//         input,
+//         textarea {
+//           padding: 20px;
+//           border: 1px solid rgb(216, 214, 214);
+//         }
+  
+//         button {
+//           border: none;
+//           padding: 20px;
+//           color: white;
+//           font-weight: 500;
+//           font-size: 18px;
+//           background-color: #1dbf73;
+//           cursor: pointer;
+//         }
+  
+//         .toggle {
+//           display: flex;
+//           align-items: center;
+//           gap: 10px;
+  
+//           .switch {
+//             position: relative;
+//             display: inline-block;
+//             width: 50px;
+//             height: 24px;
+//           }
+  
+//           /* Hide default HTML checkbox */
+//           .switch input {
+//             opacity: 0;
+//             width: 0;
+//             height: 0;
+//           }
+  
+//           .slider {
+//             position: absolute;
+//             cursor: pointer;
+//             top: 0;
+//             left: 0;
+//             right: 0;
+//             bottom: 0;
+//             background-color: #ccc;
+//             -webkit-transition: 0.4s;
+//             transition: 0.4s;
+//             border-radius: 24px;
+//           }
+  
+//           .slider:before {
+//             position: absolute;
+//             content: "";
+//             height: 16px;
+//             width: 16px;
+//             left: 4px;
+//             bottom: 4px;
+//             background-color: white;
+//             -webkit-transition: 0.4s;
+//             transition: 0.4s;
+//             border-radius: 50%;
+//           }
+  
+//           input:checked + .slider {
+//             background-color: #2196f3;
+//           }
+  
+//           input:focus + .slider {
+//             box-shadow: 0 0 1px #2196f3;
+//           }
+  
+//           input:checked + .slider:before {
+//             -webkit-transform: translateX(26px);
+//             -ms-transform: translateX(26px);
+//             transform: translateX(26px);
+//           }
+//         }
+//       }
+//     }
+//           .validation-error {
+//         display: block;
+//         color: #e74c3c;
+//         font-size: 13px;
+//         margin-top: -8px;
+//         margin-bottom: 12px;
+//       }
+//   }
+
+/* ========================================
+   REGISTER PAGE - MAIN LAYOUT
+======================================== */
+
 .register {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #ffffff;
+  color: #172923;
+  font-family: "Montserrat", Arial, sans-serif;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /* ========================================
+     LEFT PROMOTIONAL PANEL
+  ======================================== */
+
+  .register-promo {
+    min-width: 0;
+    min-height: 100vh;
+    padding: 34px clamp(28px, 5vw, 76px) 24px;
     display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #032d1e;
+    color: #ffffff;
+  }
+
+  .promo-logo {
+    display: inline-block;
+    width: fit-content;
+    color: #ffffff;
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    text-decoration: none;
+
+    span {
+      color: #8ed9a2;
+    }
+  }
+
+  .promo-content {
+    width: 100%;
+    max-width: 480px;
+    margin: 38px auto;
+  }
+
+  .promo-eyebrow {
+    margin: 0 0 20px;
+    color: #a4dcb1;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+  }
+
+  .promo-content h1 {
+    max-width: 440px;
+    margin: 0 0 16px;
+    color: #ffffff;
+    font-size: clamp(32px, 3.2vw, 48px);
+    font-weight: 750;
+    line-height: 1.14;
+    letter-spacing: -1.4px;
+
+    span {
+      color: #9bdda9;
+    }
+  }
+
+  .promo-description {
+    max-width: 370px;
+    margin: 0 0 24px;
+    color: #c4d7ce;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .promo-image {
+    display: block;
+    width: 100%;
+    height: clamp(190px, 23vw, 300px);
+    margin-bottom: 22px;
+    border-radius: 7px;
+    object-fit: cover;
+    object-position: center;
+    background: #164b37;
+  }
+
+  .promo-benefits {
+    display: grid;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    li {
+      color: #edf8f0;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+  }
+
+  .promo-footer {
+    padding-top: 18px;
+    margin: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.13);
+    color: #a8c2b4;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  /* ========================================
+     RIGHT REGISTRATION PANEL
+  ======================================== */
+
+  .register-main {
+    min-width: 0;
+    min-height: 100vh;
+    padding: 24px clamp(24px, 4vw, 64px) 18px;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+  }
+
+  .register-top {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    color: #777e79;
+    font-size: 11px;
+  }
+
+  .login-button {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-  
-    form {
-      width: 960px;
-      padding: 100px 0px;
+    min-height: 36px;
+    padding: 0 15px;
+    border: 1px solid #e0e5e1;
+    border-radius: 5px;
+    color: #172923;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s ease;
+
+    &:hover {
+      background: #f5f8f5;
+    }
+  }
+
+  .register-form-wrapper {
+    width: 100%;
+    max-width: 470px;
+    margin: auto;
+    padding: 34px 0;
+  }
+
+  .register-heading {
+    margin-bottom: 24px;
+
+    > span {
+      color: #00834d;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+    }
+
+    h2 {
+      margin: 10px 0 7px;
+      color: #172923;
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: -0.7px;
+    }
+
+    p {
+      margin: 0;
+      color: #7c837f;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+  }
+
+  /* ========================================
+     FORM FIELDS
+  ======================================== */
+
+  form {
+    width: 100%;
+    margin: 0;
+
+    .left {
       display: flex;
-      gap: 120px;
-  
-      h1 {
-        color: gray;
-        margin-bottom: 20px;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    label:not(.upload-box),
+    .upload-label {
+      display: block;
+      margin: 14px 0 7px;
+      color: #303b35;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input:not([type="file"]),
+    select,
+    textarea {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      padding: 10px 12px;
+      border: 1px solid #dce2de;
+      border-radius: 5px;
+      outline: none;
+      background: #ffffff;
+      color: #252f29;
+      font-family: inherit;
+      font-size: 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+      &::placeholder {
+        color: #a0a7a2;
       }
-  
-      .left,
-      .right {
-        flex: 1;
+
+      &:focus {
+        border-color: #00834d;
+        box-shadow: 0 0 0 3px rgba(0, 131, 77, 0.1);
+      }
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    /* Profile image upload */
+
+    .upload-box {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      margin: 0;
+      border: 1px dashed #d5ddd7;
+      border-radius: 5px;
+      background: #f8faf8;
+      cursor: pointer;
+
+      .upload-icon {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border: 1px solid #e0e5e1;
+        border-radius: 50%;
+        background: #ffffff;
+        color: #68776e;
+        font-size: 20px;
+      }
+
+      .upload-copy {
+        min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        justify-content: space-between;
-  
-        label {
-          color: gray;
-          font-size: 18px;
+        gap: 4px;
+
+        strong {
+          color: #303b35;
+          font-size: 11px;
+          overflow-wrap: anywhere;
         }
-  
-        input,
-        textarea {
-          padding: 20px;
-          border: 1px solid rgb(216, 214, 214);
+
+        small {
+          color: #858d87;
+          font-size: 10px;
         }
-  
-        button {
-          border: none;
-          padding: 20px;
-          color: white;
-          font-weight: 500;
-          font-size: 18px;
-          background-color: #1dbf73;
-          cursor: pointer;
-        }
-  
-        .toggle {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-  
-          .switch {
-            position: relative;
-            display: inline-block;
-            width: 50px;
-            height: 24px;
-          }
-  
-          /* Hide default HTML checkbox */
-          .switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-          }
-  
-          .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: #ccc;
-            -webkit-transition: 0.4s;
-            transition: 0.4s;
-            border-radius: 24px;
-          }
-  
-          .slider:before {
-            position: absolute;
-            content: "";
-            height: 16px;
-            width: 16px;
-            left: 4px;
-            bottom: 4px;
-            background-color: white;
-            -webkit-transition: 0.4s;
-            transition: 0.4s;
-            border-radius: 50%;
-          }
-  
-          input:checked + .slider {
-            background-color: #2196f3;
-          }
-  
-          input:focus + .slider {
-            box-shadow: 0 0 1px #2196f3;
-          }
-  
-          input:checked + .slider:before {
-            -webkit-transform: translateX(26px);
-            -ms-transform: translateX(26px);
-            transform: translateX(26px);
-          }
+      }
+
+      input[type="file"] {
+        display: none;
+      }
+    }
+
+    /* Phone and location */
+
+    .register-two-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+
+      > div {
+        min-width: 0;
+      }
+
+      label {
+        margin-top: 14px;
+      }
+    }
+
+    /* Freelancer-only fields */
+
+    .freelancer-details {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #e5e9e6;
+
+      h3 {
+        margin: 0 0 6px;
+        color: #172923;
+        font-size: 18px;
+      }
+    }
+
+    .validation-error {
+      display: block;
+      margin-top: 5px;
+      color: #d0342c;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 18px;
+      padding: 12px;
+      border: none;
+      border-radius: 5px;
+      background: #006e43;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease;
+
+      &:hover:not(:disabled) {
+        background: #005b37;
+      }
+
+      &:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+    }
+
+    .signin {
+      margin-top: 16px;
+      color: #858b87;
+      font-size: 11px;
+      text-align: center;
+
+      .link {
+        margin-left: 5px;
+        color: #007b49;
+        font-weight: 700;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
         }
       }
     }
-          .validation-error {
-        display: block;
-        color: #e74c3c;
-        font-size: 13px;
-        margin-top: -8px;
-        margin-bottom: 12px;
-      }
   }
+
+  .register-copyright {
+    margin-top: auto;
+    padding-top: 18px;
+    color: #8a918c;
+    font-size: 10px;
+    text-align: center;
+  }
+}
+
+/* ========================================
+   CLIENT MODE
+   Shorter form: center it vertically
+======================================== */
+
+.register.client-mode {
+  .register-promo {
+    justify-content: space-between;
+  }
+
+  .promo-content {
+    margin-top: 28px;
+    margin-bottom: 28px;
+  }
+
+  .register-form-wrapper {
+    margin-top: auto;
+    margin-bottom: auto;
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .register-heading {
+    margin-bottom: 18px;
+  }
+
+  form .left > label:not(.upload-box) {
+    margin-top: 12px;
+    margin-bottom: 6px;
+  }
+}
+
+/* ========================================
+   FREELANCER MODE
+   Longer form: align content near the top
+======================================== */
+
+.register.freelancer-mode {
+  .register-promo {
+    justify-content: flex-start;
+  }
+
+  .promo-content {
+    margin-top: 68px;
+    margin-bottom: 36px;
+  }
+
+  .register-main {
+    justify-content: flex-start;
+  }
+
+  .register-form-wrapper {
+    margin-top: 38px;
+    margin-bottom: 24px;
+    padding-top: 12px;
+    padding-bottom: 24px;
+  }
+
+  .register-heading {
+    margin-bottom: 20px;
+  }
+
+  form .freelancer-details {
+    margin-top: 24px;
+    padding-top: 20px;
+  }
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (max-width: 900px) {
+  .register {
+    grid-template-columns: 0.85fr 1.15fr;
+
+    .register-promo {
+      padding: 28px 24px 20px;
+    }
+
+    .register-main {
+      padding: 20px 28px;
+    }
+
+    .promo-image {
+      height: 200px;
+    }
+
+    .promo-content h1 {
+      font-size: clamp(30px, 4vw, 38px);
+    }
+
+    .register-heading h2 {
+      font-size: 27px;
+    }
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 650px) {
+  .register {
+    grid-template-columns: 1fr;
+
+    .register-promo {
+      min-height: auto;
+      padding: 24px;
+    }
+
+    .promo-content {
+      margin: 30px auto 22px;
+    }
+
+    .promo-content h1 {
+      font-size: 34px;
+    }
+
+    .promo-image {
+      height: 220px;
+    }
+
+    .promo-footer {
+      margin-top: 10px;
+    }
+
+    .register-main {
+      min-height: auto;
+      padding: 20px 24px 28px;
+    }
+
+    .register-form-wrapper {
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 0;
+    }
+
+    .register-two-columns {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  .register.client-mode,
+  .register.freelancer-mode {
+    .promo-content {
+      margin: 30px auto 22px;
+    }
+
+    .register-form-wrapper {
+      margin: 0 auto;
+      padding: 28px 0;
+    }
+  }
+}
