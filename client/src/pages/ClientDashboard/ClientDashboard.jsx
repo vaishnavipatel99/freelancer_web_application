@@ -10,32 +10,34 @@ const ClientDashboard = () => {
     <div className="client-dashboard">
 
       {/* Header */}
-      <div className="client-header">
-        <div>
-          <h1>Client Dashboard</h1>
-          <p>
-            Welcome Client! Manage your projects, freelancers and orders
-            from here.
-          </p>
-        </div>
 
-          <div className="client-header-actions">
-          <button
-            className="my-profile-btn"
-            onClick={() => navigate("/client-profile")}
-          >
-            My Profile
-          </button>
+{/* Header */}
+<div className="client-header">
+  <div className="client-header-info">
+    <h1>Client Dashboard</h1>
+    <p>
+      Welcome Client! Manage your projects, freelancers and orders
+      from here.
+    </p>
+  </div>
 
-          <button className="post-project-btn">
-            + Post a Project
-          </button>
-        </div>
+  <div className="client-header-actions">
+    <button
+      type="button"
+      className="my-profile-btn"
+      onClick={() => navigate("/client-profile")}
+    >
+      My Profile
+    </button>
 
-        {/* <button className="post-project-btn">
-          + Post a Project
-        </button> */}
-      </div>
+    <button
+      type="button"
+      className="post-project-btn"
+    >
+      + Post a Project
+    </button>
+  </div>
+</div>
 
       {/* Dashboard Content */}
       <div className="client-content">

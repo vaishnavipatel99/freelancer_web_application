@@ -28,6 +28,32 @@
       font-size: 16px;
     }
 
+
+.client-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+    
+.my-profile-btn {
+  border: 1px solid #1dbf73;
+  background: white;
+  color: #1dbf73;
+  padding: 14px 22px;
+  border-radius: 5px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #1dbf73;
+    color: white;
+  }
+}
+
     .post-project-btn {
       border: none;
       background: #1dbf73;
@@ -44,6 +70,9 @@
       }
     }
   }
+
+
+
 
   .client-content {
 
