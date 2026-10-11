@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import {
+
   Add,
   Gig,
   Gigs,
@@ -20,6 +21,7 @@ import {
   AdminDashboard,
   AdminCategories,
   ClientProfile,
+  AdminUsers,
 } from "../pages";
 
 import { Navbar, Footer } from "../components";
@@ -112,6 +114,14 @@ const Routes = [
       {
         path: "/success",
         element: <Success />,
+      },
+      {
+      path: "/admin/clients",
+      element: <AdminUsers type="clients" />,
+      },
+      {
+        path: "/admin/freelancers",
+        element: <AdminUsers type="freelancers" />,
       },
     ],
   },

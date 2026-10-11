@@ -3,12 +3,10 @@ import "./AdminDashboard.scss";
 import { useNavigate } from "react-router-dom";
 
 const AdminDashboard = () => {
-
   const navigate = useNavigate();
 
   return (
     <div className="admin-dashboard">
-
       <div className="admin-header">
         <div>
           <h1>Admin Dashboard</h1>
@@ -17,12 +15,14 @@ const AdminDashboard = () => {
       </div>
 
       <div className="admin-content">
-
         <h2>Admin Features</h2>
 
         <div className="admin-cards">
-
-          <div className="admin-card">
+          <div
+            className="admin-card"
+            onClick={() => navigate("/admin/clients")}
+            style={{ cursor: "pointer" }}
+          >
             <div className="card-icon">👥</div>
             <div>
               <h3>Manage Clients</h3>
@@ -30,7 +30,11 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div className="admin-card">
+          <div
+            className="admin-card"
+            onClick={() => navigate("/admin/freelancers")}
+            style={{ cursor: "pointer" }}
+          >
             <div className="card-icon">💼</div>
             <div>
               <h3>Manage Freelancers</h3>
@@ -38,9 +42,11 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div className="admin-card"
-              onClick={()=>navigate("/admin/categories")}
-              style={{cursor:"pointer"}}>
+          <div
+            className="admin-card"
+            onClick={() => navigate("/admin/categories")}
+            style={{ cursor: "pointer" }}
+          >
             <div className="card-icon">📂</div>
             <div>
               <h3>Manage Categories</h3>
@@ -63,11 +69,8 @@ const AdminDashboard = () => {
               <p>Monitor and manage all orders.</p>
             </div>
           </div>
-
         </div>
-
       </div>
-
     </div>
   );
 };
