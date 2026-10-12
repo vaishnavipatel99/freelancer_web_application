@@ -1,9 +1,20 @@
 import React from "react";
-import "./FreelancerDashboard.scss";
 import { useNavigate } from "react-router-dom";
+import {
+  FiUser,
+  FiPlus,
+  FiBriefcase,
+  FiClipboard,
+  FiPackage,
+  FiMessageCircle,
+  FiStar,
+} from "react-icons/fi";
+
+import "./FreelancerDashboard.scss";
 
 const FreelancerDashboard = () => {
   const navigate = useNavigate();
+
   return (
     <div className="freelancer-dashboard">
 
@@ -19,40 +30,48 @@ const FreelancerDashboard = () => {
 
         <div className="freelancer-header-actions">
           <button
+            type="button"
             className="my-profile-btn"
             onClick={() => navigate("/freelancer-profile")}
           >
+            <FiUser />
             My Profile
           </button>
 
-          <button className="create-service-btn" 
+          <button
+            type="button"
+            className="create-service-btn"
             onClick={() => navigate("/freelancer-services")}
           >
-            + Create Service
+            <FiPlus />
+            Create Service
           </button>
         </div>
       </div>
 
       {/* Dashboard Content */}
       <div className="freelancer-content">
-
         <h2>Quick Actions</h2>
 
         <div className="freelancer-cards">
 
           {/* My Services */}
           <div className="freelancer-card">
-            <div className="card-icon">💼</div>
+            <div className="card-icon">
+              <FiBriefcase />
+            </div>
 
             <div className="card-content">
               <h3>My Services</h3>
-
               <p>
                 Create, edit and manage the services you offer
                 to clients.
               </p>
 
-              <button onClick={() => navigate("/freelancer-services")}>
+              <button
+                type="button"
+                onClick={() => navigate("/freelancer-services")}
+              >
                 Manage Services
               </button>
             </div>
@@ -60,17 +79,21 @@ const FreelancerDashboard = () => {
 
           {/* View Projects */}
           <div className="freelancer-card">
-            <div className="card-icon">📋</div>
+            <div className="card-icon">
+              <FiClipboard />
+            </div>
 
             <div className="card-content">
               <h3>View Projects</h3>
-
               <p>
                 Browse available projects and find opportunities
                 that match your skills.
               </p>
 
-              <button>
+              <button
+                type="button"
+                onClick={() => navigate("/gigs")}
+              >
                 View Projects
               </button>
             </div>
@@ -78,17 +101,21 @@ const FreelancerDashboard = () => {
 
           {/* My Orders */}
           <div className="freelancer-card">
-            <div className="card-icon">📦</div>
+            <div className="card-icon">
+              <FiPackage />
+            </div>
 
             <div className="card-content">
               <h3>Manage Orders</h3>
-
               <p>
                 Track your active orders, deliveries and
                 completed work.
               </p>
 
-              <button>
+              <button
+                type="button"
+                onClick={() => navigate("/orders")}
+              >
                 View Orders
               </button>
             </div>
@@ -96,17 +123,21 @@ const FreelancerDashboard = () => {
 
           {/* Messages */}
           <div className="freelancer-card">
-            <div className="card-icon">💬</div>
+            <div className="card-icon">
+              <FiMessageCircle />
+            </div>
 
             <div className="card-content">
               <h3>Messages</h3>
-
               <p>
                 Communicate with clients about projects and
                 ongoing orders.
               </p>
 
-              <button>
+              <button
+                type="button"
+                onClick={() => navigate("/messages")}
+              >
                 View Messages
               </button>
             </div>
@@ -114,18 +145,22 @@ const FreelancerDashboard = () => {
 
           {/* Reviews */}
           <div className="freelancer-card">
-            <div className="card-icon">⭐</div>
+            <div className="card-icon">
+              <FiStar />
+            </div>
 
             <div className="card-content">
               <h3>Reviews</h3>
-
               <p>
                 Check client reviews and monitor your service
                 performance.
               </p>
 
-              <button>
-                View Reviews
+              <button
+                type="button"
+                onClick={() => navigate("/orders")}
+              >
+                View Orders
               </button>
             </div>
           </div>

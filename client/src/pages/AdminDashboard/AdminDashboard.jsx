@@ -1,6 +1,14 @@
 import React from "react";
-import "./AdminDashboard.scss";
 import { useNavigate } from "react-router-dom";
+import {
+  FiUsers,
+  FiBriefcase,
+  FiFolder,
+  FiTool,
+  FiPackage,
+} from "react-icons/fi";
+
+import "./AdminDashboard.scss";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -10,7 +18,9 @@ const AdminDashboard = () => {
       <div className="admin-header">
         <div>
           <h1>Admin Dashboard</h1>
-          <p>Welcome Admin! Manage your freelancing platform from here.</p>
+          <p>
+            Welcome Admin! Manage your freelancing platform from here.
+          </p>
         </div>
       </div>
 
@@ -23,7 +33,9 @@ const AdminDashboard = () => {
             onClick={() => navigate("/admin/clients")}
             style={{ cursor: "pointer" }}
           >
-            <div className="card-icon">👥</div>
+            <div className="card-icon">
+              <FiUsers />
+            </div>
             <div>
               <h3>Manage Clients</h3>
               <p>View and manage registered clients.</p>
@@ -35,7 +47,9 @@ const AdminDashboard = () => {
             onClick={() => navigate("/admin/freelancers")}
             style={{ cursor: "pointer" }}
           >
-            <div className="card-icon">💼</div>
+            <div className="card-icon">
+              <FiBriefcase />
+            </div>
             <div>
               <h3>Manage Freelancers</h3>
               <p>View and manage freelancers.</p>
@@ -47,26 +61,36 @@ const AdminDashboard = () => {
             onClick={() => navigate("/admin/categories")}
             style={{ cursor: "pointer" }}
           >
-            <div className="card-icon">📂</div>
+            <div className="card-icon">
+              <FiFolder />
+            </div>
             <div>
               <h3>Manage Categories</h3>
               <p>Add, update and remove categories.</p>
             </div>
           </div>
 
-          <div className="admin-card"
+          <div
+            className="admin-card"
             onClick={() => navigate("/admin/services")}
             style={{ cursor: "pointer" }}
           >
-            <div className="card-icon">🛠️</div>
+            <div className="card-icon">
+              <FiTool />
+            </div>
             <div>
               <h3>Manage Services</h3>
-              <p>Review freelancer services, view details, and remove inappropriate listings.</p>
+              <p>
+                Review freelancer services, view details, and remove
+                inappropriate listings.
+              </p>
             </div>
           </div>
 
           <div className="admin-card">
-            <div className="card-icon">📦</div>
+            <div className="card-icon">
+              <FiPackage />
+            </div>
             <div>
               <h3>Manage Orders</h3>
               <p>Monitor and manage all orders.</p>

@@ -1,54 +1,71 @@
 import React from "react";
-import "./ClientDashboard.scss";
 import { useNavigate } from "react-router-dom";
+import {
+  FiUser,
+  FiFileText,
+  FiUsers,
+  FiPackage,
+  FiMessageCircle,
+  FiStar,
+  FiPlus,
+  FiFolder,
+} from "react-icons/fi";
+
+import "./ClientDashboard.scss";
 
 const ClientDashboard = () => {
-
   const navigate = useNavigate();
 
   return (
     <div className="client-dashboard">
 
       {/* Header */}
+      <div className="client-header">
+        <div className="client-header-info">
+          <h1>Client Dashboard</h1>
+          <p>
+            Welcome Client! Manage your projects, freelancers and orders
+            from here.
+          </p>
+        </div>
 
-{/* Header */}
-<div className="client-header">
-  <div className="client-header-info">
-    <h1>Client Dashboard</h1>
-    <p>
-      Welcome Client! Manage your projects, freelancers and orders
-      from here.
-    </p>
-  </div>
+        <div className="client-header-actions">
+          <button
+            type="button"
+            className="my-profile-btn"
+            onClick={() => navigate("/client-profile")}
+          >
+            <FiUser />
+            My Profile
+          </button>
+         
 
-  <div className="client-header-actions">
-    <button
-      type="button"
-      className="my-profile-btn"
-      onClick={() => navigate("/client-profile")}
-    >
-      My Profile
-    </button>
 
-    <button
-      type="button"
-      className="post-project-btn"
-    >
-      + Post a Project
-    </button>
-  </div>
-</div>
+          <button
+            type="button"
+            className="post-project-btn"
+            onClick={() => navigate("/post-project")}
+          >
+            <FiPlus />
+            Post a Project
+          </button>
+        </div>
+      </div>
+
+      
+
 
       {/* Dashboard Content */}
       <div className="client-content">
-
         <h2>Quick Actions</h2>
 
         <div className="client-cards">
 
           {/* Post Projects */}
           <div className="client-card">
-            <div className="card-icon">📝</div>
+            <div className="card-icon">
+              <FiFileText />
+            </div>
 
             <div className="card-content">
               <h3>Post Projects</h3>
@@ -57,13 +74,41 @@ const ClientDashboard = () => {
                 freelancers.
               </p>
 
-              <button>Post Project</button>
+              <button
+                type="button"
+                onClick={() => navigate("/post-project")}
+              >
+                Post Project
+              </button>
+            </div>
+          </div>
+          {/* My Projects */}
+          <div className="client-card">
+            <div className="card-icon">
+              <FiFolder />
+            </div>
+
+            <div className="card-content">
+              <h3>My Projects</h3>
+              <p>
+                View all your posted projects, update project details,
+                and delete projects when needed.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => navigate("/my-projects")}
+              >
+                Manage Projects
+              </button>
             </div>
           </div>
 
           {/* Find Freelancers */}
           <div className="client-card">
-            <div className="card-icon">👥</div>
+            <div className="card-icon">
+              <FiUsers />
+            </div>
 
             <div className="card-content">
               <h3>Find Freelancers</h3>
@@ -72,13 +117,20 @@ const ClientDashboard = () => {
                 your project.
               </p>
 
-              <button onClick={() => navigate("/marketplace")}>Find Freelancers</button>
+              <button
+                type="button"
+                onClick={() => navigate("/marketplace")}
+              >
+                Find Freelancers
+              </button>
             </div>
           </div>
 
           {/* Manage Orders */}
           <div className="client-card">
-            <div className="card-icon">📦</div>
+            <div className="card-icon">
+              <FiPackage />
+            </div>
 
             <div className="card-content">
               <h3>Manage Orders</h3>
@@ -86,13 +138,20 @@ const ClientDashboard = () => {
                 Track your active and completed orders in one place.
               </p>
 
-              <button>View Orders</button>
+              <button
+                type="button"
+                onClick={() => navigate("/orders")}
+              >
+                View Orders
+              </button>
             </div>
           </div>
 
           {/* Messages */}
           <div className="client-card">
-            <div className="card-icon">💬</div>
+            <div className="card-icon">
+              <FiMessageCircle />
+            </div>
 
             <div className="card-content">
               <h3>Messages</h3>
@@ -101,13 +160,20 @@ const ClientDashboard = () => {
                 and orders.
               </p>
 
-              <button>View Messages</button>
+              <button
+                type="button"
+                onClick={() => navigate("/messages")}
+              >
+                View Messages
+              </button>
             </div>
           </div>
 
           {/* Reviews */}
           <div className="client-card">
-            <div className="card-icon">⭐</div>
+            <div className="card-icon">
+              <FiStar />
+            </div>
 
             <div className="card-content">
               <h3>Reviews</h3>
@@ -115,14 +181,17 @@ const ClientDashboard = () => {
                 Review completed orders and share your experience.
               </p>
 
-              <button>View Reviews</button>
+              <button
+                type="button"
+                onClick={() => navigate("/orders")}
+              >
+                View Orders
+              </button>
             </div>
           </div>
 
         </div>
-
       </div>
-
     </div>
   );
 };

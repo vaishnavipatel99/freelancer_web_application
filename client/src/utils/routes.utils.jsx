@@ -22,6 +22,7 @@ import {
   AdminCategories,
   ClientProfile,
   AdminUsers,
+
 } from "../pages";
 
 import { Navbar, Footer } from "../components";
@@ -29,6 +30,8 @@ import FreelancerProfile from "../pages/FreelancerProfile/FreelancerProfile";
 import Services from "../pages/Services/Services";
 import AdminServices from "../pages/AdminServices/AdminServices";
 import Marketplace from "../pages/Marketplace/Marketplace";
+import PostProject from "../pages/PostProject/PostProject";
+import MyProjects from "../pages/Projects/MyProjects";
 
 const Layout = () => {
   const queryClient = new QueryClient();
@@ -60,6 +63,16 @@ const Routes = [
         path: "/client-profile",
         element: <ClientProfile />,
       },
+      
+      {
+        path: "/post-project",
+        element: <PostProject />,
+      },
+      {
+        path: "my-projects",
+        element: <MyProjects />,
+      },
+
       {
         path: "/marketplace",
         element: <Marketplace />,

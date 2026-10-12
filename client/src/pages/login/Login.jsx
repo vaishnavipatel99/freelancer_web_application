@@ -234,17 +234,37 @@ const Login = () => {
         role,
       });
 
-      const user = res.data?.data?.user;
+      // const user = res.data?.data?.user;
+      // const token = res.data?.data?.token;
+
+      // if (!user || !token) {
+      //   throw new Error("The server did not return a valid user and token.");
+      // }
+
+      // // Keep the existing storage keys used by your application.
+      // localStorage.setItem("currentUser", JSON.stringify(user));
+      // localStorage.setItem("token", token);
+      // localStorage.setItem("role", role);
+
+
+      
+      const apiUser = res.data?.data?.user;
       const token = res.data?.data?.token;
 
-      if (!user || !token) {
+      if (!apiUser || !token) {
         throw new Error("The server did not return a valid user and token.");
       }
 
-      // Keep the existing storage keys used by your application.
+      // Ensure the selected role is available in currentUser.
+      const user = {
+        ...apiUser,
+        role: apiUser.role || role,
+      };
+
       localStorage.setItem("currentUser", JSON.stringify(user));
       localStorage.setItem("token", token);
-      localStorage.setItem("role", role);
+      localStorage.setItem("role", user.role);
+
 
       if (role === "Client") {
         navigate("/client-dashboard");

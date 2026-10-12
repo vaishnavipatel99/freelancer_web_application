@@ -12,7 +12,7 @@ const serviceRoute = require("./routes/serviceRoutes");
 const orderRoute = require("./routes/orderRoutes");
 const messageRoute = require("./routes/messageRoutes");
 const notificationRoute = require("./routes/notificationRoutes");
-
+const projectRoute = require("./routes/projectRoute");
 const uploadRoutes = require("./routes/uploadRoutes");
 const connectDB = require("./config/db");
 
@@ -59,6 +59,7 @@ app.use("/api/orders", orderRoute);
 app.use("/api/services", serviceRoute);
 app.use("/api/messages", messageRoute);
 app.use("/api/notifications", notificationRoute);
+app.use("/api/projects", projectRoute);
 
 app.use((err, req, res, next) => {
   const errorStatus = err.status || 500;
