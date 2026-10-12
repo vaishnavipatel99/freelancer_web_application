@@ -72,7 +72,7 @@ const ClientDashboard = () => {
                 your project.
               </p>
 
-              <button>Find Freelancers</button>
+              <button onClick={() => navigate("/marketplace")}>Find Freelancers</button>
             </div>
           </div>
 

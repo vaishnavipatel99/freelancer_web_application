@@ -54,11 +54,14 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div className="admin-card">
+          <div className="admin-card"
+            onClick={() => navigate("/admin/services")}
+            style={{ cursor: "pointer" }}
+          >
             <div className="card-icon">🛠️</div>
             <div>
               <h3>Manage Services</h3>
-              <p>Manage services available on the platform.</p>
+              <p>Review freelancer services, view details, and remove inappropriate listings.</p>
             </div>
           </div>
 

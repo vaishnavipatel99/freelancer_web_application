@@ -27,6 +27,8 @@ import {
 import { Navbar, Footer } from "../components";
 import FreelancerProfile from "../pages/FreelancerProfile/FreelancerProfile";
 import Services from "../pages/Services/Services";
+import AdminServices from "../pages/AdminServices/AdminServices";
+import Marketplace from "../pages/Marketplace/Marketplace";
 
 const Layout = () => {
   const queryClient = new QueryClient();
@@ -54,9 +56,13 @@ const Routes = [
         path: "/client-dashboard",
         element: <ClientDashboard />,
       },
-       {
+      {
         path: "/client-profile",
         element: <ClientProfile />,
+      },
+      {
+        path: "/marketplace",
+        element: <Marketplace />,
       },
       
       {
@@ -78,6 +84,10 @@ const Routes = [
       {
         path: "/admin/categories",
         element: <AdminCategories />,
+      },
+      {
+        path: "/admin/services",
+        element: <AdminServices />,
       },
       {
         path: "/gigs",
