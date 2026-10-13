@@ -1,0 +1,301 @@
+
+.order-confirmation-page {
+  min-height: 75vh;
+  padding: 55px 0 75px;
+  background: #f8f9fb;
+  color: #222325;
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+.oc-container {
+  width: min(1050px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+.oc-success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: #e4f8ec;
+  color: #168b50;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.oc-heading {
+  margin-bottom: 30px;
+  text-align: center;
+
+  h1 {
+    margin: 10px 0;
+    font-size: clamp(25px, 4vw, 34px);
+  }
+
+  p {
+    color: #777980;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+}
+
+.oc-eyebrow {
+  color: #168b50;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.oc-status-card,
+.oc-card {
+  padding: 25px;
+  border: 1px solid #e6e9e7;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(20, 50, 35, 0.035);
+}
+
+.oc-status-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+
+  > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+}
+
+.oc-label {
+  color: #777980;
+  font-size: 12px;
+}
+
+.oc-order-id {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.oc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 8px 11px;
+  border-radius: 6px;
+  background: #fff6e5;
+  color: #9a6700;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.oc-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d99a20;
+}
+
+.oc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  align-items: start;
+  gap: 22px;
+}
+
+.oc-card {
+  min-width: 0;
+
+  h2 {
+    margin: 0 0 20px;
+    font-size: 19px;
+  }
+
+  h3 {
+    margin: 16px 0 10px;
+    font-size: 17px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+
+.oc-service-image {
+  display: block;
+  width: 100%;
+  max-height: 270px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.oc-description {
+  color: #777980;
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.oc-divider {
+  height: 1px;
+  margin: 20px 0;
+  background: #edf0ee;
+}
+
+.oc-detail-row,
+.oc-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 11px 0;
+
+  span {
+    color: #777980;
+    font-size: 13px;
+  }
+
+  strong {
+    max-width: 60%;
+    font-size: 13px;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+
+.oc-requirements {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #505258;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  li span {
+    color: #168b50;
+    font-weight: 800;
+  }
+}
+
+.oc-summary {
+  position: sticky;
+  top: 20px;
+}
+
+.oc-total {
+  align-items: center;
+
+  span {
+    color: #222325;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  strong {
+    color: #168b50;
+    font-size: 24px;
+  }
+}
+
+.oc-payment-note {
+  margin: 12px 0 20px;
+  color: #777980;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.oc-primary-btn,
+.oc-secondary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 11px;
+  padding: 12px 15px;
+  border: 1px solid #1dbf73;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.oc-primary-btn {
+  background: #1dbf73;
+  color: #fff;
+
+  &:hover {
+    border-color: #19a463;
+    background: #19a463;
+  }
+}
+
+.oc-secondary-btn {
+  background: #fff;
+  color: #168b50;
+
+  &:hover {
+    background: #f0fbf5;
+  }
+}
+
+.oc-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 15px;
+  padding: 25px;
+  text-align: center;
+
+  p {
+    color: #777980;
+    line-height: 1.7;
+  }
+}
+
+@media (max-width: 780px) {
+  .oc-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .oc-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 480px) {
+  .order-confirmation-page {
+    padding-top: 30px;
+  }
+
+  .oc-status-card,
+  .oc-card {
+    padding: 18px;
+  }
+
+  .oc-status-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

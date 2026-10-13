@@ -7,38 +7,93 @@ const stripe = require("stripe")(
   process.env.STRIPE_SECRET
 );
 
+
+
 exports.createOrder = async (req, res, next) => {
   try {
     if (req.user.role !== "Client") {
-      return next(
-        createError(403, "Only clients can create orders")
-      );
+      return next(createError(403, "Only clients can create orders"));
     }
 
     const { serviceId, requirements } = req.body;
 
+    if (!serviceId || !require("mongoose").isValidObjectId(serviceId)) {
+      return next(createError(400, "Please select a valid service"));
+    }
+
+    if (!Array.isArray(requirements) || requirements.length === 0) {
+      return next(
+        createError(400, "Please provide your project requirements")
+      );
+    }
+
+    const cleanRequirements = requirements
+      .filter((item) => typeof item === "string")
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+    if (
+      cleanRequirements.length === 0 ||
+      cleanRequirements.some((item) => item.length < 3)
+    ) {
+      return next(
+        createError(400, "Each requirement must contain at least 3 characters")
+      );
+    }
+
+    if (cleanRequirements.length > 20) {
+      return next(createError(400, "You can provide up to 20 requirements"));
+    }
+
+    if (cleanRequirements.some((item) => item.length > 500)) {
+      return next(
+        createError(400, "Each requirement must be 500 characters or fewer")
+      );
+    }
+
     const service = await Service.findById(serviceId);
 
-    if (!service) {
-      return next(createError(404, "Service not found"));
+    if (!service || service.status !== "Active") {
+      return next(createError(404, "This service is unavailable"));
     }
 
-    if (service.status !== "Active") {
-      return next(createError(400, "Service is not available"));
+    if (service.freelancerId.toString() === req.user.id.toString()) {
+      return next(
+        createError(400, "You cannot place an order for your own service")
+      );
     }
+
+    const deliveryDays = Number(service.deliveryTime);
+
+    if (!Number.isFinite(deliveryDays) || deliveryDays < 1) {
+      return next(
+        createError(400, "This service has an invalid delivery time")
+      );
+    }
+
+    const deliveryDate = new Date(
+      Date.now() + deliveryDays * 24 * 60 * 60 * 1000
+    );
 
     const order = await Order.create({
       clientId: req.user.id,
       freelancerId: service.freelancerId,
       serviceId: service._id,
       amount: service.price,
-      requirements: requirements || [],
+      requirements: cleanRequirements,
       status: "Pending Payment",
+      orderDate: new Date(),
+      deliveryDate,
     });
 
-    res.status(201).json({
+    const populatedOrder = await Order.findById(order._id)
+      .populate("serviceId", "title description price deliveryTime images")
+      .populate("freelancerId", "name profileImage");
+
+    return res.status(201).json({
       success: true,
-      data: order,
+      message: "Order created successfully",
+      data: populatedOrder,
     });
   } catch (err) {
     next(err);
@@ -85,6 +140,7 @@ exports.getOrders = async (req, res, next) => {
   }
 };
 
+//update order status
 exports.updateOrderStatus = async (req, res, next) => {
   try {
     const { status } = req.body;

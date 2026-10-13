@@ -32,6 +32,10 @@ import AdminServices from "../pages/AdminServices/AdminServices";
 import Marketplace from "../pages/Marketplace/Marketplace";
 import PostProject from "../pages/PostProject/PostProject";
 import MyProjects from "../pages/Projects/MyProjects";
+import ServiceDetails from "../pages/ServiceDetails/ServiceDetails";
+import PublicFreelancerProfile from "../pages/PublicFreelancerProfile/PublicFreelancerProfile";
+import PlaceOrder from "../pages/PlaceOrder/PlaceOrder";
+import OrderConfirmation from "../pages/OrderConfirmation/OrderConfirmation";
 
 const Layout = () => {
   const queryClient = new QueryClient();
@@ -63,7 +67,7 @@ const Routes = [
         path: "/client-profile",
         element: <ClientProfile />,
       },
-      
+
       {
         path: "/post-project",
         element: <PostProject />,
@@ -77,7 +81,23 @@ const Routes = [
         path: "/marketplace",
         element: <Marketplace />,
       },
-      
+      {
+        path: "/service/:id",
+        element: <ServiceDetails />,
+      },
+      {
+        path: "/place-order/:id",
+        element: <PlaceOrder />,
+      },
+      {
+        path: "/order-confirmation/:id",
+        element: <OrderConfirmation />,
+      },
+      {
+        path: "/freelancer/:id",
+        element: <PublicFreelancerProfile />,
+      },
+
       {
         path: "/freelancer-dashboard",
         element: <FreelancerDashboard />,
@@ -139,8 +159,8 @@ const Routes = [
         element: <Success />,
       },
       {
-      path: "/admin/clients",
-      element: <AdminUsers type="clients" />,
+        path: "/admin/clients",
+        element: <AdminUsers type="clients" />,
       },
       {
         path: "/admin/freelancers",

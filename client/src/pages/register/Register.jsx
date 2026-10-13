@@ -943,7 +943,7 @@ return (
     {/* LEFT PROMOTIONAL PANEL */}
     <aside className="register-promo">
       <Link to="/" className="promo-logo">
-        fiverr<span>.</span>
+        Skillora<span>.</span>
       </Link>
 
       <div className="promo-content">
@@ -1197,7 +1197,7 @@ return (
       </div>
 
       <footer className="register-copyright">
-        © 2026 Fiverr. All rights reserved.
+        © 2026 Skillora. All rights reserved.
       </footer>
     </main>
   </div>
