@@ -36,6 +36,9 @@ import ServiceDetails from "../pages/ServiceDetails/ServiceDetails";
 import PublicFreelancerProfile from "../pages/PublicFreelancerProfile/PublicFreelancerProfile";
 import PlaceOrder from "../pages/PlaceOrder/PlaceOrder";
 import OrderConfirmation from "../pages/OrderConfirmation/OrderConfirmation";
+import MyOrders from "../pages/MyOrders/MyOrders";
+import FreelancerOrders from "../pages/FreelancerOrders/FreelancerOrders";
+import AdminOrders from "../pages/AdminOrders/AdminOrders";
 
 const Layout = () => {
   const queryClient = new QueryClient();
@@ -76,7 +79,15 @@ const Routes = [
         path: "my-projects",
         element: <MyProjects />,
       },
+      {
+        path: "/freelancer-orders",
+        element: <FreelancerOrders />,
+    },
 
+      {
+        path: "/my-orders",
+        element: <MyOrders />,
+      },
       {
         path: "/marketplace",
         element: <Marketplace />,
@@ -123,6 +134,10 @@ const Routes = [
         element: <AdminServices />,
       },
       {
+        path: "/admin/orders",
+        element: <AdminOrders />,
+      },
+      {
         path: "/gigs",
         element: <Gigs />,
       },
@@ -132,7 +147,7 @@ const Routes = [
       },
       {
         path: "/orders",
-        element: <Orders />,
+        element: <MyOrders  />,
       },
       {
         path: "/gig/:id",

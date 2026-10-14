@@ -87,7 +87,7 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div className="admin-card">
+          {/* <div className="admin-card">
             <div className="card-icon">
               <FiPackage />
             </div>
@@ -95,7 +95,30 @@ const AdminDashboard = () => {
               <h3>Manage Orders</h3>
               <p>Monitor and manage all orders.</p>
             </div>
+          </div> */}
+  
+          <div
+            className="admin-card"
+            onClick={() => navigate("/admin/orders")}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                navigate("/admin/orders");
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            style={{ cursor: "pointer" }}
+          >
+            <div className="card-icon">
+              <FiPackage />
+            </div>
+
+            <div>
+              <h3>Manage Orders</h3>
+              <p>View and monitor all client orders, freelancers, payments and statuses.</p>
+            </div>
           </div>
+
         </div>
       </div>
     </div>

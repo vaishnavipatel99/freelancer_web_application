@@ -99,6 +99,29 @@ const FreelancerDashboard = () => {
             </div>
           </div>
 
+          {/* My Services
+          <div className="freelancer-card">
+            <div className="card-icon">
+              <FiPackage />
+            </div>
+
+            <div className="card-content">
+              <h3>Manage Services</h3>
+              <p>
+                Create, edit and manage the services you offer
+                to clients.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => navigate("/orders")}
+              >
+                View Services
+              </button>
+            </div>
+          </div> */}
+
+          
           {/* My Orders */}
           <div className="freelancer-card">
             <div className="card-icon">
@@ -106,20 +129,22 @@ const FreelancerDashboard = () => {
             </div>
 
             <div className="card-content">
-              <h3>Manage Orders</h3>
+              <h3>My Orders</h3>
               <p>
-                Track your active orders, deliveries and
-                completed work.
+                View orders assigned to you, check their status,
+                and track completed work.
               </p>
 
               <button
                 type="button"
-                onClick={() => navigate("/orders")}
+                onClick={() => navigate("/freelancer-orders")}
               >
-                View Orders
+                View My Orders
               </button>
             </div>
           </div>
+
+
 
           {/* Messages */}
           <div className="freelancer-card">

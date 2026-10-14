@@ -87,7 +87,7 @@ const OrderConfirmation = () => {
           <p>{error || "We couldn't load this order."}</p>
           <button
             className="oc-primary-btn"
-            onClick={() => navigate("/orders")}
+            onClick={() => navigate("/my-orders")}
           >
             View My Orders
           </button>
