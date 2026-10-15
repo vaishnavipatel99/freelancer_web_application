@@ -100,7 +100,8 @@ const Navbar = () => {
     <header className={`navbar ${scrolled ? "scrolled" : ""}`}>
       <div className="navbar-container">
         <Link
-          to={currentUser ? dashboardPath : "/"}
+          // to={currentUser ? dashboardPath : "/"}
+          to="/"
           className="navbar-logo"
           onClick={closeProfile}
         >

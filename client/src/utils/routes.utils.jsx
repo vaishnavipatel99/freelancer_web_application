@@ -40,6 +40,7 @@ import MyOrders from "../pages/MyOrders/MyOrders";
 import FreelancerOrders from "../pages/FreelancerOrders/FreelancerOrders";
 import AdminOrders from "../pages/AdminOrders/AdminOrders";
 import AdminProjects from "../pages/AdminProjects/AdminProjects";
+import AvailableProjects from "../pages/AvailableProjects/AvailableProjects";
 
 const Layout = () => {
   const queryClient = new QueryClient();
@@ -83,7 +84,7 @@ const Routes = [
       {
         path: "/freelancer-orders",
         element: <FreelancerOrders />,
-    },
+      },
 
       {
         path: "/my-orders",
@@ -123,6 +124,10 @@ const Routes = [
         element: <Services />,
       },
       {
+        path: "/available-projects",
+        element: <AvailableProjects />,
+      },
+      {
         path: "/admin-dashboard",
         element: <AdminDashboard />,
       },
@@ -152,7 +157,7 @@ const Routes = [
       },
       {
         path: "/orders",
-        element: <MyOrders  />,
+        element: <MyOrders />,
       },
       {
         path: "/gig/:id",

@@ -92,7 +92,7 @@ const FreelancerDashboard = () => {
 
               <button
                 type="button"
-                onClick={() => navigate("/gigs")}
+                onClick={() => navigate("/available-projects")}
               >
                 View Projects
               </button>
