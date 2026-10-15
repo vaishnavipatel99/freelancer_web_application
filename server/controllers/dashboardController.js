@@ -6,6 +6,7 @@ const Admin = require("../models/Admin");
 const Client = require("../models/Client");
 const Freelancer = require("../models/Freelancer");
 const Service = require("../models/Service");
+const Project = require("../models/Project");
 const Order = require("../models/Order");
 const Payment = require("../models/Payment");
 const createError = require("../utils/createError");
@@ -31,6 +32,7 @@ exports.getDashboardStats = async (req, res, next) => {
       activeFreelancers,
       totalServices,
       activeServices,
+      totalProjects,
       totalOrders,
       pendingOrders,
       completedOrders,
@@ -61,6 +63,12 @@ exports.getDashboardStats = async (req, res, next) => {
       Service.countDocuments({
         status: "Active",
       }),
+
+    
+
+      
+      // All client-posted projects
+      Project.countDocuments(),
 
       // Orders
       Order.countDocuments(),
@@ -160,6 +168,9 @@ exports.getDashboardStats = async (req, res, next) => {
         services: {
           totalServices,
           activeServices,
+        },
+        projects: {
+            totalProjects,
         },
 
         orders: {

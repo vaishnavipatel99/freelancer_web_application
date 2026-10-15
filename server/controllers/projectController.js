@@ -84,6 +84,29 @@ exports.getAllProjects = async (req, res, next) => {
   }
 };
 
+
+// GET ALL PROJECTS (Admin only)
+
+exports.getAllAdminProjects = async (req, res, next) => {
+  try {
+    const projects = await Project.find()
+      .populate("clientId", "name email profileImage")
+      .populate("categoryId", "categoryName")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: projects.length,
+      data: projects,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+
+
 // ---------------------------------
 // GET LOGGED-IN CLIENT'S PROJECTS
 // ---------------------------------

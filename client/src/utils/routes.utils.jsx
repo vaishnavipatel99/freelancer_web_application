@@ -39,6 +39,7 @@ import OrderConfirmation from "../pages/OrderConfirmation/OrderConfirmation";
 import MyOrders from "../pages/MyOrders/MyOrders";
 import FreelancerOrders from "../pages/FreelancerOrders/FreelancerOrders";
 import AdminOrders from "../pages/AdminOrders/AdminOrders";
+import AdminProjects from "../pages/AdminProjects/AdminProjects";
 
 const Layout = () => {
   const queryClient = new QueryClient();
@@ -136,6 +137,10 @@ const Routes = [
       {
         path: "/admin/orders",
         element: <AdminOrders />,
+      },
+      {
+        path: "/admin/projects",
+        element: <AdminProjects />,
       },
       {
         path: "/gigs",

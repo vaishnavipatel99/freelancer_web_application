@@ -4,6 +4,7 @@ const express = require("express");
 const {
   createProject,
   getAllProjects,
+  getAllAdminProjects,
   getMyProjects,
   getProjectById,
   updateProject,
@@ -14,6 +15,17 @@ const isAuth = require("../middleware/jwt");
 const isRole = require("../middleware/middleware-role");
 
 const router = express.Router();
+
+
+// Admin views all client-posted projects
+router.get(
+  "/admin/all",
+  isAuth,
+  isRole("Admin"),
+  getAllAdminProjects
+
+);
+
 
 // Freelancers browse open projects
 router.get(
