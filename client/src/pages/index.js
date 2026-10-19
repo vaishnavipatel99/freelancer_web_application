@@ -17,3 +17,4 @@ export { default as AdminDashboard } from "./AdminDashboard/AdminDashboard";
 export { default as AdminCategories } from "./AdminCategories/AdminCategories";
 export { default as ClientProfile } from "./ClientProfile/ClientProfile";
 export { default as AdminUsers } from "./AdminUsers/AdminUsers";
+export { default as AdminPayments } from "./AdminPayments/AdminPayments";

@@ -1,3 +1,54 @@
+// const mongoose = require("mongoose");
+
+// const PaymentSchema = new mongoose.Schema(
+//   {
+//     orderId: {
+//       type: mongoose.Schema.Types.ObjectId,
+//       ref: "Order",
+//       required: true,
+//     },
+
+//     clientId: {
+//       type: mongoose.Schema.Types.ObjectId,
+//       ref: "Client",
+//       required: true,
+//     },
+
+//     amount: {
+//       type: Number,
+//       required: true,
+//       min: 0,
+//     },
+
+//     paymentMethod: {
+//       type: String,
+//       default: "Stripe",
+//     },
+
+//     transactionId: {
+//       type: String,
+//       required: true,
+//       unique: true,
+//     },
+
+//     paymentStatus: {
+//       type: String,
+//       enum: ["Pending", "Success", "Failed", "Refunded"],
+//       default: "Pending",
+//     },
+
+//     paymentDate: {
+//       type: Date,
+//       default: null,
+//     },
+//   },
+//   {
+//     timestamps: true,
+//   }
+// );
+
+// module.exports = mongoose.model("Payment", PaymentSchema);
+
 const mongoose = require("mongoose");
 
 const PaymentSchema = new mongoose.Schema(
@@ -6,6 +57,7 @@ const PaymentSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Order",
       required: true,
+      index: true,
     },
 
     clientId: {
@@ -17,18 +69,41 @@ const PaymentSchema = new mongoose.Schema(
     amount: {
       type: Number,
       required: true,
-      min: 0,
+      min: 1,
+    },
+
+    currency: {
+      type: String,
+      default: "INR",
+      enum: ["INR"],
     },
 
     paymentMethod: {
       type: String,
-      default: "Stripe",
+      default: "Razorpay",
     },
 
-    transactionId: {
+    // The Razorpay order created by your backend.
+    razorpayOrderId: {
       type: String,
       required: true,
+      sparse: true,
+    },
+
+    // Set after Razorpay returns a payment ID.
+    razorpayPaymentId: {
+      type: String,
+      default: null,
       unique: true,
+      sparse: true,
+    },
+
+    // Keep this field for compatibility with your existing model.
+    transactionId: {
+      type: String,
+      default: undefined,
+      unique: true,
+      sparse: true,
     },
 
     paymentStatus: {
@@ -42,9 +117,7 @@ const PaymentSchema = new mongoose.Schema(
       default: null,
     },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
 module.exports = mongoose.model("Payment", PaymentSchema);

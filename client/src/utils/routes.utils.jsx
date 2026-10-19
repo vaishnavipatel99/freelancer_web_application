@@ -22,6 +22,7 @@ import {
   AdminCategories,
   ClientProfile,
   AdminUsers,
+  AdminPayments,
 
 } from "../pages";
 
@@ -146,6 +147,10 @@ const Routes = [
       {
         path: "/admin/projects",
         element: <AdminProjects />,
+      },
+       {
+        path: "/admin/payments",
+        element: <AdminPayments />,
       },
       {
         path: "/gigs",

@@ -33,6 +33,8 @@ const OrderConfirmation = () => {
   const [order, setOrder] = useState(location.state?.order || null);
   const [loading, setLoading] = useState(!location.state?.order);
   const [error, setError] = useState("");
+  const [paymentLoading, setPaymentLoading] = useState(false);
+const [paymentMessage, setPaymentMessage] = useState("");
 
   useEffect(() => {
     if (!localStorage.getItem("token")) {
@@ -71,6 +73,109 @@ const OrderConfirmation = () => {
     fetchOrder();
   }, [id, navigate]);
 
+
+const handlePayment = async () => {
+  if (paymentLoading) return;
+
+  setPaymentLoading(true);
+  setError("");
+  setPaymentMessage("");
+
+  try {
+    // Load Razorpay Checkout.
+    if (!window.Razorpay) {
+      const loaded = await new Promise((resolve) => {
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.body.appendChild(script);
+      });
+
+      if (!loaded) {
+        throw new Error("Unable to load Razorpay. Please try again.");
+      }
+    }
+
+    // Ask the backend to create a Razorpay order.
+    const response = await request.post(
+      `/orders/${id}/payment-intent`
+    );
+
+    const paymentData = response.data?.data;
+
+    if (!paymentData?.key || !paymentData?.razorpayOrderId) {
+      throw new Error("Payment initialization failed.");
+    }
+
+    const checkout = new window.Razorpay({
+      key: paymentData.key,
+      amount: paymentData.amount,
+      currency: paymentData.currency,
+      name: "SkillBridge",
+      description: service.title || "Freelance service",
+      order_id: paymentData.razorpayOrderId,
+
+      theme: {
+        color: "#1dbf73",
+      },
+
+      handler: async (razorpayResponse) => {
+        try {
+          // The backend verifies the Razorpay signature.
+          await request.post(
+            `/orders/${id}/verify-payment`,
+            razorpayResponse
+          );
+
+          // Reload orders so the UI uses the saved backend status.
+          const refreshed = await request.get("/orders");
+          const updatedOrder = (refreshed.data?.data || []).find(
+            (item) => item._id === id
+          );
+
+          if (updatedOrder) {
+            setOrder(updatedOrder);
+            setPaymentMessage("Payment successful! Your order is paid.");
+          } else {
+            setPaymentMessage(
+              "Payment submitted. Refresh your order to confirm its status."
+            );
+          }
+        } catch (err) {
+          setError(
+            err.response?.data?.message ||
+              err.response?.data?.error ||
+              "Payment verification could not be completed. Please check your order status before trying to pay again."
+          );
+        } finally {
+          setPaymentLoading(false);
+        }
+      },
+
+      modal: {
+        ondismiss: () => setPaymentLoading(false),
+      },
+    });
+
+    checkout.on("payment.failed", (event) => {
+      setError(
+        event.error?.description || "Payment failed. Please try again."
+      );
+      setPaymentLoading(false);
+    });
+
+    checkout.open();
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+        err.response?.data?.error ||
+        err.message ||
+        "Unable to start payment."
+    );
+    setPaymentLoading(false);
+  }
+};
   if (loading) {
     return (
       <div className="order-confirmation-page">
@@ -79,7 +184,7 @@ const OrderConfirmation = () => {
     );
   }
 
-  if (error || !order) {
+if (!order && error) {
     return (
       <div className="order-confirmation-page">
         <div className="oc-state">
@@ -209,12 +314,12 @@ const OrderConfirmation = () => {
               </strong>
             </div>
 
-            <p className="oc-payment-note">
-              Payment is not yet confirmed. Your order remains pending until
-              the payment is successfully verified.
-            </p>
+           <p className="oc-payment-note">
+  Payment is not yet confirmed. Your order remains pending until
+  the payment is successfully verified.
+</p>
 
-            <button
+            {/* <button
               className="oc-primary-btn"
               onClick={() => navigate("/orders")}
             >
@@ -226,7 +331,53 @@ const OrderConfirmation = () => {
               onClick={() => navigate("/marketplace")}
             >
               Continue Browsing
-            </button>
+            </button> */}
+
+{order.status === "Pending Payment" ? (
+  <>
+    <p className="oc-payment-note">
+      Complete your payment securely to begin your order.
+    </p>
+
+    <button
+      type="button"
+      className="oc-primary-btn"
+      onClick={handlePayment}
+      disabled={paymentLoading}
+    >
+      {paymentLoading ? "Processing..." : "Pay Now"}
+    </button>
+  </>
+) : (
+  <p className="oc-payment-note">
+    {order.status === "Paid"
+      ? "Payment confirmed. Your order is ready to proceed."
+      : `Current order status: ${order.status}`}
+  </p>
+)}
+
+{paymentMessage && (
+  <p className="oc-payment-note" role="status">
+    {paymentMessage}
+  </p>
+)}
+
+<button
+  type="button"
+  className="oc-secondary-btn"
+  onClick={() => navigate("/orders")}
+>
+  View My Orders
+</button>
+
+<button
+  type="button"
+  className="oc-secondary-btn"
+  onClick={() => navigate("/marketplace")}
+>
+  Continue Browsing
+</button>
+
           </aside>
         </div>
       </div>
