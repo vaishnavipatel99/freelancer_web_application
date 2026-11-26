@@ -5,12 +5,22 @@ const {
   updateClient,
   deleteClient,
 } = require("../controllers/clientController");
+const {
+  getClientDashboardStats,
+} = require("../controllers/dashboardController");
 
 const isAuth = require("../middleware/jwt");
 const isRole = require("../middleware/middleware-role");
 
 const router = express.Router();
 
+// Client Dashboard
+router.get(
+  "/dashboard",
+  isAuth,
+  isRole("Client"),
+  getClientDashboardStats
+);
 // Get client profile
 router.get("/:id", isAuth, getClient);
 

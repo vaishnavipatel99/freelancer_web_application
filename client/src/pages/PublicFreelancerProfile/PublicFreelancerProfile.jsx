@@ -28,6 +28,30 @@ const PublicFreelancerProfile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
+  const currentUser = JSON.parse(
+    localStorage.getItem("currentUser") || "null"
+  );
+
+  const handleStartChat = () => {
+    if (!currentUser) {
+      navigate("/login");
+      return;
+    }
+
+    if (currentUser.role !== "Client") {
+      alert("Only Clients can start a conversation with a Freelancer.");
+      return;
+    }
+
+    navigate("/message", {
+      state: {
+        clientId: currentUser._id,
+        freelancerId: freelancer._id,
+        orderId: null,
+      },
+    });
+  };
+
   const [freelancer, setFreelancer] = useState(null);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -219,7 +243,7 @@ const PublicFreelancerProfile = () => {
             </div>
           </div>
 
-          <div className="pp-hero-actions">
+          {/* <div className="pp-hero-actions">
             <button
               type="button"
               className="pp-primary-btn"
@@ -238,7 +262,38 @@ const PublicFreelancerProfile = () => {
             >
               Explore Marketplace
             </button>
+          </div> */}
+
+          <div className="pp-hero-actions">
+            <button
+              type="button"
+              className="pp-primary-btn"
+              onClick={handleStartChat}
+            >
+              Message Freelancer
+            </button>
+
+            <button
+              type="button"
+              className="pp-outline-btn"
+              onClick={() =>
+                document
+                  .getElementById("pp-services")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
+            >
+              View Services
+            </button>
+
+            <button
+              type="button"
+              className="pp-outline-btn"
+              onClick={() => navigate("/marketplace")}
+            >
+              Explore Marketplace
+            </button>
           </div>
+
         </section>
 
         {/* Profile overview */}

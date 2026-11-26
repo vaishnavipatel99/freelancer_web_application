@@ -172,9 +172,13 @@ const Routes = [
         path: "/messages",
         element: <Messages />,
       },
-      {
-        path: "/message/:id",
-        element: <Message />,
+      // {
+      //   path: "/message/:id",
+      //   element: <Message />,
+      // },
+      { 
+        path: "/message",
+         element: <Message />
       },
       {
         path: "/add",

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiPackage, FiEye, FiRefreshCw } from "react-icons/fi";
+import { FiPackage, FiEye, FiRefreshCw ,FiMessageCircle, } from "react-icons/fi";
 import request from "../../utils/request.utils";
 import "./MyOrders.scss";
 
@@ -28,6 +28,50 @@ const formatDate = (date) => {
 
 const MyOrders = () => {
   const navigate = useNavigate();
+
+  // Chat
+  const currentUser = JSON.parse(
+    localStorage.getItem("currentUser") || "null"
+  );
+
+  const handleOrderChat = (order) => {
+    const clientId =
+      currentUser?._id || currentUser?.id;
+
+    const freelancer =
+      order.freelancerId && typeof order.freelancerId === "object"
+        ? order.freelancerId
+        : {};
+
+    const freelancerId =
+      freelancer._id ||
+      freelancer.id ||
+      order.freelancerId;
+
+    if (!clientId || !freelancerId || !order._id) {
+      alert("Unable to open this order's chat. Order information is missing.");
+      return;
+    }
+
+    console.log("Client opening order chat:", {
+      clientId,
+      freelancerId,
+      orderId: String(order._id),
+    });
+
+    navigate("/message", {
+      state: {
+        clientId: String(clientId),
+        freelancerId: String(freelancerId),
+        orderId: String(order._id),
+        contact: {
+          name: freelancer.name || "Freelancer",
+          profileImage: freelancer.profileImage || "",
+        },
+        orderTitle: order.serviceId?.title || "Order",
+      },
+    });
+  };
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -212,6 +256,13 @@ const MyOrders = () => {
                         }
                       >
                         <FiEye /> View Details
+                      </button>
+                      <button
+                        type="button"
+                        className="my-order-details-btn"
+                        onClick={() => handleOrderChat(order)}
+                      >
+                        <FiMessageCircle /> Chat with Freelancer
                       </button>
                     </div>
                   </article>

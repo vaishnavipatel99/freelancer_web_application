@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiArrowLeft, FiPackage } from "react-icons/fi";
+import { FiArrowLeft, FiPackage ,FiMessageCircle } from "react-icons/fi";
 import request from "../../utils/request.utils";
 import "./FreelancerOrders.scss";
 
@@ -22,6 +22,90 @@ const getImageUrl = (image) => {
 
 const FreelancerOrders = () => {
   const navigate = useNavigate();
+
+
+  // Chat
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+
+  // const handleOrderChat = (order) => {
+  //   const freelancerId = currentUser?._id || currentUser?.id;
+
+  //   const client =
+  //     typeof order.clientId === "object" && order.clientId !== null
+  //       ? order.clientId
+  //       : {};
+
+  //   const clientId = client._id || client.id || order.clientId;
+
+  //   if (!clientId || !freelancerId || !order._id) {
+  //     alert("Unable to open chat. Order information is missing.");
+  //     return;
+  //   }
+
+  //   navigate("/message", {
+  //     state: {
+  //       clientId: String(clientId),
+  //       freelancerId: String(freelancerId),
+  //       orderId: String(order._id),
+  //       contact: {
+  //         name: client.name || "Client",
+  //         profileImage: client.profileImage || "",
+  //       },
+  //       orderTitle: order.serviceId?.title || "Order",
+  //     },
+  //   });
+  // };
+
+  const handleOrderChat = (order) => {
+    const clientId = getId(order.clientId);
+
+    const freelancerId = getId(
+      order.freelancerId || order.freelancer || order.sellerId
+    );
+
+    const orderId = getId(order._id || order.id);
+
+    const client =
+      typeof order.clientId === "object" && order.clientId !== null
+        ? order.clientId
+        : {};
+
+    if (!clientId || !freelancerId || !orderId) {
+      console.log("Missing order chat IDs:", {
+        clientId,
+        freelancerId,
+        orderId,
+        order,
+      });
+
+      alert("Unable to open chat. Order information is missing.");
+      return;
+    }
+
+    console.log("Freelancer opening order chat:", {
+      clientId,
+      freelancerId,
+      orderId,
+    });
+
+    navigate("/message", {
+      state: {
+        clientId,
+        freelancerId,
+        orderId,
+        contact: {
+          name: client.name || "Client",
+          profileImage: client.profileImage || "",
+        },
+        orderTitle:
+          order.serviceId?.title ||
+          order.service?.title ||
+          "Order",
+      },
+    });
+  };
+
+
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -211,6 +295,13 @@ const FreelancerOrders = () => {
                     >
                       View Order
                     </button>
+                    <button
+                        className="view-order-btn"
+                        onClick={() => handleOrderChat(order)}
+                      >
+                        <FiMessageCircle />
+                        Chat with Client
+                      </button>
                   </div>
                 </div>
               );
