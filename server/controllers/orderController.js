@@ -203,6 +203,15 @@ exports.updateOrderStatus = async (req, res, next) => {
       );
     }
 
+    if (
+      status === "Completed" &&
+      (!isClient || !["Delivered", "Delivered Again"].includes(order.status))
+    ) {
+      return next(
+        createError(400, "Only the client can complete a delivered order")
+      );
+    }
+
     order.status = status;
 
     if (status === "Delivered" || status === "Delivered Again") {
@@ -213,7 +222,7 @@ exports.updateOrderStatus = async (req, res, next) => {
       order.completedAt = new Date();
     }
 
-   
+
 
     await order.save();
 

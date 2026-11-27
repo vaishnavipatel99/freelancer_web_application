@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiPackage, FiEye, FiRefreshCw ,FiMessageCircle, } from "react-icons/fi";
+import { FiPackage, FiEye, FiRefreshCw, FiMessageCircle, FiStar, FiX } from "react-icons/fi";
 import request from "../../utils/request.utils";
 import "./MyOrders.scss";
 
@@ -20,10 +20,10 @@ const formatDate = (date) => {
   return Number.isNaN(parsed.getTime())
     ? "N/A"
     : parsed.toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      });
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
 };
 
 const MyOrders = () => {
@@ -77,26 +77,225 @@ const MyOrders = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [reviewedOrders, setReviewedOrders] = useState({});
+  const [reviewOrder, setReviewOrder] = useState(null);
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewError, setReviewError] = useState("");
+  const [reviewCheckErrors, setReviewCheckErrors] = useState({});
+  const [existingReviews, setExistingReviews] = useState({});
+
   const fetchOrders = async () => {
     try {
       setLoading(true);
       setError("");
 
       const response = await request.get("/orders");
-      const data = response.data?.data;
+      const fetchedOrders = Array.isArray(response.data?.data)
+        ? response.data.data
+        : [];
 
-      setOrders(Array.isArray(data) ? data : []);
+      setOrders(fetchedOrders);
+
+      // Get completed orders
+      const completedOrders = fetchedOrders.filter(
+        (order) => order.status === "Completed"
+      );
+
+      // Fetch existing reviews
+      const reviewResults = await Promise.all(
+        completedOrders.map(async (order) => {
+          try {
+            const reviewResponse = await request.get(
+              `/reviews/order/${order._id}`
+            );
+
+            return {
+              id: order._id,
+              review: reviewResponse.data?.data || null,
+              error: false,
+            };
+          } catch (err) {
+            console.error(
+              `Error checking review for order ${order._id}:`,
+              err
+            );
+
+            return {
+              id: order._id,
+              review: null,
+              error: true,
+            };
+          }
+        })
+      );
+
+      // Prepare review states
+      const reviewed = {};
+      const reviewDetails = {};
+      const checkErrors = {};
+
+      reviewResults.forEach((result) => {
+        reviewed[result.id] = Boolean(result.review);
+        reviewDetails[result.id] = result.review;
+        checkErrors[result.id] = result.error;
+      });
+
+      setReviewedOrders(reviewed);
+      setExistingReviews(reviewDetails);
+      setReviewCheckErrors(checkErrors);
+
     } catch (err) {
       setError(
         err.response?.data?.error ||
-          err.response?.data?.message ||
-          "Unable to load your orders."
+        err.response?.data?.message ||
+        "Unable to load your orders."
       );
     } finally {
       setLoading(false);
     }
   };
+  const openReviewForm = (order) => {
+    setReviewOrder(order);
+    setRating(5);
+    setComment("");
+    setReviewError("");
+  };
+  const editReview = (order) => {
+    const existingReview = existingReviews[order._id];
 
+    if (!existingReview) return;
+
+    setReviewOrder(order);
+    setRating(existingReview.rating);
+    setComment(existingReview.comment);
+    setReviewError("");
+  };
+
+  // const submitReview = async () => {
+
+  //   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+  //     setReviewError("Please select a valid rating.");
+  //     return;
+  //   }
+
+  //   if (!comment.trim()) {
+  //     setReviewError("Please enter your review comment.");
+  //     return;
+  //   }
+
+  //   if (comment.trim().length > 1000) {
+  //     setReviewError("Review cannot exceed 1000 characters.");
+  //     return;
+  //   }
+  //   if (!reviewOrder) return;
+
+  //   if (!comment.trim()) {
+  //     setReviewError("Please enter your review comment.");
+  //     return;
+  //   }
+
+  //   try {
+  //     setSubmittingReview(true);
+  //     setReviewError("");
+
+  //     await request.post(`/reviews/${reviewOrder._id}`, {
+  //       rating,
+  //       comment: comment.trim(),
+  //     });
+
+  //     // Hide the review button after successful submission
+  //     setReviewedOrders((prev) => ({
+  //       ...prev,
+  //       [reviewOrder._id]: true,
+  //     }));
+
+  //     setReviewOrder(null);
+  //     setComment("");
+  //     setRating(5);
+
+  //     alert("Your review has been submitted successfully!");
+  //   } catch (err) {
+  //     setReviewError(
+  //       err.response?.data?.error ||
+  //       err.response?.data?.message ||
+  //       "Unable to submit your review."
+  //     );
+  //   } finally {
+  //     setSubmittingReview(false);
+  //   }
+  // };
+
+  const submitReview = async (e) => {
+    e.preventDefault();
+
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      setReviewError("Please select a valid rating.");
+      return;
+    }
+
+    if (!comment.trim()) {
+      setReviewError("Please enter your review comment.");
+      return;
+    }
+
+    if (comment.trim().length > 1000) {
+      setReviewError("Review cannot exceed 1000 characters.");
+      return;
+    }
+
+    try {
+      setSubmittingReview(true);
+      setReviewError("");
+
+      const orderId = reviewOrder._id;
+      const isEditing = Boolean(existingReviews[orderId]);
+
+      let response;
+
+      if (isEditing) {
+        // Update existing review
+        response = await request.put(`/reviews/${orderId}`, {
+          rating,
+          comment: comment.trim(),
+        });
+      } else {
+        // Submit new review
+        response = await request.post(`/reviews/${orderId}`, {
+          rating,
+          comment: comment.trim(),
+        });
+      }
+
+      // Update local review data
+      setExistingReviews((prev) => ({
+        ...prev,
+        [orderId]: response.data.data,
+      }));
+
+      setReviewedOrders((prev) => ({
+        ...prev,
+        [orderId]: true,
+      }));
+
+      setReviewOrder(null);
+      setRating(5);
+      setComment("");
+
+      alert(isEditing
+        ? "Review updated successfully!"
+        : "Review submitted successfully!"
+      );
+
+    } catch (err) {
+      setReviewError(
+        err.response?.data?.message || "Failed to save review. Please try again."
+      );
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
   useEffect(() => {
     if (!localStorage.getItem("token")) {
       navigate("/login", { replace: true });
@@ -179,13 +378,13 @@ const MyOrders = () => {
               {orders.map((order) => {
                 const service =
                   order.serviceId &&
-                  typeof order.serviceId === "object"
+                    typeof order.serviceId === "object"
                     ? order.serviceId
                     : {};
 
                 const freelancer =
                   order.freelancerId &&
-                  typeof order.freelancerId === "object"
+                    typeof order.freelancerId === "object"
                     ? order.freelancerId
                     : {};
 
@@ -264,6 +463,50 @@ const MyOrders = () => {
                       >
                         <FiMessageCircle /> Chat with Freelancer
                       </button>
+
+                      {/* {status === "Completed" && (
+                        reviewedOrders[order._id] ? (
+                          <span className="my-order-reviewed">
+                            <FiStar /> Review Submitted
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="my-order-review-btn"
+                            onClick={() => openReviewForm(order)}
+                          >
+                            <FiStar /> Write Review
+                          </button>
+                        )
+                      )} */}
+
+                      {status === "Completed" && (
+                        reviewCheckErrors[order._id] ? (
+                          <button
+                            type="button"
+                            className="my-order-review-btn"
+                            onClick={fetchOrders}
+                          >
+                            <FiRefreshCw /> Retry Review Check
+                          </button>
+                        ) : reviewedOrders[order._id] ? (
+                          <button
+                            type="button"
+                            className="my-order-review-btn"
+                            onClick={() => editReview(order)}
+                          >
+                            <FiStar /> Edit Review
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="my-order-review-btn"
+                            onClick={() => openReviewForm(order)}
+                          >
+                            <FiStar /> Write Review
+                          </button>
+                        )
+                      )}
                     </div>
                   </article>
                 );
@@ -279,6 +522,93 @@ const MyOrders = () => {
         >
           ← Back to Dashboard
         </button>
+
+        {reviewOrder && (
+          <div className="review-modal-overlay">
+            {/* <div className="review-modal"> */}
+            <form
+              className="review-modal"
+              onSubmit={submitReview}
+            >
+              <button
+                type="button"
+                className="review-modal-close"
+                onClick={() => setReviewOrder(null)}
+                disabled={submittingReview}
+              >
+                <FiX />
+              </button>
+
+              {/* <h2>Write a Review</h2> */}
+              <h2>
+                {existingReviews[reviewOrder._id] ? "Edit Your Review" : "Write a Review"}
+              </h2>
+
+              <p>
+                Share your experience with{" "}
+                <strong>
+                  {reviewOrder.freelancerId?.name || "the freelancer"}
+                </strong>
+              </p>
+
+              <div className="review-rating">
+                <label>Your Rating</label>
+
+                <div className="review-stars">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      className={star <= rating ? "active" : ""}
+                      onClick={() => setRating(star)}
+                      disabled={submittingReview}
+                      aria-label={`${star} star${star > 1 ? "s" : ""}`}
+                    >
+                      <FiStar />
+                    </button>
+                  ))}
+                </div>
+
+                <span>{rating} out of 5</span>
+              </div>
+
+              <div className="review-comment">
+                <label htmlFor="review-comment">
+                  Your Feedback
+                </label>
+
+                <textarea
+                  id="review-comment"
+                  rows="5"
+                  maxLength={1000}
+                  placeholder="Tell others about your experience..."
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  disabled={submittingReview}
+                />
+
+                <small>{comment.length}/1000 characters</small>
+              </div>
+
+              {reviewError && (
+                <p className="review-error">{reviewError}</p>
+              )}
+
+              <button
+                type="submit"
+                className="review-submit-btn"
+                disabled={submittingReview}
+              >
+                {submittingReview
+                  ? "Saving..."
+                  : existingReviews[reviewOrder._id]
+                    ? "Update Review"
+                    : "Submit Review"}
+              </button>
+              {/* </div> */}
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );

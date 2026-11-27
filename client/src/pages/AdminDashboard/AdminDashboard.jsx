@@ -43,53 +43,6 @@ const AdminDashboard = () => {
 
     return [];
   };
-
-  // const loadStats = async () => {
-  //   setLoading(true);
-
-  //   try {
-  //     // Change endpoint paths here if your backend uses different routes.
-  //     const results = await Promise.allSettled([
-  //       request.get("/clients"),
-  //       request.get("/freelancers"),
-  //       request.get("/services"),
-  //       request.get("/projects"),
-  //       request.get("/orders"),
-  //     ]);
-
-  //     const getResult = (index) =>
-  //       results[index].status === "fulfilled"
-  //         ? getArray(results[index].value)
-  //         : [];
-
-  //     const clients = getResult(0);
-  //     const freelancers = getResult(1);
-  //     const services = getResult(2);
-  //     const projects = getResult(3);
-  //     const orders = getResult(4);
-
-  //     setStats({
-  //       clients: clients.length,
-  //       freelancers: freelancers.length,
-  //       services: services.length,
-  //       projects: projects.length,
-  //       orders: orders.length,
-  //       completed: orders.filter(
-  //         (order) => order.status === "Completed"
-  //       ).length,
-  //       orderValue: orders.reduce(
-  //         (sum, order) => sum + Number(order.amount || 0),
-  //         0
-  //       ),
-  //     });
-  //   } catch (error) {
-  //     console.error("Unable to load admin dashboard statistics:", error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-
   
   const loadStats = async () => {
     setLoading(true);

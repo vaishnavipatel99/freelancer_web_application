@@ -19,6 +19,7 @@ const notificationRoute = require("./routes/notificationRoutes");
 const projectRoute = require("./routes/projectRoute");
 const paymentRoute = require("./routes/paymentRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
+const reviewRoute = require("./routes/reviewRoutes");
 const connectDB = require("./config/db");
 
 // import routes
@@ -86,7 +87,7 @@ app.use("/api/messages", messageRoute);
 app.use("/api/notifications", notificationRoute);
 app.use("/api/projects", projectRoute);
 app.use("/api/payments", paymentRoute);
-
+app.use("/api/reviews", reviewRoute);
 
 // Socket connection
 // io.on("connection", (socket) => {

@@ -42,6 +42,8 @@ import FreelancerOrders from "../pages/FreelancerOrders/FreelancerOrders";
 import AdminOrders from "../pages/AdminOrders/AdminOrders";
 import AdminProjects from "../pages/AdminProjects/AdminProjects";
 import AvailableProjects from "../pages/AvailableProjects/AvailableProjects";
+import FreelancerReview from "../pages/FreelancerReview/FreelancerReview";
+import AdminReviews from "../pages/AdminReviews/AdminReviews";
 
 const Layout = () => {
   const queryClient = new QueryClient();
@@ -129,6 +131,10 @@ const Routes = [
         element: <AvailableProjects />,
       },
       {
+        path : "freelancer-reviews",
+        element: <FreelancerReview/>
+      },
+      {
         path: "/admin-dashboard",
         element: <AdminDashboard />,
       },
@@ -151,6 +157,10 @@ const Routes = [
        {
         path: "/admin/payments",
         element: <AdminPayments />,
+      },
+       {
+        path: "/admin/reviews",
+        element: <AdminReviews />,
       },
       {
         path: "/gigs",

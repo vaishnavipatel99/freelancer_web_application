@@ -25,6 +25,9 @@ const FreelancerDashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reviews, setReviews] = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviewsError, setReviewsError] = useState("");
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -41,6 +44,34 @@ const FreelancerDashboard = () => {
         );
 
         setDashboardData(response.data.data);
+        // Fetch reviews for the logged-in freelancer
+        try {
+          const savedUser = JSON.parse(
+            localStorage.getItem("currentUser") || "null"
+          );
+
+          const freelancerId = savedUser?._id || savedUser?.id;
+
+          if (!freelancerId) {
+            throw new Error("Freelancer ID not found.");
+          }
+
+          const reviewResponse = await request.get(
+            `/reviews/${freelancerId}`
+          );
+
+          setReviews(reviewResponse.data?.data || []);
+
+        } catch (reviewErr) {
+          console.error("Reviews error:", reviewErr);
+
+          setReviewsError(
+            reviewErr.response?.data?.message ||
+            "Unable to load reviews."
+          );
+        } finally {
+          setReviewsLoading(false);
+        }
       } catch (err) {
         console.error("Dashboard error:", err);
 
@@ -347,14 +378,119 @@ const FreelancerDashboard = () => {
 
                   <button
                     type="button"
-                    onClick={() => navigate("/orders")}
+                    onClick={() => navigate("/freelancer-reviews")}
                   >
-                    View Orders
+                    View Reviews
                   </button>
                 </div>
               </div>
 
             </div>
+          </section>
+
+          {/* Client Reviews */}
+          <section className="freelancer-reviews-section">
+            <div className="freelancer-reviews-header">
+              <div>
+                <h2>Client Reviews</h2>
+                <p>See what clients say about your work.</p>
+              </div>
+
+              <div className="reviews-summary">
+                <FiStar />
+                <strong>
+                  {stats.totalReviews > 0
+                    ? `${stats.averageRating} / 5`
+                    : "No ratings"}
+                </strong>
+                <span>
+                  ({reviews.length} review{reviews.length !== 1 ? "s" : ""})
+                </span>
+              </div>
+            </div>
+
+            {reviewsLoading ? (
+              <div className="reviews-empty">
+                <p>Loading reviews...</p>
+              </div>
+            ) : reviewsError ? (
+              <div className="reviews-empty">
+                <p>{reviewsError}</p>
+              </div>
+            ) : reviews.length === 0 ? (
+              <div className="reviews-empty">
+                <FiStar />
+                <h3>No Reviews Yet</h3>
+                <p>
+                  Reviews submitted by your clients will appear here.
+                </p>
+              </div>
+            ) : (
+              <div className="freelancer-reviews-list">
+                {reviews.map((review) => (
+                  <article
+                    className="freelancer-review-card"
+                    key={review._id}
+                  >
+                    <div className="freelancer-review-top">
+                      <div className="review-client-info">
+                        {review.clientId?.profileImage ? (
+                          <img
+                            src={
+                              review.clientId.profileImage.startsWith("http")
+                                ? review.clientId.profileImage
+                                : `http://localhost:5000${review.clientId.profileImage}`
+                            }
+                            alt={review.clientId?.name || "Client"}
+                            className="review-client-image"
+                          />
+                        ) : (
+                          <div className="review-client-placeholder">
+                            <FiUser />
+                          </div>
+                        )}
+
+                        <div>
+                          <h3>
+                            {review.clientId?.name || "Client"}
+                          </h3>
+
+                          <span>
+                            {review.createdAt
+                              ? new Date(review.createdAt).toLocaleDateString(
+                                  "en-IN",
+                                  {
+                                    day: "numeric",
+                                    month: "short",
+                                    year: "numeric",
+                                  }
+                                )
+                              : "Date unavailable"}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="review-rating-display">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <FiStar
+                            key={star}
+                            className={
+                              star <= review.rating ? "filled" : ""
+                            }
+                          />
+                        ))}
+
+                        <strong>{review.rating}/5</strong>
+                      </div>
+                    </div>
+
+                    <p className="freelancer-review-comment">
+                      {review.comment}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
 
           {/* Recent Orders */}
