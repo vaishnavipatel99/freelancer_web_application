@@ -6,6 +6,8 @@ const crypto = require("crypto");
 const mongoose = require("mongoose");
 const Razorpay = require("razorpay");
 
+const createNotification = require("../utils/createNotification");
+
 // const stripe = require("stripe")(
 //   process.env.STRIPE_SECRET
 // );
@@ -113,6 +115,15 @@ exports.createOrder = async (req, res, next) => {
       status: "Pending Payment",
       orderDate: new Date(),
       deliveryDate,
+    });
+
+    await createNotification({
+      recipientType: "FREELANCER",
+      recipientId: service.freelancerId,
+      type: "NEW_ORDER",
+      title: "New Order Received",
+      message: "A client has placed a new order for your service. Payment is pending.",
+      relatedId: order._id,
     });
 
     const populatedOrder = await Order.findById(order._id)
@@ -382,6 +393,20 @@ exports.updateOrderStatus = async (req, res, next) => {
 
     await order.save();
 
+    const recipientType = isClient ? "FREELANCER" : "CLIENT";
+    const recipientId = isClient
+      ? order.freelancerId
+      : order.clientId;
+
+    await createNotification({
+      recipientType,
+      recipientId,
+      type: "ORDER_STATUS_UPDATED",
+      title: "Order Status Updated",
+      message: `Your order status has been updated to ${status}.`,
+      relatedId: order._id,
+    });
+
     return res.status(200).json({
       success: true,
       message: `Order status updated to ${status}`,
@@ -414,6 +439,15 @@ exports.startOrder = async (req, res, next) => {
 
     order.status = "In Progress";
     await order.save();
+
+    await createNotification({
+      recipientType: "CLIENT",
+      recipientId: order.clientId,
+      type: "ORDER_STARTED",
+      title: "Work Started",
+      message: "The freelancer has started working on your order.",
+      relatedId: order._id,
+    });
 
     return res.status(200).json({
       success: true,
@@ -474,6 +508,15 @@ exports.submitDelivery = async (req, res, next) => {
 
     await order.save();
 
+    await createNotification({
+      recipientType: "CLIENT",
+      recipientId: order.clientId,
+      type: "ORDER_DELIVERED",
+      title: "Order Delivered",
+      message: "The freelancer has submitted your order delivery. Please review it.",
+      relatedId: order._id,
+    });
+
     return res.status(200).json({
       success: true,
       message: "Delivery submitted successfully",
@@ -519,6 +562,14 @@ exports.requestRevision = async (req, res, next) => {
     order.status = "Revision Requested";
 
     await order.save();
+    await createNotification({
+      recipientType: "FREELANCER",
+      recipientId: order.freelancerId,
+      type: "REVISION_REQUESTED",
+      title: "Revision Requested",
+      message: "The client has requested changes to your delivery.",
+      relatedId: order._id,
+    });
 
     return res.status(200).json({
       success: true,
@@ -582,6 +633,14 @@ exports.resubmitDelivery = async (req, res, next) => {
     order.status = "Delivered Again";
 
     await order.save();
+    await createNotification({
+      recipientType: "CLIENT",
+      recipientId: order.clientId,
+      type: "ORDER_REDELIVERED",
+      title: "Revised Delivery Submitted",
+      message: "The freelancer has submitted the revised delivery. Please review it.",
+      relatedId: order._id,
+    });
 
     return res.status(200).json({
       success: true,
@@ -618,6 +677,14 @@ exports.completeOrder = async (req, res, next) => {
     order.completedAt = new Date();
 
     await order.save();
+    await createNotification({
+      recipientType: "FREELANCER",
+      recipientId: order.freelancerId,
+      type: "ORDER_COMPLETED",
+      title: "Order Completed",
+      message: "The client has marked your order as completed.",
+      relatedId: order._id,
+    });
 
     return res.status(200).json({
       success: true,
@@ -922,12 +989,47 @@ exports.verifyPayment = async (req, res, next) => {
       );
     }
 
+    // payment.razorpayPaymentId = razorpay_payment_id;
+    // payment.transactionId = razorpay_payment_id;
+    // payment.paymentStatus = "Success";
+    // payment.paymentDate = new Date();
+
+    // await payment.save();
+    const isFirstPaymentConfirmation =
+      order.status === "Pending Payment";
+
     payment.razorpayPaymentId = razorpay_payment_id;
     payment.transactionId = razorpay_payment_id;
     payment.paymentStatus = "Success";
     payment.paymentDate = new Date();
 
     await payment.save();
+
+    // Update the order only on its first successful payment verification.
+    if (isFirstPaymentConfirmation) {
+      order.status = "Paid";
+      await order.save();
+
+      // Notify the freelancer.
+      await createNotification({
+        recipientType: "FREELANCER",
+        recipientId: order.freelancerId,
+        type: "PAYMENT_RECEIVED",
+        title: "Payment Received",
+        message: "The client has successfully paid for your order. You can now start working.",
+        relatedId: order._id,
+      });
+
+      // Confirm payment to the client.
+      await createNotification({
+        recipientType: "CLIENT",
+        recipientId: order.clientId,
+        type: "PAYMENT_SUCCESS",
+        title: "Payment Successful",
+        message: "Your payment was successful and your order is now confirmed.",
+        relatedId: order._id,
+      });
+    }
 
     // Do not overwrite later delivery/completion statuses on a retry.
     if (order.status === "Pending Payment") {

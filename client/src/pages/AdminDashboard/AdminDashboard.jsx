@@ -16,6 +16,8 @@ import {
 
 import request from "../../utils/request.utils";
 import "./AdminDashboard.scss";
+import NotificationBell from "../../components/NotificationBell/NotificationBell";
+
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -156,7 +158,7 @@ const AdminDashboard = () => {
 
   return (
     <div className="admin-dashboard">
-      <div className="admin-header">
+      {/* <div className="admin-header">
         <div>
           <h1>Admin Dashboard</h1>
           <p>
@@ -174,7 +176,30 @@ const AdminDashboard = () => {
           <FiRefreshCw />
           {loading ? "Loading..." : "Refresh"}
         </button>
-      </div>
+      </div> */}
+      <div className="admin-header">
+  <div>
+    <h1>Admin Dashboard</h1>
+    <p>
+      Welcome Admin! Monitor projects, users, services and orders
+      across Skillora.
+    </p>
+  </div>
+
+  <div className="admin-header-actions">
+    <NotificationBell />
+
+    <button
+      type="button"
+      className="admin-refresh-btn"
+      onClick={loadStats}
+      disabled={loading}
+    >
+      <FiRefreshCw />
+      {loading ? "Loading..." : "Refresh"}
+    </button>
+  </div>
+</div>
 
       <section className="admin-overview">
         <div className="admin-section-heading">

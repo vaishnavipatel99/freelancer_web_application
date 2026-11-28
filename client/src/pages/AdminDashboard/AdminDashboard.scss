@@ -29,6 +29,13 @@
     }
   }
 
+  .admin-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
   .admin-refresh-btn {
     display: inline-flex;
     align-items: center;
@@ -255,6 +262,17 @@
 
       .admin-refresh-btn {
         width: 100%;
+      }
+    }
+
+    .admin-header-actions {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      .admin-refresh-btn {
+        flex: 1;
       }
     }
 

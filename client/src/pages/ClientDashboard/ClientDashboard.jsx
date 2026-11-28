@@ -19,6 +19,7 @@ import {
 } from "react-icons/fi";
 
 import "./ClientDashboard.scss";
+import NotificationBell from "../../components/NotificationBell/NotificationBell";
 
 const ClientDashboard = () => {
   const navigate = useNavigate();
@@ -141,6 +142,7 @@ const ClientDashboard = () => {
         </div>
 
         <div className="client-header-actions">
+          <NotificationBell />
           <button
             type="button"
             className="my-profile-btn"

@@ -783,6 +783,7 @@
 // ================= MOBILE =================
 
 @media (max-width: 600px) {
+  
   .freelancer-dashboard {
     padding: 20px 15px;
 
@@ -817,9 +818,14 @@
     }
 
     .freelancer-header-actions {
-      flex-direction: column;
-      align-items: stretch;
-    }
+  flex-direction: column;
+  align-items: stretch;
+
+  .notification-wrapper {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
 
     .my-profile-btn,
     .create-service-btn {

@@ -5,6 +5,7 @@ const Client = require("../models/Client");
 const Freelancer = require("../models/Freelancer");
 const Order = require("../models/Order");
 const createError = require("../utils/createError");
+const createNotification = require("../utils/createNotification");
 
 // Get authenticated user's ID
 // const getUserId = (req) => req.user.id || req.user._id;
@@ -98,6 +99,19 @@ exports.createMessage = async (req, res, next) => {
       : `${clientId}_${freelancerId}`;
 
     io?.to(roomId).emit("receive_message", populatedMessage);
+    // Create notification for the receiver
+const isClientSender = req.user.role === "Client";
+
+await createNotification({
+  recipientType: isClientSender ? "FREELANCER" : "CLIENT",
+  recipientId: isClientSender ? freelancerId : clientId,
+  type: "NEW_MESSAGE",
+  title: "New Message",
+  message: isClientSender
+    ? `${populatedMessage.clientId.name} sent you a message.`
+    : `${populatedMessage.freelancerId.name} sent you a message.`,
+  relatedId: newMessage._id,
+});
 
     res.status(201).json({
       success: true,

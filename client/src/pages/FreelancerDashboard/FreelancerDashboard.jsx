@@ -18,6 +18,8 @@ import {
 
 import request from "../../utils/request.utils";
 import "./FreelancerDashboard.scss";
+import NotificationBell from "../../components/NotificationBell/NotificationBell";
+
 
 const FreelancerDashboard = () => {
   const navigate = useNavigate();
@@ -132,6 +134,8 @@ const FreelancerDashboard = () => {
         </div>
 
         <div className="freelancer-header-actions">
+          <NotificationBell />
+
           <button
             type="button"
             className="my-profile-btn"
