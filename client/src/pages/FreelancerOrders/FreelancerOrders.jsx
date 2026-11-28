@@ -524,7 +524,7 @@ const FreelancerOrders = () => {
                       type="button"
                       className="view-order-btn"
                       onClick={() =>
-                        navigate(`/order-confirmation/${orderId}`)
+                        navigate(`/freelancer-order-details/${orderId}`)
                       }
                     >
                       View Order
