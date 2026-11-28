@@ -39,11 +39,48 @@ const OrderSchema = new mongoose.Schema(
         "In Progress",
         "Delivered",
         "Revision Requested",
-        "Delivered Again",
+        "Delivered Again", 
         "Completed",
         "Cancelled",
       ],
       default: "Pending Payment",
+    },
+
+     // Freelancer's delivery details
+    deliveryMessage: {
+      type: String,
+      default: "",
+    },
+
+    deliveryFiles: {
+      type: [String],
+      default: [],
+    },
+    deliveryHistory: {
+      type: [
+        {
+          message: { type: String, required: true },
+          files: { type: [String], default: [] },
+          submittedAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
+
+    // Client's revision request details
+    revisionMessage: {
+      type: String,
+      default: "",
+    },
+
+    revisionCount: {
+      type: Number,
+      default: 0,
+    },
+
+    lastRevisionAt: {
+      type: Date,
+      default: null,
     },
 
     orderDate: {

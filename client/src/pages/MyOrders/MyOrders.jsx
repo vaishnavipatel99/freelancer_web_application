@@ -77,6 +77,12 @@ const MyOrders = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Client order workflow states
+  const [actionLoading, setActionLoading] = useState("");
+  const [revisionMessages, setRevisionMessages] = useState({});
+  const [revisionOrder, setRevisionOrder] = useState(null);
+
+
   const [reviewedOrders, setReviewedOrders] = useState({});
   const [reviewOrder, setReviewOrder] = useState(null);
   const [rating, setRating] = useState(5);
@@ -171,6 +177,70 @@ const MyOrders = () => {
     setRating(existingReview.rating);
     setComment(existingReview.comment);
     setReviewError("");
+  };
+
+  // Request a revision from the freelancer
+  const handleRequestRevision = async (orderId) => {
+    const message = revisionMessages[orderId]?.trim();
+
+    if (!message || message.length < 5) {
+      alert("Please enter revision feedback with at least 5 characters.");
+      return;
+    }
+
+    try {
+      setActionLoading(orderId);
+
+      await request.post(`/orders/${orderId}/revision`, {
+        message,
+      });
+
+      alert("Revision requested successfully!");
+
+      setRevisionMessages((prev) => ({
+        ...prev,
+        [orderId]: "",
+      }));
+
+      setRevisionOrder(null);
+
+      await fetchOrders();
+    } catch (err) {
+      alert(
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        "Unable to request revision."
+      );
+    } finally {
+      setActionLoading("");
+    }
+  };
+
+  // Accept delivery and complete the order
+  const handleCompleteOrder = async (orderId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to accept this delivery and complete the order?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setActionLoading(orderId);
+
+      await request.patch(`/orders/${orderId}/complete`);
+
+      alert("Order completed successfully!");
+
+      await fetchOrders();
+    } catch (err) {
+      alert(
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        "Unable to complete the order."
+      );
+    } finally {
+      setActionLoading("");
+    }
   };
 
   // const submitReview = async () => {
@@ -463,6 +533,99 @@ const MyOrders = () => {
                       >
                         <FiMessageCircle /> Chat with Freelancer
                       </button>
+
+                      {/* Freelancer Delivery Details */}
+                      {["Delivered", "Delivered Again"].includes(status) && (
+                        <div className="client-delivery-section">
+                          <h3>Freelancer Delivery</h3>
+
+                          <div className="client-delivery-message">
+                            <strong>Delivery Message</strong>
+                            <p>{order.deliveryMessage || "No delivery message provided."}</p>
+                          </div>
+
+                          {order.deliveryFiles?.length > 0 && (
+                            <div className="client-delivery-files">
+                              <strong>Submitted Files</strong>
+
+                              {order.deliveryFiles.map((file, index) => {
+                                const fileUrl = getImageUrl(file);
+
+                                return (
+                                  <a
+                                    key={`${file}-${index}`}
+                                    href={fileUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    download
+                                  >
+                                    <FiEye /> Delivery File {index + 1}
+                                  </a>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          <div className="client-delivery-actions">
+                            <button
+                              type="button"
+                              className="client-revision-btn"
+                              onClick={() => setRevisionOrder(
+                                revisionOrder === order._id ? null : order._id
+                              )}
+                              disabled={actionLoading === order._id}
+                            >
+                              <FiRefreshCw /> Request Revision
+                            </button>
+
+                            <button
+                              type="button"
+                              className="client-complete-btn"
+                              onClick={() => handleCompleteOrder(order._id)}
+                              disabled={actionLoading === order._id}
+                            >
+                              {actionLoading === order._id
+                                ? "Processing..."
+                                : "Accept & Complete"}
+                            </button>
+                          </div>
+
+                          {revisionOrder === order._id && (
+                            <div className="client-revision-form">
+                              <label htmlFor={`revision-${order._id}`}>
+                                Explain the changes you need
+                              </label>
+
+                              <textarea
+                                id={`revision-${order._id}`}
+                                rows="4"
+                                minLength={5}
+                                placeholder="Describe the changes you want the freelancer to make..."
+                                value={revisionMessages[order._id] || ""}
+                                onChange={(e) =>
+                                  setRevisionMessages((prev) => ({
+                                    ...prev,
+                                    [order._id]: e.target.value,
+                                  }))
+                                }
+                                disabled={actionLoading === order._id}
+                              />
+
+                              <button
+                                type="button"
+                                className="client-submit-revision-btn"
+                                onClick={() => handleRequestRevision(order._id)}
+                                disabled={actionLoading === order._id}
+                              >
+                                {actionLoading === order._id
+                                  ? "Submitting..."
+                                  : "Submit Revision Request"}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
 
                       {/* {status === "Completed" && (
                         reviewedOrders[order._id] ? (

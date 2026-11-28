@@ -15,6 +15,29 @@ const razorpay = new Razorpay({
   key_secret: process.env.RAZORPAY_KEY_SECRET,
 });
 
+
+const getOrderForParticipant = async (orderId, user) => {
+  if (!mongoose.isValidObjectId(orderId)) {
+    throw createError(400, "Invalid order ID");
+  }
+
+  const order = await Order.findById(orderId);
+
+  if (!order) {
+    throw createError(404, "Order not found");
+  }
+
+  const isClient = order.clientId.toString() === user.id.toString();
+  const isFreelancer =
+    order.freelancerId.toString() === user.id.toString();
+
+  if (!isClient && !isFreelancer) {
+    throw createError(403, "You are not authorized to access this order");
+  }
+
+  return { order, isClient, isFreelancer };
+};
+
 exports.createOrder = async (req, res, next) => {
   try {
     if (req.user.role !== "Client") {
@@ -147,23 +170,101 @@ exports.getOrders = async (req, res, next) => {
 };
 
 //update order status
+// exports.updateOrderStatus = async (req, res, next) => {
+//   try {
+//     const { status } = req.body;
+
+//     const allowedStatuses = [
+//       "Pending Payment",
+//       "Paid",
+//       "In Progress",
+//       "Delivered",
+//       "Revision Requested",
+//       "Delivered Again",
+//       "Completed",
+//       "Cancelled",
+//     ];
+
+//     if (!allowedStatuses.includes(status)) {
+//       return next(createError(400, "Invalid order status"));
+//     }
+
+//     const order = await Order.findById(req.params.id);
+
+//     if (!order) {
+//       return next(createError(404, "Order not found"));
+//     }
+
+//     const isClient =
+//       order.clientId.toString() === req.user.id.toString();
+
+//     const isFreelancer =
+//       order.freelancerId.toString() === req.user.id.toString();
+
+//     const isAdmin = req.user.role === "Admin";
+
+//     if (!isClient && !isFreelancer && !isAdmin) {
+//       return next(createError(403, "Access denied"));
+//     }
+
+//     order.status = status;
+
+//     // Payment statuses can only be changed by verified payment logic.
+//     if (status === "Paid" || status === "Pending Payment") {
+//       return next(
+//         createError(
+//           400,
+//           "Payment status can only be changed by the payment system"
+//         )
+//       );
+//     }
+
+//     // An unpaid order cannot start work.
+//     if (order.status === "Pending Payment" && status !== "Cancelled") {
+//       return next(
+//         createError(400, "This order must be paid before work can begin")
+//       );
+//     }
+
+//     if (
+//       status === "Completed" &&
+//       (!isClient || !["Delivered", "Delivered Again"].includes(order.status))
+//     ) {
+//       return next(
+//         createError(400, "Only the client can complete a delivered order")
+//       );
+//     }
+
+//     order.status = status;
+
+//     if (status === "Delivered" || status === "Delivered Again") {
+//       order.deliveredAt = new Date();
+//     }
+
+//     if (status === "Completed") {
+//       order.completedAt = new Date();
+//     }
+
+
+
+//     await order.save();
+
+//     res.status(200).json({
+//       success: true,
+//       data: order,
+//     });
+//   } catch (err) {
+//     next(err);
+//   }
+// };
+
+
 exports.updateOrderStatus = async (req, res, next) => {
   try {
     const { status } = req.body;
 
-    const allowedStatuses = [
-      "Pending Payment",
-      "Paid",
-      "In Progress",
-      "Delivered",
-      "Revision Requested",
-      "Delivered Again",
-      "Completed",
-      "Cancelled",
-    ];
-
-    if (!allowedStatuses.includes(status)) {
-      return next(createError(400, "Invalid order status"));
+    if (!status) {
+      return next(createError(400, "Status is required"));
     }
 
     const order = await Order.findById(req.params.id);
@@ -178,16 +279,21 @@ exports.updateOrderStatus = async (req, res, next) => {
     const isFreelancer =
       order.freelancerId.toString() === req.user.id.toString();
 
-    const isAdmin = req.user.role === "Admin";
-
-    if (!isClient && !isFreelancer && !isAdmin) {
-      return next(createError(403, "Access denied"));
+    if (!isClient && !isFreelancer) {
+      return next(
+        createError(403, "You are not authorized to update this order")
+      );
     }
 
-    order.status = status;
+    // Keep the ORIGINAL status before changing it.
+    const currentStatus = order.status;
 
-    // Payment statuses can only be changed by verified payment logic.
-    if (status === "Paid" || status === "Pending Payment") {
+    // Payment-related statuses must only be changed
+    // by the verified Razorpay payment process.
+    if (
+      status === "Pending Payment" ||
+      status === "Paid"
+    ) {
       return next(
         createError(
           400,
@@ -196,24 +302,73 @@ exports.updateOrderStatus = async (req, res, next) => {
       );
     }
 
-    // An unpaid order cannot start work.
-    if (order.status === "Pending Payment" && status !== "Cancelled") {
+    // Define which role can perform each transition.
+    const allowedTransitions = {
+      "Paid": {
+        role: "Freelancer",
+        nextStatus: "In Progress",
+      },
+
+      "In Progress": {
+        role: "Freelancer",
+        nextStatus: "Delivered",
+      },
+
+      "Delivered": {
+        role: "Client",
+        nextStatuses: ["Completed", "Revision Requested"],
+      },
+
+      "Revision Requested": {
+        role: "Freelancer",
+        nextStatus: "Delivered Again",
+      },
+
+      "Delivered Again": {
+        role: "Client",
+        nextStatuses: ["Completed", "Revision Requested"],
+      },
+    };
+
+    const transition = allowedTransitions[currentStatus];
+
+    if (!transition) {
       return next(
-        createError(400, "This order must be paid before work can begin")
+        createError(
+          400,
+          `The order cannot be updated from ${currentStatus}`
+        )
       );
     }
 
-    if (
-      status === "Completed" &&
-      (!isClient || !["Delivered", "Delivered Again"].includes(order.status))
-    ) {
+    // Check the correct user role for the transition.
+    const correctRole =
+      transition.role === "Client" ? isClient : isFreelancer;
+
+    if (!correctRole) {
       return next(
-        createError(400, "Only the client can complete a delivered order")
+        createError(
+          403,
+          `Only the ${transition.role.toLowerCase()} can perform this action`
+        )
       );
     }
 
-    order.status = status;
+    // Validate the requested next status.
+    const validNextStatus = transition.nextStatus
+      ? status === transition.nextStatus
+      : transition.nextStatuses.includes(status);
 
+    if (!validNextStatus) {
+      return next(
+        createError(
+          400,
+          `Invalid transition from ${currentStatus} to ${status}`
+        )
+      );
+    }
+
+    // Update timestamps.
     if (status === "Delivered" || status === "Delivered Again") {
       order.deliveredAt = new Date();
     }
@@ -222,12 +377,251 @@ exports.updateOrderStatus = async (req, res, next) => {
       order.completedAt = new Date();
     }
 
-
+    // Change status only after all checks pass.
+    order.status = status;
 
     await order.save();
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
+      message: `Order status updated to ${status}`,
+      data: order,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+
+// ======================================================
+// START ORDER
+// Freelancer: Paid -> In Progress
+// ======================================================
+
+exports.startOrder = async (req, res, next) => {
+  try {
+    const { order, isFreelancer } =
+      await getOrderForParticipant(req.params.id, req.user);
+
+    if (!isFreelancer) {
+      return next(createError(403, "Only the freelancer can start this order"));
+    }
+
+    if (order.status !== "Paid") {
+      return next(createError(400, "Only paid orders can be started"));
+    }
+
+    order.status = "In Progress";
+    await order.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Work started successfully",
+      data: order,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+// ======================================================
+// SUBMIT DELIVERY
+// Freelancer: In Progress -> Delivered
+// ======================================================
+
+exports.submitDelivery = async (req, res, next) => {
+  try {
+    const { order, isFreelancer } =
+      await getOrderForParticipant(req.params.id, req.user);
+
+    if (!isFreelancer) {
+      return next(createError(403, "Only the freelancer can submit delivery"));
+    }
+
+    if (order.status !== "In Progress") {
+      return next(createError(400, "Order must be In Progress before delivery"));
+    }
+
+    const message = req.body.message?.trim();
+
+    if (!message || message.length < 10) {
+      return next(
+        createError(400, "Please provide a delivery message of at least 10 characters")
+      );
+    }
+
+    const files = (req.files || []).map(
+      (file) => `/uploads/deliveries/${file.filename}`
+    );
+
+    if (files.length === 0) {
+      return next(createError(400, "Please attach at least one delivery file"));
+    }
+
+    const submittedAt = new Date();
+
+    order.deliveryMessage = message;
+    order.deliveryFiles = files;
+    order.deliveryHistory.push({
+      message,
+      files,
+      submittedAt,
+    });
+    order.deliveredAt = submittedAt;
+    order.status = "Delivered";
+
+    await order.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Delivery submitted successfully",
+      data: order,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+// ======================================================
+// REQUEST REVISION
+// Client: Delivered / Delivered Again -> Revision Requested
+// ======================================================
+
+exports.requestRevision = async (req, res, next) => {
+  try {
+    const { order, isClient } =
+      await getOrderForParticipant(req.params.id, req.user);
+
+    if (!isClient) {
+      return next(createError(403, "Only the client can request revisions"));
+    }
+
+    if (!["Delivered", "Delivered Again"].includes(order.status)) {
+      return next(
+        createError(400, "Revision can only be requested after delivery")
+      );
+    }
+
+    const message = req.body.message?.trim();
+
+    if (!message || message.length < 5) {
+      return next(
+        createError(400, "Please explain the required changes")
+      );
+    }
+
+    order.revisionMessage = message;
+    order.revisionCount += 1;
+    order.lastRevisionAt = new Date();
+    order.status = "Revision Requested";
+
+    await order.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Revision requested successfully",
+      data: order,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+// ======================================================
+// RESUBMIT DELIVERY
+// Freelancer: Revision Requested -> Delivered Again
+// ======================================================
+
+exports.resubmitDelivery = async (req, res, next) => {
+  try {
+    const { order, isFreelancer } =
+      await getOrderForParticipant(req.params.id, req.user);
+
+    if (!isFreelancer) {
+      return next(createError(403, "Only the freelancer can resubmit delivery"));
+    }
+
+    if (order.status !== "Revision Requested") {
+      return next(
+        createError(400, "This order is not awaiting a revised delivery")
+      );
+    }
+
+    const message = req.body.message?.trim();
+
+    if (!message || message.length < 10) {
+      return next(
+        createError(400, "Please provide an updated delivery message")
+      );
+    }
+
+    const files = (req.files || []).map(
+      (file) => `/uploads/deliveries/${file.filename}`
+    );
+
+    if (files.length === 0) {
+      return next(
+        createError(400, "Please attach at least one revised delivery file")
+      );
+    }
+
+    const submittedAt = new Date();
+
+    order.deliveryMessage = message;
+    order.deliveryFiles = files;
+    order.deliveryHistory.push({
+      message,
+      files,
+      submittedAt,
+    });
+    order.deliveredAt = submittedAt;
+    order.status = "Delivered Again";
+
+    await order.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Revised delivery submitted successfully",
+      data: order,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+// ======================================================
+// COMPLETE ORDER
+// Client: Delivered / Delivered Again -> Completed
+// ======================================================
+
+exports.completeOrder = async (req, res, next) => {
+  try {
+    const { order, isClient } =
+      await getOrderForParticipant(req.params.id, req.user);
+
+    if (!isClient) {
+      return next(createError(403, "Only the client can complete this order"));
+    }
+
+    if (!["Delivered", "Delivered Again"].includes(order.status)) {
+      return next(
+        createError(400, "Only a delivered order can be completed")
+      );
+    }
+
+    order.status = "Completed";
+    order.completedAt = new Date();
+
+    await order.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Order completed successfully",
       data: order,
     });
   } catch (err) {

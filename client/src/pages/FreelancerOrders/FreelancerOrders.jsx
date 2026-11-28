@@ -111,6 +111,11 @@ const FreelancerOrders = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Order workflow states
+  const [actionLoading, setActionLoading] = useState("");
+  const [deliveryMessages, setDeliveryMessages] = useState({});
+  const [deliveryFiles, setDeliveryFiles] = useState({});
+
   useEffect(() => {
     const fetchOrders = async () => {
       try {
@@ -171,6 +176,121 @@ const FreelancerOrders = () => {
 
     fetchOrders();
   }, []);
+
+    // Refresh orders after workflow actions
+  const fetchOrders = async () => {
+    try {
+      const response = await request.get("/orders");
+
+      const responseData = response.data;
+
+      const allOrders = Array.isArray(responseData)
+        ? responseData
+        : Array.isArray(responseData?.data)
+        ? responseData.data
+        : Array.isArray(responseData?.orders)
+        ? responseData.orders
+        : [];
+
+      const user = JSON.parse(
+        localStorage.getItem("currentUser") || "null"
+      );
+
+      const freelancerId = getId(
+        user?._id || user?.id || user?.userId || user?.freelancerId
+      );
+
+      const myOrders = allOrders.filter((order) => {
+        const assignedFreelancer =
+          order.freelancerId || order.freelancer || order.sellerId;
+
+        return getId(assignedFreelancer) === freelancerId;
+      });
+
+      setOrders(myOrders);
+    } catch (err) {
+      console.error("Error refreshing orders:", err);
+      alert(err.response?.data?.message || "Unable to refresh orders.");
+    }
+  };
+
+  // Start working on a paid order
+  const handleStartWork = async (orderId) => {
+    try {
+      setActionLoading(orderId);
+
+      await request.patch(`/orders/${orderId}/start`);
+
+      alert("Work started successfully!");
+
+      await fetchOrders();
+    } catch (err) {
+      alert(
+        err.response?.data?.message || "Unable to start work."
+      );
+    } finally {
+      setActionLoading("");
+    }
+  };
+
+  // Submit delivery or revised delivery
+  const handleSubmitDelivery = async (orderId, isRevision = false) => {
+    const message = deliveryMessages[orderId]?.trim();
+    const files = deliveryFiles[orderId] || [];
+
+    if (!message || message.length < 10) {
+      alert("Delivery message must contain at least 10 characters.");
+      return;
+    }
+
+    if (files.length === 0) {
+      alert("Please select at least one delivery file.");
+      return;
+    }
+
+    try {
+      setActionLoading(orderId);
+
+      const formData = new FormData();
+      formData.append("message", message);
+
+      files.forEach((file) => {
+        formData.append("files", file);
+      });
+
+      const endpoint = isRevision
+        ? `/orders/${orderId}/resubmit`
+        : `/orders/${orderId}/delivery`;
+
+      await request.post(endpoint, formData);
+
+      alert(
+        isRevision
+          ? "Revised delivery submitted successfully!"
+          : "Delivery submitted successfully!"
+      );
+
+      // Clear delivery form for this order
+      setDeliveryMessages((prev) => ({
+        ...prev,
+        [orderId]: "",
+      }));
+
+      setDeliveryFiles((prev) => ({
+        ...prev,
+        [orderId]: [],
+      }));
+
+      await fetchOrders();
+    } catch (err) {
+      alert(
+        err.response?.data?.message ||
+          "Unable to submit delivery. Please try again."
+      );
+    } finally {
+      setActionLoading("");
+    }
+  };
 
   return (
     <div className="freelancer-orders-page">
@@ -295,6 +415,134 @@ const FreelancerOrders = () => {
                     >
                       View Order
                     </button>
+
+                    {/* PAID: Freelancer can start work */}
+                    {status === "Paid" && (
+                      <button
+                        type="button"
+                        className="workflow-btn start-work-btn"
+                        disabled={actionLoading === orderId}
+                        onClick={() => handleStartWork(orderId)}
+                      >
+                        {actionLoading === orderId ? "Starting..." : "Start Work"}
+                      </button>
+                    )}
+
+                    {/* IN PROGRESS: Submit first delivery */}
+                    {status === "In Progress" && (
+                      <div className="delivery-form">
+                        <h4>Submit Delivery</h4>
+
+                        <textarea
+                          placeholder="Describe your completed work (minimum 10 characters)..."
+                          value={deliveryMessages[orderId] || ""}
+                          onChange={(e) =>
+                            setDeliveryMessages((prev) => ({
+                              ...prev,
+                              [orderId]: e.target.value,
+                            }))
+                          }
+                        />
+
+                        <label className="delivery-file-label">
+                          Upload Delivery Files
+                          <input
+                            type="file"
+                            multiple
+                            accept=".jpg,.jpeg,.png,.webp,.pdf,.zip,.doc,.docx,.txt"
+                            onChange={(e) =>
+                              setDeliveryFiles((prev) => ({
+                                ...prev,
+                                [orderId]: Array.from(e.target.files || []),
+                              }))
+                            }
+                          />
+                        </label>
+
+                        {deliveryFiles[orderId]?.length > 0 && (
+                          <div className="selected-files">
+                            {deliveryFiles[orderId].map((file, index) => (
+                              <p key={`${file.name}-${index}`}>
+                                📎 {file.name}
+                              </p>
+                            ))}
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          className="workflow-btn delivery-submit-btn"
+                          disabled={actionLoading === orderId}
+                          onClick={() => handleSubmitDelivery(orderId, false)}
+                        >
+                          {actionLoading === orderId
+                            ? "Submitting..."
+                            : "Submit Delivery"}
+                        </button>
+                      </div>
+                    )}
+
+                    {/* REVISION REQUESTED: Submit revised work */}
+                    {status === "Revision Requested" && (
+                      <div className="delivery-form">
+                        <h4>Submit Revised Delivery</h4>
+
+                        {order.revisionMessage && (
+                          <div className="revision-feedback">
+                            <strong>Client's Revision Request:</strong>
+                            <p>{order.revisionMessage}</p>
+                          </div>
+                        )}
+
+                        <textarea
+                          placeholder="Describe the changes you made (minimum 10 characters)..."
+                          value={deliveryMessages[orderId] || ""}
+                          onChange={(e) =>
+                            setDeliveryMessages((prev) => ({
+                              ...prev,
+                              [orderId]: e.target.value,
+                            }))
+                          }
+                        />
+
+                        <label className="delivery-file-label">
+                          Upload Revised Files
+                          <input
+                            type="file"
+                            multiple
+                            accept=".jpg,.jpeg,.png,.webp,.pdf,.zip,.doc,.docx,.txt"
+                            onChange={(e) =>
+                              setDeliveryFiles((prev) => ({
+                                ...prev,
+                                [orderId]: Array.from(e.target.files || []),
+                              }))
+                            }
+                          />
+                        </label>
+
+                        {deliveryFiles[orderId]?.length > 0 && (
+                          <div className="selected-files">
+                            {deliveryFiles[orderId].map((file, index) => (
+                              <p key={`${file.name}-${index}`}>
+                                📎 {file.name}
+                              </p>
+                            ))}
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          className="workflow-btn delivery-submit-btn"
+                          disabled={actionLoading === orderId}
+                          onClick={() => handleSubmitDelivery(orderId, true)}
+                        >
+                          {actionLoading === orderId
+                            ? "Submitting..."
+                            : "Submit Revised Delivery"}
+                        </button>
+                      </div>
+                    )}
+
                     <button
                         className="view-order-btn"
                         onClick={() => handleOrderChat(order)}

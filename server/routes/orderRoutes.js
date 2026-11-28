@@ -3,12 +3,18 @@ const express = require("express");
 const {
   createOrder,
   getOrders,
+  startOrder,
+  submitDelivery,
+  requestRevision,
+  resubmitDelivery,
+  completeOrder,
   updateOrderStatus,
   intentPayment,
   verifyPayment,
 } = require("../controllers/orderController");
 
 const isAuth = require("../middleware/jwt");
+const deliveryUpload = require("../middleware/deliveryUpload");
 
 const router = express.Router();
 
@@ -42,11 +48,40 @@ router.get(
 // ======================================================
 
 // Client / Freelancer / Admin update order status
-router.put(
-  "/:id/status",
+// router.put(
+//   "/:id/status",
+//   isAuth,
+//   updateOrderStatus
+// );
+
+// ======================================================
+// ORDER WORKFLOW
+// ======================================================
+
+// Freelancer starts work
+router.patch("/:id/start", isAuth, startOrder);
+
+// Freelancer submits delivery with message and files
+router.post(
+  "/:id/delivery",
   isAuth,
-  updateOrderStatus
+  deliveryUpload.array("files", 5),
+  submitDelivery
 );
+
+// Client requests revision
+router.post("/:id/revision", isAuth, requestRevision);
+
+// Freelancer resubmits revised delivery
+router.post(
+  "/:id/resubmit",
+  isAuth,
+  deliveryUpload.array("files", 5),
+  resubmitDelivery
+);
+
+// Client accepts delivery and completes order
+router.patch("/:id/complete", isAuth, completeOrder);
 
 
 // ======================================================
