@@ -142,7 +142,7 @@ const ClientDashboard = () => {
         </div>
 
         <div className="client-header-actions">
-          <NotificationBell />
+          {/* <NotificationBell /> */}
           <button
             type="button"
             className="my-profile-btn"

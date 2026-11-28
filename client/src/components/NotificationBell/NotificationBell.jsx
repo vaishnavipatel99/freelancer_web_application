@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import { FiBell, FiCheck, FiCheckCircle } from "react-icons/fi";
 
 import "./NotificationBell.scss";
@@ -8,6 +9,7 @@ import "./NotificationBell.scss";
 const API_URL = "http://localhost:5000/api/notifications";
 
 const NotificationBell = () => {
+  const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
@@ -24,7 +26,16 @@ const NotificationBell = () => {
         withCredentials: true,
       });
 
-      setNotifications(response.data.data || []);
+      // setNotifications(response.data.data || []);
+      // setUnreadCount(response.data.unreadCount || 0);
+      const allNotifications = response.data.data || [];
+
+      // Show only unread notifications in the dropdown
+      setNotifications(
+        allNotifications.filter((notification) => !notification.isRead)
+      );
+
+      // setUnreadCount(response.data.unreadCount);
       setUnreadCount(response.data.unreadCount || 0);
     } catch (err) {
       console.error("Notification Error:", err);
@@ -42,6 +53,27 @@ const NotificationBell = () => {
   }, []);
 
   // Mark one notification as read
+  // const markAsRead = async (notificationId) => {
+  //   try {
+  //     await axios.put(
+  //       `${API_URL}/${notificationId}/read`,
+  //       {},
+  //       { withCredentials: true }
+  //     );
+
+  //     setNotifications((previous) =>
+  //       previous.map((notification) =>
+  //         notification._id === notificationId
+  //           ? { ...notification, isRead: true }
+  //           : notification
+  //       )
+  //     );
+
+  //     setUnreadCount((previous) => Math.max(0, previous - 1));
+  //   } catch (err) {
+  //     console.error("Mark Notification Read Error:", err);
+  //   }
+  // };
   const markAsRead = async (notificationId) => {
     try {
       await axios.put(
@@ -50,21 +82,41 @@ const NotificationBell = () => {
         { withCredentials: true }
       );
 
+      // Remove notification from the dropdown
       setNotifications((previous) =>
-        previous.map((notification) =>
-          notification._id === notificationId
-            ? { ...notification, isRead: true }
-            : notification
+        previous.filter(
+          (notification) => notification._id !== notificationId
         )
       );
 
       setUnreadCount((previous) => Math.max(0, previous - 1));
+
     } catch (err) {
       console.error("Mark Notification Read Error:", err);
     }
   };
 
   // Mark all notifications as read
+  // const markAllAsRead = async () => {
+  //   try {
+  //     await axios.put(
+  //       `${API_URL}/read-all`,
+  //       {},
+  //       { withCredentials: true }
+  //     );
+
+  //     setNotifications((previous) =>
+  //       previous.map((notification) => ({
+  //         ...notification,
+  //         isRead: true,
+  //       }))
+  //     );
+
+  //     setUnreadCount(0);
+  //   } catch (err) {
+  //     console.error("Mark All Notifications Read Error:", err);
+  //   }
+  // };
   const markAllAsRead = async () => {
     try {
       await axios.put(
@@ -73,14 +125,11 @@ const NotificationBell = () => {
         { withCredentials: true }
       );
 
-      setNotifications((previous) =>
-        previous.map((notification) => ({
-          ...notification,
-          isRead: true,
-        }))
-      );
+      // Remove all notifications from dropdown
+      setNotifications([]);
 
       setUnreadCount(0);
+
     } catch (err) {
       console.error("Mark All Notifications Read Error:", err);
     }
@@ -98,12 +147,113 @@ const NotificationBell = () => {
     });
   };
 
-  const handleNotificationClick = (notification) => {
+  // const handleNotificationClick = (notification) => {
+  //   if (!notification.isRead) {
+  //     markAsRead(notification._id);
+  //   }
+  // };
+
+  const handleNotificationClick = async (notification) => {
+    // Mark notification as read
     if (!notification.isRead) {
-      markAsRead(notification._id);
+      await markAsRead(notification._id);
+    }
+
+    // Close notification dropdown
+    setIsOpen(false);
+
+    const orderId = notification.relatedId;
+
+    // Get logged-in user's role
+    let userRole = "";
+
+    try {
+      const currentUser = JSON.parse(
+        localStorage.getItem("currentUser") || "null"
+      );
+
+      userRole = String(currentUser?.role || "").toLowerCase();
+    } catch (error) {
+      console.error("Unable to get current user:", error);
+    }
+
+    switch (notification.type) {
+      // Order-related notifications
+      case "NEW_ORDER":
+      case "PAYMENT_RECEIVED":
+      case "PAYMENT_SUCCESS":
+      case "ORDER_STARTED":
+      case "ORDER_DELIVERED":
+      case "REVISION_REQUESTED":
+      case "ORDER_REDELIVERED":
+      case "ORDER_COMPLETED":
+      case "ORDER_STATUS_UPDATED":
+
+        if (!orderId) return;
+
+        if (userRole === "freelancer") {
+          navigate(`/freelancer-order-details/${orderId}`);
+        } else if (userRole === "client") {
+          navigate("/my-orders");
+        } else if (userRole === "admin") {
+          navigate("/admin/orders");
+        }
+
+        break;
+
+      // Chat notification
+      // case "NEW_MESSAGE":
+      //   navigate("/message");
+      //   break;
+      case "NEW_MESSAGE":
+        try {
+          if (!orderId) return;
+
+          const response = await axios.get(
+            `http://localhost:5000/api/messages/notification-conversation/${orderId}`,
+            { withCredentials: true }
+          );
+
+          const conversation = response.data.data;
+
+          navigate("/message", {
+            state: {
+              clientId: conversation.clientId,
+              freelancerId: conversation.freelancerId,
+              orderId: conversation.orderId,
+            },
+          });
+        } catch (error) {
+          console.error(
+            "Unable to open notification conversation:",
+            error
+          );
+
+          navigate("/messages");
+        }
+        break;
+
+      // New user registration notifications
+      case "NEW_CLIENT_REGISTERED":
+        navigate("/admin/clients");
+        break;
+
+      case "NEW_FREELANCER_REGISTERED":
+        navigate("/admin/freelancers");
+        break;
+
+      // New review notification
+      case "NEW_REVIEW":
+        if (userRole === "freelancer") {
+          navigate("/freelancer-reviews");
+        }
+        break;
+
+      default:
+        console.log("No navigation configured for:", notification.type);
+        break;
     }
   };
-
   return (
     <div className="notification-wrapper">
       <button
@@ -165,9 +315,8 @@ const NotificationBell = () => {
               notifications.map((notification) => (
                 <div
                   key={notification._id}
-                  className={`notification-item ${
-                    notification.isRead ? "read" : "unread"
-                  }`}
+                  className={`notification-item ${notification.isRead ? "read" : "unread"
+                    }`}
                   onClick={() =>
                     handleNotificationClick(notification)
                   }

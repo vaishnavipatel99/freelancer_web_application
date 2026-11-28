@@ -6,6 +6,8 @@ const {
   getMessages,
   markMessagesAsRead,
     getConversations,
+    getMessageConversation
+    
 } = require("../controllers/messageController");
 
 const isAuth = require("../middleware/jwt");
@@ -27,6 +29,10 @@ router.put("/read", markMessagesAsRead);
 
 router.get("/conversations", getConversations);
 
+router.get(
+  "/notification-conversation/:messageId",
+  getMessageConversation
+);
 module.exports = router;
 
 

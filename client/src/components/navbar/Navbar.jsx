@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./Navbar.scss";
 import request from "../../utils/request.utils";
+import NotificationBell from "../../components/NotificationBell/NotificationBell";
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -161,8 +162,86 @@ const Navbar = () => {
               </>
             )}
           </div>
-
           <div className="navbar-actions">
+  {!currentUser ? (
+    <>
+      <Link to="/login" className="signin-link">
+        Sign in
+      </Link>
+
+      <Link to="/register" className="join-btn">
+        Get Started
+      </Link>
+    </>
+  ) : (
+    <>
+      <NotificationBell />
+
+      <div className="profile-wrapper">
+        <button
+          type="button"
+          className="profile-button"
+          onClick={() => setProfileOpen(!profileOpen)}
+          aria-expanded={profileOpen}
+        >
+          <img
+            className="profile-avatar"
+            src={currentUser.profileImage || "/img/noavatar.png"}
+            alt=""
+            onError={(event) => {
+              event.currentTarget.onerror = null;
+              event.currentTarget.src = "/img/noavatar.png";
+            }}
+          />
+
+          <span className="profile-name">
+            {currentUser.name || "My Account"}
+          </span>
+
+          <span className="dropdown-arrow">
+            {profileOpen ? "▲" : "▼"}
+          </span>
+        </button>
+
+        {profileOpen && (
+          <div className="profile-dropdown">
+            <div className="profile-info">
+              <strong>{currentUser.name || "User"}</strong>
+              <span>{currentUser.email}</span>
+              <small>{currentUser.role || "Member"}</small>
+            </div>
+
+            <Link
+              to={dashboardPath}
+              className="dropdown-link"
+              onClick={closeProfile}
+            >
+              Dashboard
+            </Link>
+
+            <Link
+              to={profilePath}
+              className="dropdown-link"
+              onClick={closeProfile}
+            >
+              My Profile
+            </Link>
+
+            <button
+              type="button"
+              className="logout-btn"
+              onClick={handleLogout}
+            >
+              Sign Out
+            </button>
+          </div>
+        )}
+      </div>
+    </>
+  )}
+</div>
+
+          {/* <div className="navbar-actions">
             {!currentUser ? (
               <>
                 <Link to="/login" className="signin-link">
@@ -234,7 +313,7 @@ const Navbar = () => {
                 )}
               </div>
             )}
-          </div>
+          </div> */}
         </nav>
       </div>
     </header>

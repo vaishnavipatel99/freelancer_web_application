@@ -98,6 +98,7 @@ const Review = require("../models/Review");
 const Order = require("../models/Order");
 const createError = require("../utils/createError");
 const mongoose = require("mongoose");
+const createNotification = require("../utils/createNotification");
 
 // ======================================================
 // GET FREELANCER REVIEWS
@@ -227,6 +228,16 @@ exports.postReview = async (req, res, next) => {
       freelancerId: order.freelancerId,
       rating: Number(rating),
       comment: comment.trim(),
+    });
+
+    // Notify freelancer about the new review
+    await createNotification({
+      recipientType: "FREELANCER",
+      recipientId: order.freelancerId,
+      type: "NEW_REVIEW",
+      title: "New Review Received",
+      message: `You received a new ${Number(rating)}-star review from a client.`,
+      relatedId: review._id,
     });
 
     res.status(201).json({

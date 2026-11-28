@@ -134,7 +134,7 @@ const FreelancerDashboard = () => {
         </div>
 
         <div className="freelancer-header-actions">
-          <NotificationBell />
+          {/* <NotificationBell /> */}
 
           <button
             type="button"
