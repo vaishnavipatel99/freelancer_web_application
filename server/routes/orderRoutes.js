@@ -8,6 +8,7 @@ const {
   requestRevision,
   resubmitDelivery,
   completeOrder,
+  updateOrderProgress,
   updateOrderStatus,
   intentPayment,
   verifyPayment,
@@ -60,6 +61,8 @@ router.get(
 
 // Freelancer starts work
 router.patch("/:id/start", isAuth, startOrder);
+
+router.patch("/:id/progress", isAuth, updateOrderProgress);
 
 // Freelancer submits delivery with message and files
 router.post(

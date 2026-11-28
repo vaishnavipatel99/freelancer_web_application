@@ -380,6 +380,25 @@ const MyOrders = () => {
     fetchOrders();
   }, [navigate]);
 
+  // Automatically refresh order progress every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      try {
+        const response = await request.get("/orders");
+
+        const fetchedOrders = Array.isArray(response.data?.data)
+          ? response.data.data
+          : [];
+
+        setOrders(fetchedOrders);
+      } catch (err) {
+        console.error("Unable to refresh order progress:", err);
+      }
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   const getStatusClass = (status) =>
     (status || "Pending Payment")
       .toLowerCase()
@@ -570,9 +589,17 @@ const MyOrders = () => {
                             <button
                               type="button"
                               className="client-revision-btn"
-                              onClick={() => setRevisionOrder(
-                                revisionOrder === order._id ? null : order._id
-                              )}
+                              onClick={() => {
+                                setRevisionOrder(order._id);
+
+                                setRevisionMessages((prev) => ({
+                                  ...prev,
+                                  [order._id]: "",
+                                }));
+                              }}
+                              // onClick={() => setRevisionOrder(
+                              //   revisionOrder === order._id ? null : order._id
+                              // )}
                               disabled={actionLoading === order._id}
                             >
                               <FiRefreshCw /> Request Revision
@@ -590,7 +617,7 @@ const MyOrders = () => {
                             </button>
                           </div>
 
-                          {revisionOrder === order._id && (
+                          {/* {revisionOrder === order._id && (
                             <div className="client-revision-form">
                               <label htmlFor={`revision-${order._id}`}>
                                 Explain the changes you need
@@ -622,7 +649,7 @@ const MyOrders = () => {
                                   : "Submit Revision Request"}
                               </button>
                             </div>
-                          )}
+                          )} */}
                         </div>
                       )}
 
@@ -671,6 +698,49 @@ const MyOrders = () => {
                         )
                       )}
                     </div>
+                    {/* Live Project Progress */}
+                    {[
+                      "In Progress",
+                      "Delivered",
+                      "Delivered Again",
+                      "Revision Requested",
+                      "Completed",
+                    ].includes(status) && (
+                      <div className="client-progress-section">
+                        <div className="client-progress-heading">
+                          <div>
+                            <strong>Project Progress</strong>
+                            <span>Track your freelancer's work</span>
+                          </div>
+
+                          <strong className="client-progress-percentage">
+                            {Math.min(100, Math.max(0, Number(order.progress) || 0))}%
+                          </strong>
+                        </div>
+
+                        <div className="client-progress-track">
+                          <div
+                            className="client-progress-fill"
+                            style={{
+                              width: `${Math.min(
+                                100,
+                                Math.max(0, Number(order.progress) || 0)
+                              )}%`,
+                            }}
+                          />
+                        </div>
+
+                        <p>
+                          {status === "Completed"
+                            ? "Your project has been completed."
+                            : status === "Delivered" || status === "Delivered Again"
+                              ? "The freelancer has submitted the delivery."
+                              : status === "Revision Requested"
+                                ? "Your revision request is being processed."
+                                : "Your freelancer is currently working on your project."}
+                        </p>
+                      </div>
+                    )}
                   </article>
                 );
               })}
@@ -769,6 +839,79 @@ const MyOrders = () => {
                     : "Submit Review"}
               </button>
               {/* </div> */}
+            </form>
+          </div>
+        )}
+        {/* Request Revision Modal */}
+        {revisionOrder && (
+          <div
+            className="review-modal-overlay"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !actionLoading) {
+                setRevisionOrder(null);
+              }
+            }}
+          >
+            <form
+              className="review-modal revision-modal"
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleRequestRevision(revisionOrder);
+              }}
+            >
+              <button
+                type="button"
+                className="review-modal-close"
+                onClick={() => setRevisionOrder(null)}
+                disabled={actionLoading === revisionOrder}
+              >
+                <FiX />
+              </button>
+
+              <h2>Request a Revision</h2>
+
+              <p>
+                Explain what changes you need the freelancer to make.
+              </p>
+
+              <div className="review-comment">
+                <label htmlFor="revision-message">
+                  Revision Instructions
+                </label>
+
+                <textarea
+                  id="revision-message"
+                  rows="5"
+                  minLength={5}
+                  maxLength={1000}
+                  placeholder="Describe the changes you want..."
+                  value={revisionMessages[revisionOrder] || ""}
+                  onChange={(e) =>
+                    setRevisionMessages((prev) => ({
+                      ...prev,
+                      [revisionOrder]: e.target.value,
+                    }))
+                  }
+                  disabled={actionLoading === revisionOrder}
+                />
+
+                <small>
+                  {(revisionMessages[revisionOrder] || "").length}/1000 characters
+                </small>
+              </div>
+
+              <button
+                type="submit"
+                className="review-submit-btn revision-submit-btn"
+                disabled={
+                  actionLoading === revisionOrder ||
+                  (revisionMessages[revisionOrder] || "").trim().length < 5
+                }
+              >
+                {actionLoading === revisionOrder
+                  ? "Submitting..."
+                  : "Submit Revision Request"}
+              </button>
             </form>
           </div>
         )}
