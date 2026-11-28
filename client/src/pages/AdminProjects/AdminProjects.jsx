@@ -88,7 +88,7 @@ const AdminProjects = () => {
 
   return (
     <div className="admin-projects-page">
-      <header className="admin-projects-header">
+      {/* <header className="admin-projects-header">
         <div>
           <span className="admin-projects-eyebrow">CLIENT PROJECTS</span>
           <h1>Manage Client Projects</h1>
@@ -117,7 +117,37 @@ const AdminProjects = () => {
             Dashboard
           </button>
         </div>
+      </header> */}
+
+      
+      <header className="admin-projects-header">
+        <div className="admin-projects-header-content">
+          <button
+            type="button"
+            className="projects-back-button"
+            onClick={() => navigate("/admin-dashboard")}
+          >
+            <FiArrowLeft />
+            Back to Dashboard
+          </button>
+
+          <h1>Manage Client Projects</h1>
+          <p>
+            Review projects posted by clients and monitor their requirements.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="projects-refresh-button"
+          onClick={fetchProjects}
+          disabled={loading}
+        >
+          <FiRefreshCw />
+          Refresh
+        </button>
       </header>
+
 
       <section className="admin-projects-summary">
         <div className="admin-projects-summary-icon">

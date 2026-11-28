@@ -209,7 +209,7 @@ const AdminReviews = () => {
 
       {/* PAGE HEADER */}
 
-      <div className="reviews-header">
+      {/* <div className="reviews-header">
         <div>
           <h1>Manage Reviews</h1>
           <p>
@@ -238,7 +238,39 @@ const AdminReviews = () => {
             {loading ? "Loading..." : "Refresh"}
           </button>
         </div>
-      </div>
+      </div> */}
+
+      <header className="admin-reviews-header">
+        <div className="admin-reviews-header-content">
+          <button
+            type="button"
+            className="reviews-back-button"
+            onClick={() => navigate("/admin-dashboard")}
+          >
+            <FiArrowLeft />
+            Back to Dashboard
+          </button>
+
+          <h1>Manage Reviews</h1>
+
+          <p>
+            View client feedback, monitor ratings and
+            moderate inappropriate reviews across Skillora.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="reviews-refresh-button"
+          onClick={fetchReviews}
+          disabled={loading}
+        >
+          <FiRefreshCw
+            className={loading ? "reviews-refresh-spinning" : ""}
+          />
+          Refresh
+        </button>
+      </header>
 
       {/* STATISTICS */}
 

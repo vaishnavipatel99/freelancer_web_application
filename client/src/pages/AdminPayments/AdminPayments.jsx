@@ -173,7 +173,7 @@ const AdminPayments = () => {
 
   return (
     <div className="admin-payments-page">
-      <header className="admin-payments-header">
+      {/* <header className="admin-payments-header">
         <div>
           <span className="payments-eyebrow">ADMINISTRATION</span>
           <h1>Manage Payments</h1>
@@ -200,7 +200,35 @@ const AdminPayments = () => {
             Dashboard
           </button>
         </div>
+      </header> */}
+
+      
+      <header className="admin-payments-header">
+        <div className="admin-payments-header-content">
+          <button
+            type="button"
+            className="payments-back-button"
+            onClick={() => navigate("/admin-dashboard")}
+          >
+            <FiArrowLeft />
+            Back to Dashboard
+          </button>
+
+          <h1>Manage Payments</h1>
+          <p>View payment transactions recorded by Skillora.</p>
+        </div>
+
+        <button
+          type="button"
+          className="payments-refresh-button"
+          onClick={fetchPayments}
+          disabled={loading}
+        >
+          <FiRefreshCw className={loading ? "payments-refresh-spinning" : ""} />
+          Refresh
+        </button>
       </header>
+
 
       <section className="payments-stats">
         <div className="payments-stat-card">

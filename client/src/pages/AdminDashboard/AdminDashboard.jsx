@@ -84,31 +84,31 @@ const AdminDashboard = () => {
 
   const cards = [
     {
-      title: "Manage Clients",
+      title: "Clients",
       description: "View and manage registered clients.",
       icon: <FiUsers />,
       path: "/admin/clients",
     },
     {
-      title: "Manage Freelancers",
+      title: "Freelancers",
       description: "View and manage registered freelancers.",
       icon: <FiBriefcase />,
       path: "/admin/freelancers",
     },
     {
-      title: "Manage Categories",
+      title: "Categories",
       description: "Add, update and remove categories.",
       icon: <FiFolder />,
       path: "/admin/categories",
     },
     {
-      title: "Manage Services",
+      title: "Services",
       description: "Review freelancer services and listings.",
       icon: <FiTool />,
       path: "/admin/services",
     },
     {
-      title: "Manage Orders",
+      title: "Orders",
       description: "Monitor orders, clients, freelancers and statuses.",
       icon: <FiPackage />,
       path: "/admin/orders",
@@ -120,13 +120,13 @@ const AdminDashboard = () => {
       path: "/admin/projects",
     },
     {
-      title: "Manage Payments",
+      title: "Payments",
       description: "Monitor transactions, payments and refunds.",
       icon: <FiCreditCard />,
       path: "/admin/payments",
     },
     {
-      title: "Manage Reviews",
+      title: "Reviews",
       description: "Review ratings and moderate inappropriate content.",
       icon: <FiStar />,
       path: "/admin/reviews",

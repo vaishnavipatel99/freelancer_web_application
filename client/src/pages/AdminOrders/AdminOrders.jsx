@@ -114,33 +114,30 @@ const AdminOrders = () => {
 
   return (
     <div className="admin-orders-page">
-      <div className="admin-orders-header">
-        <div>
-          <span className="admin-orders-eyebrow">ADMINISTRATION</span>
+     <div className="admin-orders-header">
+        <div className="admin-orders-header-content">
+          <button
+            type="button"
+            className="orders-back-button"
+            onClick={() => navigate("/admin-dashboard")}
+          >
+            <FiArrowLeft />
+            Back to Dashboard
+          </button>
+
           <h1>Manage Orders</h1>
           <p>Monitor all client orders and freelancer work in one place.</p>
         </div>
 
-        <div className="admin-orders-header-actions">
-          <button
-            type="button"
-            className="admin-orders-refresh-btn"
-            onClick={fetchOrders}
-            disabled={loading}
-          >
-            <FiRefreshCw />
-            Refresh
-          </button>
-
-          <button
-            type="button"
-            className="admin-orders-back-btn"
-            onClick={() => navigate("/admin-dashboard")}
-          >
-            <FiArrowLeft />
-            Dashboard
-          </button>
-        </div>
+        <button
+          type="button"
+          className="orders-refresh-button"
+          onClick={fetchOrders}
+          disabled={loading}
+        >
+          <FiRefreshCw className={loading ? "orders-refresh-spinning" : ""} />
+          Refresh
+        </button>
       </div>
 
       <div className="admin-orders-stats">
