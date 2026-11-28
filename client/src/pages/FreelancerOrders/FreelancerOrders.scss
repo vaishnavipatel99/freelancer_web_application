@@ -755,7 +755,28 @@
   }
 }
 
+.delivery-modal-url-input {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  margin: 8px 0;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
 
+  &:focus {
+    border-color: #168b50;
+  }
+}
+
+.live-project-url-hint {
+  margin: 4px 0 16px;
+  color: #777;
+  font-size: 12px;
+}
 
 
 

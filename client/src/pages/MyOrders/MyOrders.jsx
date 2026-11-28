@@ -562,6 +562,19 @@ const MyOrders = () => {
                             <strong>Delivery Message</strong>
                             <p>{order.deliveryMessage || "No delivery message provided."}</p>
                           </div>
+                          {order.liveProjectUrl && (
+                            <div className="client-live-project">
+                              <strong>Live Project</strong>
+
+                              <a
+                                href={order.liveProjectUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                <FiEye /> View Live Project
+                              </a>
+                            </div>
+                          )}
 
                           {order.deliveryFiles?.length > 0 && (
                             <div className="client-delivery-files">

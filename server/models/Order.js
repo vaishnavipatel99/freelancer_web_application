@@ -51,6 +51,11 @@ const OrderSchema = new mongoose.Schema(
       min: 0,
       max: 100,
     },
+    liveProjectUrl: {
+      type: String,
+      trim: true,
+      default: "",
+    },
 
      // Freelancer's delivery details
     deliveryMessage: {

@@ -116,6 +116,7 @@ const FreelancerOrders = () => {
   const [progressValues, setProgressValues] = useState({});
   const [deliveryMessages, setDeliveryMessages] = useState({});
   const [deliveryFiles, setDeliveryFiles] = useState({});
+  const [liveProjectUrls, setLiveProjectUrls] = useState({});
 
   // Delivery modal state
   const [selectedDeliveryOrder, setSelectedDeliveryOrder] = useState(null);
@@ -286,6 +287,8 @@ const FreelancerOrders = () => {
   const handleSubmitDelivery = async (orderId, isRevision = false) => {
     const message = deliveryMessages[orderId]?.trim();
     const files = deliveryFiles[orderId] || [];
+    const liveProjectUrl = liveProjectUrls[orderId]?.trim() || "";
+
 
     if (!message || message.length < 10) {
       alert("Delivery message must contain at least 10 characters.");
@@ -297,6 +300,21 @@ const FreelancerOrders = () => {
       return;
     }
 
+      // Validate optional Live Project URL
+    if (liveProjectUrl) {
+      try {
+        const parsedUrl = new URL(liveProjectUrl);
+
+        if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+          alert("Only HTTP and HTTPS project URLs are allowed.");
+          return;
+        }
+      } catch {
+        alert("Please enter a valid project URL.");
+        return;
+      }
+    }
+
     
 
     try {
@@ -304,6 +322,9 @@ const FreelancerOrders = () => {
 
       const formData = new FormData();
       formData.append("message", message);
+
+       // Add Live Project URL
+      formData.append("liveProjectUrl", liveProjectUrl);
 
       files.forEach((file) => {
         formData.append("files", file);
@@ -330,6 +351,11 @@ const FreelancerOrders = () => {
       setDeliveryFiles((prev) => ({
         ...prev,
         [orderId]: [],
+      }));
+
+      setLiveProjectUrls((prev) => ({
+        ...prev,
+        [orderId]: "",
       }));
 
       // Close delivery modal after successful submission
@@ -763,6 +789,29 @@ const FreelancerOrders = () => {
                   }))
                 }
               />
+
+              <label className="modal-field-label">
+                Live Project URL (Optional)
+              </label>
+
+              <input
+                type="url"
+                className="delivery-modal-url-input"
+                placeholder="https://your-project.vercel.app"
+                value={
+                  liveProjectUrls[getId(selectedDeliveryOrder._id)] || ""
+                }
+                onChange={(e) =>
+                  setLiveProjectUrls((prev) => ({
+                    ...prev,
+                    [getId(selectedDeliveryOrder._id)]: e.target.value,
+                  }))
+                }
+              />
+
+              <p className="live-project-url-hint">
+                Share your deployed project URL so the client can preview your work.
+              </p>
 
               <label className="modal-field-label">
                 Upload Delivery Files

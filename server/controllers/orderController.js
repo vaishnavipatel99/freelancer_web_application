@@ -515,6 +515,8 @@ exports.updateOrderProgress = async (req, res, next) => {
 
 
 
+
+
 // ======================================================
 // SUBMIT DELIVERY
 // Freelancer: In Progress -> Delivered
@@ -541,6 +543,29 @@ exports.submitDelivery = async (req, res, next) => {
       );
     }
 
+    // Validate optional Live Project URL
+    const liveProjectUrl = req.body.liveProjectUrl?.trim() || "";
+
+    if (liveProjectUrl) {
+      if (liveProjectUrl.length > 2048) {
+        return next(createError(400, "Project URL is too long."));
+      }
+
+      let parsedUrl;
+
+      try {
+        parsedUrl = new URL(liveProjectUrl);
+      } catch {
+        return next(createError(400, "Please provide a valid project URL."));
+      }
+
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+        return next(
+          createError(400, "Only HTTP and HTTPS project URLs are allowed.")
+        );
+      }
+    }
+
     const files = (req.files || []).map(
       (file) => `/uploads/deliveries/${file.filename}`
     );
@@ -553,6 +578,11 @@ exports.submitDelivery = async (req, res, next) => {
 
     order.deliveryMessage = message;
     order.deliveryFiles = files;
+
+    if (liveProjectUrl) {
+      order.liveProjectUrl = new URL(liveProjectUrl).toString();
+    }
+
     order.deliveryHistory.push({
       message,
       files,
@@ -665,6 +695,30 @@ exports.resubmitDelivery = async (req, res, next) => {
       );
     }
 
+
+    // Validate optional Live Project URL
+    const liveProjectUrl = req.body.liveProjectUrl?.trim() || "";
+
+    if (liveProjectUrl) {
+      if (liveProjectUrl.length > 2048) {
+        return next(createError(400, "Project URL is too long."));
+      }
+
+      let parsedUrl;
+
+      try {
+        parsedUrl = new URL(liveProjectUrl);
+      } catch {
+        return next(createError(400, "Please provide a valid project URL."));
+      }
+
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+        return next(
+          createError(400, "Only HTTP and HTTPS project URLs are allowed.")
+        );
+      }
+    }
+
     const files = (req.files || []).map(
       (file) => `/uploads/deliveries/${file.filename}`
     );
@@ -679,6 +733,11 @@ exports.resubmitDelivery = async (req, res, next) => {
 
     order.deliveryMessage = message;
     order.deliveryFiles = files;
+
+    if (liveProjectUrl) {
+      order.liveProjectUrl = new URL(liveProjectUrl).toString();
+    }
+
     order.deliveryHistory.push({
       message,
       files,
