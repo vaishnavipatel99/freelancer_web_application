@@ -1,77 +1,104 @@
+
 .freelancer-orders-page {
   min-height: calc(100vh - 80px);
-  padding: 35px 50px;
-  background: #f7f7f7;
+  padding: 40px 5%;
+  background: #f7f8fa;
+  color: #222325;
   box-sizing: border-box;
 
+  /* Page Header */
   .freelancer-orders-header {
+    max-width: 1250px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 20px;
     padding: 25px 30px;
-    margin-bottom: 25px;
+    margin: 0 auto 28px;
     background: #fff;
+    border: 1px solid #e6e9e7;
     border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 15px rgba(20, 50, 35, 0.035);
 
     h1 {
-      margin: 0 0 8px;
-      color: #222;
-      font-size: 28px;
+      margin: 8px 0;
+      color: #222325;
+      font-size: 32px;
     }
 
     p {
       margin: 0;
-      color: #777;
+      color: #777980;
+      font-size: 14px;
     }
   }
 
-  .back-dashboard-btn,
-  .view-order-btn {
+  /* Back to Dashboard */
+  .back-dashboard-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 10px 16px;
-    border: none;
+    padding: 11px 17px;
+    border: 1px solid #1dbf73;
     border-radius: 7px;
     background: #1dbf73;
     color: #fff;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s ease;
+    transition: 0.2s ease;
 
     &:hover {
-      background: #e3fff2;
-      color: #1dbf73;
+      background: #15965a;
+      border-color: #15965a;
     }
   }
 
+  /* Total Orders */
   .orders-summary {
-    margin: 20px 0;
-    color: #444;
-    font-size: 16px;
+    max-width: 1250px;
+    margin: 0 auto 16px;
+    color: #686b70;
+    font-size: 14px;
+
+    strong {
+      color: #222325;
+    }
   }
 
+  /* Order List */
   .freelancer-orders-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-    gap: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 1250px;
+    margin: 0 auto;
   }
 
+  /* Horizontal Order Card */
   .freelancer-order-card {
-    overflow: hidden;
+    display: grid;
+    grid-template-columns: 175px minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+    padding: 22px;
     background: #fff;
-    border: 1px solid #e9e9e9;
+    border: 1px solid #e6e9e7;
     border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 4px 15px rgba(20, 50, 35, 0.035);
+    transition: box-shadow 0.2s ease;
+
+    &:hover {
+      box-shadow: 0 7px 20px rgba(20, 50, 35, 0.07);
+    }
   }
 
+  /* Order Image */
   .freelancer-order-image,
   .freelancer-order-image-placeholder {
-    width: 100%;
-    height: 185px;
+    width: 175px;
+    height: 175px;
+    border-radius: 9px;
     object-fit: cover;
   }
 
@@ -79,69 +106,326 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f0edff;
-    color: #1dbf73; 
+    background: #eaf9f0;
+    color: #168b50;
   }
 
+  /* Order Details */
   .freelancer-order-details {
-    padding: 20px;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
 
     p {
-      margin: 12px 0;
-      color: #555;
+      flex: 0 0 calc(50% - 7px);
+      margin: 3px 0;
+      color: #777980;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+
+      strong {
+        color: #444;
+      }
+    }
+  }
+
+
+  /* Project Progress */
+  .order-progress-section {
+    flex: 0 0 100%;
+    width: 100%;
+    margin: 10px 0;
+    padding: 15px;
+    box-sizing: border-box;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+  }
+
+  .order-progress-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+
+    strong {
+      color: #333;
       font-size: 14px;
+    }
+
+    span {
+      color: #168b50;
+      font-size: 14px;
+      font-weight: 700;
+    }
+  }
+
+  .order-progress-track {
+    width: 100%;
+    height: 9px;
+    overflow: hidden;
+    background: #e5e7eb;
+    border-radius: 20px;
+  }
+
+  .order-progress-fill {
+    height: 100%;
+    background: #1dbf73;
+    border-radius: 20px;
+    transition: width 0.3s ease;
+  }
+
+  .progress-update-controls {
+    margin-top: 15px;
+
+    .progress-slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+
+      label {
+        color: #555;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      span {
+        color: #2563eb;
+        font-size: 13px;
+        font-weight: 700;
+      }
+    }
+
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      accent-color: #1dbf73;
+      cursor: pointer;
+    }
+
+    .progress-update-btn {
+      margin-top: 10px;
+      background: #2563eb;
+      border-color: #2563eb;
+
+      &:hover:not(:disabled) {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+      }
+    }
+  }
+
+  /* Service Title and Status */
+  .order-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 5px;
+
+    h3 {
+      margin: 0;
+      color: #222325;
+      font-size: 19px;
       overflow-wrap: anywhere;
     }
   }
 
-  .order-title-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-
-    h3 {
-      margin: 0;
-      color: #222;
-      font-size: 18px;
-    }
-  }
-
+  /* Status Badge */
   .order-status {
     display: inline-block;
-    padding: 5px 9px;
+    flex-shrink: 0;
+    padding: 7px 12px;
     border-radius: 20px;
-    background: #f1f1f1;
-    color: #444;
+    background: #fff3d8;
+    color: #946200;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
+    white-space: nowrap;
   }
 
   .status-completed,
-  .status-delivered {
-    background: #dcfce7;
-    color: #166534;
+  .status-delivered,
+  .status-delivered-again,
+  .status-paid {
+    background: #e6f7ec;
+    color: #168044;
+  }
+
+  .status-in-progress {
+    background: #e8f1ff;
+    color: #245ab5;
+  }
+
+  .status-revision-requested {
+    background: #f1eaff;
+    color: #6f42a5;
   }
 
   .status-pending,
   .status-pending-payment {
-    background: #fef3c7;
-    color: #92400e;
+    background: #fff3d8;
+    color: #946200;
   }
 
   .status-cancelled {
-    background: #fee2e2;
-    color: #991b1b;
+    background: #ffebeb;
+    color: #b42318;
   }
 
-  .view-order-btn {
+  /* View Order and Chat Buttons */
+  .view-order-btn,
+  .workflow-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    min-width: 145px;
+    padding: 11px 17px;
+    margin: 5px 0 0;
+    border: 1px solid #1dbf73;
+    border-radius: 7px;
+    background: #1dbf73;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background: #15965a;
+      border-color: #15965a;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  /* Start Work Button */
+  .start-work-btn {
+    background: #2563eb;
+    border-color: #2563eb;
+
+    &:hover:not(:disabled) {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+  }
+
+  /* Delivery Submit Button */
+  .delivery-submit-btn {
     width: 100%;
-    margin-top: 10px;
+    margin-top: 12px;
+    background: #1dbf73;
+    border-color: #1dbf73;
+
+    &:hover:not(:disabled) {
+      background: #15965a;
+      border-color: #15965a;
+    }
   }
 
+  /* Delivery Forms */
+  .delivery-form {
+    flex: 0 0 100%;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 12px;
+    padding: 17px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+
+    h4 {
+      margin: 0 0 12px;
+      color: #222;
+      font-size: 16px;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 110px;
+      padding: 12px;
+      box-sizing: border-box;
+      resize: vertical;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      outline: none;
+      font-family: inherit;
+      font-size: 14px;
+
+      &:focus {
+        border-color: #1dbf73;
+      }
+    }
+  }
+
+  /* Delivery File Upload */
+  .delivery-file-label {
+    display: block;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px dashed #1dbf73;
+    border-radius: 7px;
+    background: #f0fdf4;
+    color: #166534;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    input {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+  }
+
+  /* Selected Files */
+  .selected-files {
+    margin-top: 10px;
+
+    p {
+      margin: 5px 0;
+      color: #555;
+      font-size: 13px;
+    }
+  }
+
+  /* Client Revision Feedback */
+  .revision-feedback {
+    margin-bottom: 12px;
+    padding: 12px;
+    background: #fff7ed;
+    border-left: 4px solid #f97316;
+    border-radius: 6px;
+
+    strong {
+      color: #9a3412;
+      font-size: 13px;
+    }
+
+    p {
+      margin: 8px 0 0;
+      color: #7c2d12;
+      font-size: 14px;
+    }
+  }
+
+  /* Loading, Error and Empty States */
   .orders-message,
   .no-freelancer-orders {
+    max-width: 1250px;
+    margin: 0 auto;
     padding: 35px;
     border-radius: 12px;
     background: #fff;
@@ -165,21 +449,173 @@
   }
 
 
-  // .error-message {
-  //   color: #b91c1c;
-  // }
+  /* Open Delivery Modal Buttons */
+  .delivery-open-btn,
+  .revision-open-btn {
+    min-width: 165px;
+  }
 
-  // ========== ORDER WORKFLOW STYLES ==========
+  .revision-open-btn {
+    background: #7c3aed;
+    border-color: #7c3aed;
 
-  .workflow-btn {
-    width: 100%;
+    &:hover:not(:disabled) {
+      background: #6d28d9;
+      border-color: #6d28d9;
+    }
+  }
+
+  /* Modal Background */
+  .delivery-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 11px 16px;
-    margin-top: 10px;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+  }
+
+  /* Modal Box */
+  .delivery-modal {
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    animation: deliveryModalOpen 0.2s ease;
+  }
+
+  @keyframes deliveryModalOpen {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Modal Header */
+  .delivery-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 22px 24px;
+    border-bottom: 1px solid #e9ecef;
+
+    h2 {
+      margin: 0 0 7px;
+      color: #222325;
+      font-size: 22px;
+    }
+
+    p {
+      margin: 0;
+      color: #777980;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+  }
+
+  .delivery-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
     border: none;
+    border-radius: 50%;
+    background: #f1f3f5;
+    color: #555;
+    font-size: 25px;
+    cursor: pointer;
+
+    &:hover {
+      background: #e5e7eb;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  /* Modal Body */
+  .delivery-modal-body {
+    padding: 22px 24px;
+  }
+
+  .modal-field-label {
+    display: block;
+    margin: 16px 0 9px;
+    color: #333;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .delivery-modal-textarea {
+    display: block;
+    width: 100%;
+    min-height: 125px;
+    padding: 13px;
+    box-sizing: border-box;
+    resize: vertical;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+
+    &:focus {
+      border-color: #1dbf73;
+      box-shadow: 0 0 0 3px rgba(29, 191, 115, 0.1);
+    }
+  }
+
+  /* File Upload */
+  .delivery-modal-upload {
+    padding: 15px;
+    border: 1px dashed #1dbf73;
+    border-radius: 8px;
+    background: #f0fdf4;
+
+    input {
+      width: 100%;
+      font-size: 13px;
+    }
+
+    p {
+      margin: 9px 0 0;
+      color: #777;
+      font-size: 12px;
+    }
+  }
+
+  /* Modal Footer */
+  .delivery-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 17px 24px;
+    border-top: 1px solid #e9ecef;
+    background: #fafafa;
+  }
+
+  .modal-cancel-btn,
+  .modal-submit-btn {
+    min-width: 110px;
+    padding: 11px 17px;
     border-radius: 7px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     transition: 0.2s ease;
@@ -190,16 +626,18 @@
     }
   }
 
-  .start-work-btn {
-    background: #2563eb;
-    color: #fff;
+  .modal-cancel-btn {
+    border: 1px solid #d1d5db;
+    background: #fff;
+    color: #444;
 
     &:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: #f1f3f5;
     }
   }
 
-  .delivery-submit-btn {
+  .modal-submit-btn {
+    border: 1px solid #1dbf73;
     background: #1dbf73;
     color: #fff;
 
@@ -208,91 +646,65 @@
     }
   }
 
-  .delivery-form {
-    margin-top: 15px;
-    padding: 16px;
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
+  /* Modal Revision Feedback */
+  .delivery-modal .revision-feedback {
+    margin-bottom: 18px;
+  }
 
-    h4 {
-      margin: 0 0 12px;
-      font-size: 16px;
-      color: #222;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 110px;
+  /* Mobile Modal */
+  @media (max-width: 550px) {
+    .delivery-modal-overlay {
       padding: 12px;
-      box-sizing: border-box;
-      resize: vertical;
-      border: 1px solid #d1d5db;
-      border-radius: 7px;
-      outline: none;
-      font-family: inherit;
-      font-size: 14px;
+    }
 
-      &:focus {
-        border-color: #1dbf73;
-      }
+    .delivery-modal-header,
+    .delivery-modal-body {
+      padding: 18px;
+    }
+
+    .delivery-modal-header h2 {
+      font-size: 19px;
+    }
+
+    .delivery-modal-footer {
+      padding: 15px 18px;
+    }
+
+    .modal-cancel-btn,
+    .modal-submit-btn {
+      flex: 1;
+      min-width: 0;
     }
   }
 
-  .delivery-file-label {
-    display: block;
-    margin-top: 12px;
-    padding: 12px;
-    border: 1px dashed #1dbf73;
-    border-radius: 7px;
-    background: #f0fdf4;
-    color: #166534;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
 
-    input {
-      display: block;
-      width: 100%;
-      margin-top: 10px;
-      font-size: 13px;
-    }
-  }
+}
 
-  .selected-files {
-    margin-top: 10px;
+/* Tablet */
+@media (max-width: 750px) {
+  .freelancer-orders-page {
+    padding: 25px 3%;
 
-    p {
-      margin: 5px 0;
-      font-size: 13px;
-      color: #555;
-    }
-  }
-
-  .revision-feedback {
-    margin-bottom: 12px;
-    padding: 12px;
-    background: #fff7ed;
-    border-left: 4px solid #f97316;
-    border-radius: 6px;
-
-    strong {
-      font-size: 13px;
-      color: #9a3412;
+    .freelancer-order-card {
+      grid-template-columns: 135px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px;
     }
 
-    p {
-      margin: 8px 0 0;
-      color: #7c2d12;
-      font-size: 14px;
+    .freelancer-order-image,
+    .freelancer-order-image-placeholder {
+      width: 135px;
+      height: 150px;
+    }
+
+    .freelancer-order-details p {
+      flex-basis: 100%;
     }
   }
 }
 
-
-
-
-@media (max-width: 650px) {
+/* Mobile */
+@media (max-width: 550px) {
   .freelancer-orders-page {
     padding: 20px 15px;
 
@@ -300,11 +712,360 @@
       align-items: flex-start;
       flex-direction: column;
       padding: 20px;
+
+      h1 {
+        font-size: 27px;
+      }
     }
 
     .back-dashboard-btn {
       width: 100%;
     }
+
+    .freelancer-order-card {
+      grid-template-columns: 1fr;
+      gap: 15px;
+      padding: 15px;
+    }
+
+    .freelancer-order-image,
+    .freelancer-order-image-placeholder {
+      width: 100%;
+      height: 190px;
+    }
+
+    .freelancer-order-details {
+      width: 100%;
+
+      p {
+        flex-basis: 100%;
+      }
+    }
+
+    .order-title-row {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .view-order-btn,
+    .workflow-btn:not(.delivery-submit-btn) {
+      flex: 1 1 100%;
+      width: 100%;
+    }
   }
 }
+
+
+
+
+
+// .freelancer-orders-page {
+//   min-height: calc(100vh - 80px);
+//   padding: 35px 50px;
+//   background: #f7f7f7;
+//   box-sizing: border-box;
+
+//   .freelancer-orders-header {
+//     display: flex;
+//     justify-content: space-between;
+//     align-items: center;
+//     gap: 20px;
+//     padding: 25px 30px;
+//     margin-bottom: 25px;
+//     background: #fff;
+//     border-radius: 12px;
+//     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+
+//     h1 {
+//       margin: 0 0 8px;
+//       color: #222;
+//       font-size: 28px;
+//     }
+
+//     p {
+//       margin: 0;
+//       color: #777;
+//     }
+//   }
+
+//   .back-dashboard-btn,
+//   .view-order-btn {
+//     display: inline-flex;
+//     align-items: center;
+//     justify-content: center;
+//     gap: 8px;
+//     padding: 10px 16px;
+//     border: none;
+//     border-radius: 7px;
+//     background: #1dbf73;
+//     color: #fff;
+//     font-weight: 600;
+//     cursor: pointer;
+//     transition: background 0.2s ease;
+
+//     &:hover {
+//       background: #e3fff2;
+//       color: #1dbf73;
+//     }
+//   }
+
+//   .orders-summary {
+//     margin: 20px 0;
+//     color: #444;
+//     font-size: 16px;
+//   }
+
+//   .freelancer-orders-grid {
+//     display: grid;
+//     grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+//     gap: 22px;
+//   }
+
+//   .freelancer-order-card {
+//     overflow: hidden;
+//     background: #fff;
+//     border: 1px solid #e9e9e9;
+//     border-radius: 12px;
+//     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+//   }
+
+//   .freelancer-order-image,
+//   .freelancer-order-image-placeholder {
+//     width: 100%;
+//     height: 185px;
+//     object-fit: cover;
+//   }
+
+//   .freelancer-order-image-placeholder {
+//     display: flex;
+//     align-items: center;
+//     justify-content: center;
+//     background: #f0edff;
+//     color: #1dbf73; 
+//   }
+
+//   .freelancer-order-details {
+//     padding: 20px;
+
+//     p {
+//       margin: 12px 0;
+//       color: #555;
+//       font-size: 14px;
+//       overflow-wrap: anywhere;
+//     }
+//   }
+
+//   .order-title-row {
+//     display: flex;
+//     align-items: flex-start;
+//     justify-content: space-between;
+//     gap: 10px;
+//     flex-wrap: wrap;
+
+//     h3 {
+//       margin: 0;
+//       color: #222;
+//       font-size: 18px;
+//     }
+//   }
+
+//   .order-status {
+//     display: inline-block;
+//     padding: 5px 9px;
+//     border-radius: 20px;
+//     background: #f1f1f1;
+//     color: #444;
+//     font-size: 12px;
+//     font-weight: 600;
+//   }
+
+//   .status-completed,
+//   .status-delivered {
+//     background: #dcfce7;
+//     color: #166534;
+//   }
+
+//   .status-pending,
+//   .status-pending-payment {
+//     background: #fef3c7;
+//     color: #92400e;
+//   }
+
+//   .status-cancelled {
+//     background: #fee2e2;
+//     color: #991b1b;
+//   }
+
+//   .view-order-btn {
+//     width: 100%;
+//     margin-top: 10px;
+//   }
+
+//   .orders-message,
+//   .no-freelancer-orders {
+//     padding: 35px;
+//     border-radius: 12px;
+//     background: #fff;
+//     text-align: center;
+//     color: #666;
+//   }
+
+//   .no-freelancer-orders {
+//     svg {
+//       color: #1dbf73;
+//     }
+
+//     h2 {
+//       margin-bottom: 8px;
+//       color: #222;
+//     }
+//   }
+
+//   .error-message {
+//     color: #b91c1c;
+//   }
+
+
+//   // .error-message {
+//   //   color: #b91c1c;
+//   // }
+
+//   // ========== ORDER WORKFLOW STYLES ==========
+
+//   .workflow-btn {
+//     width: 100%;
+//     display: flex;
+//     align-items: center;
+//     justify-content: center;
+//     padding: 11px 16px;
+//     margin-top: 10px;
+//     border: none;
+//     border-radius: 7px;
+//     font-weight: 600;
+//     cursor: pointer;
+//     transition: 0.2s ease;
+
+//     &:disabled {
+//       opacity: 0.6;
+//       cursor: not-allowed;
+//     }
+//   }
+
+//   .start-work-btn {
+//     background: #2563eb;
+//     color: #fff;
+
+//     &:hover:not(:disabled) {
+//       background: #1d4ed8;
+//     }
+//   }
+
+//   .delivery-submit-btn {
+//     background: #1dbf73;
+//     color: #fff;
+
+//     &:hover:not(:disabled) {
+//       background: #15965a;
+//     }
+//   }
+
+//   .delivery-form {
+//     margin-top: 15px;
+//     padding: 16px;
+//     background: #f9fafb;
+//     border: 1px solid #e5e7eb;
+//     border-radius: 10px;
+
+//     h4 {
+//       margin: 0 0 12px;
+//       font-size: 16px;
+//       color: #222;
+//     }
+
+//     textarea {
+//       width: 100%;
+//       min-height: 110px;
+//       padding: 12px;
+//       box-sizing: border-box;
+//       resize: vertical;
+//       border: 1px solid #d1d5db;
+//       border-radius: 7px;
+//       outline: none;
+//       font-family: inherit;
+//       font-size: 14px;
+
+//       &:focus {
+//         border-color: #1dbf73;
+//       }
+//     }
+//   }
+
+//   .delivery-file-label {
+//     display: block;
+//     margin-top: 12px;
+//     padding: 12px;
+//     border: 1px dashed #1dbf73;
+//     border-radius: 7px;
+//     background: #f0fdf4;
+//     color: #166534;
+//     font-size: 14px;
+//     font-weight: 600;
+//     cursor: pointer;
+
+//     input {
+//       display: block;
+//       width: 100%;
+//       margin-top: 10px;
+//       font-size: 13px;
+//     }
+//   }
+
+//   .selected-files {
+//     margin-top: 10px;
+
+//     p {
+//       margin: 5px 0;
+//       font-size: 13px;
+//       color: #555;
+//     }
+//   }
+
+//   .revision-feedback {
+//     margin-bottom: 12px;
+//     padding: 12px;
+//     background: #fff7ed;
+//     border-left: 4px solid #f97316;
+//     border-radius: 6px;
+
+//     strong {
+//       font-size: 13px;
+//       color: #9a3412;
+//     }
+
+//     p {
+//       margin: 8px 0 0;
+//       color: #7c2d12;
+//       font-size: 14px;
+//     }
+//   }
+// }
+
+
+
+
+// @media (max-width: 650px) {
+//   .freelancer-orders-page {
+//     padding: 20px 15px;
+
+//     .freelancer-orders-header {
+//       align-items: flex-start;
+//       flex-direction: column;
+//       padding: 20px;
+//     }
+
+//     .back-dashboard-btn {
+//       width: 100%;
+//     }
+//   }
+// }
 

@@ -48,7 +48,8 @@ exports.createOrder = async (req, res, next) => {
 
     const { serviceId, requirements } = req.body;
 
-    if (!serviceId || !require("mongoose").isValidObjectId(serviceId)) {
+    // if (!serviceId || !require("mongoose").isValidObjectId(serviceId)) {
+    if (!serviceId || !mongoose.isValidObjectId(serviceId)) {
       return next(createError(400, "Please select a valid service"));
     }
 
@@ -438,6 +439,7 @@ exports.startOrder = async (req, res, next) => {
     }
 
     order.status = "In Progress";
+    order.progress = 10;
     await order.save();
 
     await createNotification({
@@ -458,6 +460,59 @@ exports.startOrder = async (req, res, next) => {
     next(err);
   }
 };
+
+
+exports.updateOrderProgress = async (req, res, next) => {
+  try {
+    const { order, isFreelancer } =
+      await getOrderForParticipant(req.params.id, req.user);
+
+    if (!isFreelancer) {
+      return next(
+        createError(403, "Only the assigned freelancer can update progress.")
+      );
+    }
+
+    if (order.status !== "In Progress") {
+      return next(
+        createError(400, "Progress can only be updated while work is in progress.")
+      );
+    }
+
+    const progress = Number(req.body.progress);
+
+    // Allow progress from 10% to 100%.
+    if (
+      !Number.isInteger(progress) ||
+      progress < 10 ||
+      progress > 100
+    ) {
+      return next(
+        createError(400, "Progress must be between 10 and 100.")
+      );
+    }
+
+    // Progress cannot decrease.
+    if (progress < (order.progress || 10)) {
+      return next(
+        createError(400, "Progress cannot be decreased.")
+      );
+    }
+
+    order.progress = progress;
+
+    await order.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Order progress updated successfully.",
+      data: order,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 
 
 // ======================================================

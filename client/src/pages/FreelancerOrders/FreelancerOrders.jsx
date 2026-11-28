@@ -113,8 +113,28 @@ const FreelancerOrders = () => {
 
   // Order workflow states
   const [actionLoading, setActionLoading] = useState("");
+  const [progressValues, setProgressValues] = useState({});
   const [deliveryMessages, setDeliveryMessages] = useState({});
   const [deliveryFiles, setDeliveryFiles] = useState({});
+
+  // Delivery modal state
+  const [selectedDeliveryOrder, setSelectedDeliveryOrder] = useState(null);
+  const [isRevisionDelivery, setIsRevisionDelivery] = useState(false);
+
+
+  // Open delivery modal
+  const openDeliveryModal = (order, isRevision = false) => {
+    setSelectedDeliveryOrder(order);
+    setIsRevisionDelivery(isRevision);
+  };
+
+  // Close delivery modal
+  const closeDeliveryModal = () => {
+    if (actionLoading) return;
+
+    setSelectedDeliveryOrder(null);
+    setIsRevisionDelivery(false);
+  };
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -233,6 +253,35 @@ const FreelancerOrders = () => {
     }
   };
 
+  // Update project progress
+  const handleUpdateProgress = async (orderId) => {
+    const progress = Number(progressValues[orderId]);
+
+    if (!Number.isInteger(progress) || progress < 10 || progress > 100) {
+      alert("Please select progress between 10% and 100%.");
+      return;
+    }
+
+    try {
+      setActionLoading(orderId);
+
+      await request.patch(`/orders/${orderId}/progress`, {
+        progress,
+      });
+
+      alert("Project progress updated successfully!");
+
+      await fetchOrders();
+    } catch (err) {
+      alert(
+        err.response?.data?.message ||
+          "Unable to update project progress."
+      );
+    } finally {
+      setActionLoading("");
+    }
+  };
+
   // Submit delivery or revised delivery
   const handleSubmitDelivery = async (orderId, isRevision = false) => {
     const message = deliveryMessages[orderId]?.trim();
@@ -247,6 +296,8 @@ const FreelancerOrders = () => {
       alert("Please select at least one delivery file.");
       return;
     }
+
+    
 
     try {
       setActionLoading(orderId);
@@ -280,6 +331,10 @@ const FreelancerOrders = () => {
         ...prev,
         [orderId]: [],
       }));
+
+      // Close delivery modal after successful submission
+      setSelectedDeliveryOrder(null);
+      setIsRevisionDelivery(false);
 
       await fetchOrders();
     } catch (err) {
@@ -347,6 +402,10 @@ const FreelancerOrders = () => {
 
               const status = order.status || "Pending";
               const orderId = getId(order._id || order.id);
+              const progress = Math.min(
+                100,
+                Math.max(0, Number(order.progress || 0))
+              );
               console.log("Service data:", service);
               console.log("Profile image:", service.profileImage);
               return (
@@ -406,6 +465,61 @@ const FreelancerOrders = () => {
                         : "Not available"}
                     </p>
 
+                    {/* PROJECT PROGRESS */}
+                  <div className="order-progress-section">
+                    <div className="order-progress-heading">
+                      <strong>Project Progress</strong>
+                      <span>{progress}%</span>
+                    </div>
+
+                    <div className="order-progress-track">
+                      <div
+                        className="order-progress-fill"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
+
+                    {status === "In Progress" && (
+                      <div className="progress-update-controls">
+                        <div className="progress-slider-row">
+                          <label>Update Progress</label>
+
+                          <span>
+                            {progressValues[orderId] ?? progress}%
+                          </span>
+                        </div>
+
+                        <input
+                          type="range"
+                          min="10"
+                          max="100"
+                          step="10"
+                          value={progressValues[orderId] ?? progress}
+                          onChange={(e) =>
+                            setProgressValues((prev) => ({
+                              ...prev,
+                              [orderId]: Number(e.target.value),
+                            }))
+                          }
+                        />
+
+                        <button
+                          type="button"
+                          className="workflow-btn progress-update-btn"
+                          disabled={
+                            actionLoading === orderId ||
+                            Number(progressValues[orderId] ?? progress) === progress
+                          }
+                          onClick={() => handleUpdateProgress(orderId)}
+                        >
+                          {actionLoading === orderId
+                            ? "Updating..."
+                            : "Save Progress"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
                     <button
                       type="button"
                       className="view-order-btn"
@@ -429,7 +543,7 @@ const FreelancerOrders = () => {
                     )}
 
                     {/* IN PROGRESS: Submit first delivery */}
-                    {status === "In Progress" && (
+                    {/* {status === "In Progress" && (
                       <div className="delivery-form">
                         <h4>Submit Delivery</h4>
 
@@ -480,10 +594,10 @@ const FreelancerOrders = () => {
                             : "Submit Delivery"}
                         </button>
                       </div>
-                    )}
+                    )} */}
 
                     {/* REVISION REQUESTED: Submit revised work */}
-                    {status === "Revision Requested" && (
+                    {/* {status === "Revision Requested" && (
                       <div className="delivery-form">
                         <h4>Submit Revised Delivery</h4>
 
@@ -541,6 +655,28 @@ const FreelancerOrders = () => {
                             : "Submit Revised Delivery"}
                         </button>
                       </div>
+                    )} */}
+
+                    {/* IN PROGRESS: Open delivery modal */}
+                    {status === "In Progress" &&  progress === 100 &&(
+                      <button
+                        type="button"
+                        className="workflow-btn delivery-open-btn"
+                        onClick={() => openDeliveryModal(order, false)}
+                      >
+                        Submit Delivery
+                      </button>
+                    )}
+
+                    {/* REVISION REQUESTED: Open revised delivery modal */}
+                    {status === "Revision Requested" && (
+                      <button
+                        type="button"
+                        className="workflow-btn revision-open-btn"
+                        onClick={() => openDeliveryModal(order, true)}
+                      >
+                        Submit Revised Delivery
+                      </button>
                     )}
 
                     <button
@@ -554,12 +690,157 @@ const FreelancerOrders = () => {
                 </div>
               );
             })}
-          </div>
+                   </div>
         </>
       )}
+
+      {/* DELIVERY MODAL */}
+      {selectedDeliveryOrder && (
+        <div
+          className="delivery-modal-overlay"
+          onClick={closeDeliveryModal}
+        >
+          <div
+            className="delivery-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="delivery-modal-header">
+              <div>
+                <h2>
+                  {isRevisionDelivery
+                    ? "Submit Revised Delivery"
+                    : "Submit Delivery"}
+                </h2>
+
+                <p>
+                  {isRevisionDelivery
+                    ? "Upload your updated work for the client."
+                    : "Describe your completed work and upload the final files."}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="delivery-modal-close"
+                onClick={closeDeliveryModal}
+                disabled={
+                  actionLoading === getId(selectedDeliveryOrder._id)
+                }
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="delivery-modal-body">
+              {isRevisionDelivery &&
+                selectedDeliveryOrder.revisionMessage && (
+                  <div className="revision-feedback">
+                    <strong>Client's Revision Request:</strong>
+                    <p>{selectedDeliveryOrder.revisionMessage}</p>
+                  </div>
+                )}
+
+              <label className="modal-field-label">
+                Delivery Message
+              </label>
+
+              <textarea
+                className="delivery-modal-textarea"
+                placeholder={
+                  isRevisionDelivery
+                    ? "Describe the changes you made (minimum 10 characters)..."
+                    : "Describe your completed work (minimum 10 characters)..."
+                }
+                value={
+                  deliveryMessages[
+                    getId(selectedDeliveryOrder._id)
+                  ] || ""
+                }
+                onChange={(e) =>
+                  setDeliveryMessages((prev) => ({
+                    ...prev,
+                    [getId(selectedDeliveryOrder._id)]: e.target.value,
+                  }))
+                }
+              />
+
+              <label className="modal-field-label">
+                Upload Delivery Files
+              </label>
+
+              <div className="delivery-modal-upload">
+                <input
+                  type="file"
+                  multiple
+                  accept=".jpg,.jpeg,.png,.webp,.pdf,.zip,.doc,.docx,.txt"
+                  onChange={(e) =>
+                    setDeliveryFiles((prev) => ({
+                      ...prev,
+                      [getId(selectedDeliveryOrder._id)]: Array.from(
+                        e.target.files || []
+                      ),
+                    }))
+                  }
+                />
+
+                <p>
+                  Accepted: Images, PDF, ZIP, DOC, DOCX and TXT
+                </p>
+              </div>
+
+              {deliveryFiles[
+                getId(selectedDeliveryOrder._id)
+              ]?.length > 0 && (
+                <div className="selected-files">
+                  {deliveryFiles[
+                    getId(selectedDeliveryOrder._id)
+                  ].map((file, index) => (
+                    <p key={`${file.name}-${index}`}>
+                      {file.name}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="delivery-modal-footer">
+              <button
+                type="button"
+                className="modal-cancel-btn"
+                onClick={closeDeliveryModal}
+                disabled={
+                  actionLoading === getId(selectedDeliveryOrder._id)
+                }
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="modal-submit-btn"
+                disabled={
+                  actionLoading === getId(selectedDeliveryOrder._id)
+                }
+                onClick={() =>
+                  handleSubmitDelivery(
+                    getId(selectedDeliveryOrder._id),
+                    isRevisionDelivery
+                  )
+                }
+              >
+                {actionLoading === getId(selectedDeliveryOrder._id)
+                  ? "Submitting..."
+                  : isRevisionDelivery
+                  ? "Submit Revised Delivery"
+                  : "Submit Delivery"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };
 
 export default FreelancerOrders;
-
