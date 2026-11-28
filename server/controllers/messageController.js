@@ -14,7 +14,7 @@ const getUserId = (req) => String(req.user.id || req.user._id);
 // Validate conversation participants
 const validateParticipants = async (req, clientId, freelancerId, orderId) => {
   if (!mongoose.Types.ObjectId.isValid(clientId) ||
-      !mongoose.Types.ObjectId.isValid(freelancerId)) {
+    !mongoose.Types.ObjectId.isValid(freelancerId)) {
     throw createError(400, "Invalid conversation participants");
   }
 
@@ -100,18 +100,18 @@ exports.createMessage = async (req, res, next) => {
 
     io?.to(roomId).emit("receive_message", populatedMessage);
     // Create notification for the receiver
-const isClientSender = req.user.role === "Client";
+    const isClientSender = req.user.role === "Client";
 
-await createNotification({
-  recipientType: isClientSender ? "FREELANCER" : "CLIENT",
-  recipientId: isClientSender ? freelancerId : clientId,
-  type: "NEW_MESSAGE",
-  title: "New Message",
-  message: isClientSender
-    ? `${populatedMessage.clientId.name} sent you a message.`
-    : `${populatedMessage.freelancerId.name} sent you a message.`,
-  relatedId: newMessage._id,
-});
+    await createNotification({
+      recipientType: isClientSender ? "FREELANCER" : "CLIENT",
+      recipientId: isClientSender ? freelancerId : clientId,
+      type: "NEW_MESSAGE",
+      title: "New Message",
+      message: isClientSender
+        ? `${populatedMessage.clientId.name} sent you a message.`
+        : `${populatedMessage.freelancerId.name} sent you a message.`,
+      relatedId: newMessage._id,
+    });
 
     res.status(201).json({
       success: true,
@@ -258,7 +258,58 @@ exports.getConversations = async (req, res, next) => {
 };
 
 
+// Get conversation details using a message ID
+exports.getMessageConversation = async (req, res, next) => {
+  try {
+    const { messageId } = req.params;
 
+    if (!mongoose.isValidObjectId(messageId)) {
+      return next(createError(400, "Invalid message ID"));
+    }
+
+    const message = await Message.findById(messageId).select(
+      "clientId freelancerId orderId"
+    );
+
+    if (!message) {
+      return next(createError(404, "Message not found"));
+    }
+
+    const userId = getUserId(req);
+    const role = req.user.role;
+
+    // Only the participants can access this conversation
+    if (
+      (role === "Client" &&
+        userId !== String(message.clientId)) ||
+      (role === "Freelancer" &&
+        userId !== String(message.freelancerId))
+    ) {
+      return next(
+        createError(403, "You cannot access this conversation")
+      );
+    }
+
+    if (!["Client", "Freelancer"].includes(role)) {
+      return next(
+        createError(403, "Only clients and freelancers can access chats")
+      );
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        clientId: String(message.clientId),
+        freelancerId: String(message.freelancerId),
+        orderId: message.orderId
+          ? String(message.orderId)
+          : null,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
 
 
 

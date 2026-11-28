@@ -187,7 +187,7 @@ const AdminDashboard = () => {
   </div>
 
   <div className="admin-header-actions">
-    <NotificationBell />
+    {/* <NotificationBell /> */}
 
     <button
       type="button"

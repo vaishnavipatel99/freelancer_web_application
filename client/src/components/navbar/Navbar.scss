@@ -541,13 +541,23 @@
       }
     }
 
-    .navbar-links,
-    .navbar-actions {
-      width: 100%;
-      align-items: stretch;
-      flex-direction: column;
-      gap: 0;
-    }
+    .navbar-links {
+  width: 100%;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 0;
+}
+
+.navbar-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #eeeeee;
+}
 
     .nav-link,
     .signin-link {
@@ -563,10 +573,11 @@
     }
 
     .profile-wrapper {
-      width: 100%;
-      padding-top: 12px;
-      border-top: 1px solid #eeeeee;
-    }
+  width: auto;
+  padding-top: 0;
+  border-top: none;
+  margin-left: auto;
+}
 
     .profile-button {
       width: 100%;
