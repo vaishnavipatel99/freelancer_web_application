@@ -17,6 +17,7 @@ const orderRoute = require("./routes/orderRoutes");
 const messageRoute = require("./routes/messageRoutes");
 const notificationRoute = require("./routes/notificationRoutes");
 const projectRoute = require("./routes/projectRoute");
+const proposalRoutes = require("./routes/proposalRoutes");
 const paymentRoute = require("./routes/paymentRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
 const reviewRoute = require("./routes/reviewRoutes");
@@ -86,6 +87,7 @@ app.use("/api/services", serviceRoute);
 app.use("/api/messages", messageRoute);
 app.use("/api/notifications", notificationRoute);
 app.use("/api/projects", projectRoute);
+app.use("/api/proposals", proposalRoutes);
 app.use("/api/payments", paymentRoute);
 app.use("/api/reviews", reviewRoute);
 

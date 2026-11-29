@@ -548,6 +548,17 @@ const MyProjects = () => {
                   )}
 
                 <div className="my-project-actions">
+                   <button
+                    type="button"
+                    className="my-project-proposals-btn"
+                    onClick={() =>
+                      navigate(`/client/project/${project._id}/proposals`)
+                    }
+                  >
+                    <FiFolder />
+                    View Proposals
+                  </button>
+                  
                   <button
                     type="button"
                     className="my-project-edit-btn"

@@ -30,6 +30,23 @@ const AvailableProjects = () => {
   const [maxBudget, setMaxBudget] = useState("");
   const [selectedProject, setSelectedProject] = useState(null);
 
+  // proposal
+  const [showProposalForm, setShowProposalForm] = useState(false);
+  const [submittingProposal, setSubmittingProposal] = useState(false);
+  const [proposalError, setProposalError] = useState("");
+  const [proposalSuccess, setProposalSuccess] = useState("");
+
+  const [existingProposal, setExistingProposal] = useState(null);
+  const [checkingProposal, setCheckingProposal] = useState(false);
+  const [showSubmittedProposal, setShowSubmittedProposal] = useState(false);
+
+  const [proposalData, setProposalData] = useState({
+    coverLetter: "",
+    proposedBudget: "",
+    deliveryTime: "",
+    relevantExperience: "",
+  });
+
   const token = localStorage.getItem("token");
   const currentUser = JSON.parse(
     localStorage.getItem("currentUser") || "null"
@@ -152,6 +169,118 @@ const AvailableProjects = () => {
     setCategoryId("");
     setMaxBudget("");
   };
+
+
+  const checkExistingProposal = async (projectId) => {
+    try {
+      setCheckingProposal(true);
+      setExistingProposal(null);
+
+      const response = await request.get(
+        `/proposals/project/${projectId}`,
+        authConfig
+      );
+
+      setExistingProposal(response.data.data || null);
+    } catch (err) {
+      console.error(
+        "Check existing proposal error:",
+        err.response?.data || err
+      );
+      setProposalError(
+        getErrorMessage(err, "Unable to check your existing proposal.")
+      );
+    } finally {
+      setCheckingProposal(false);
+    }
+  };
+
+  const handleOpenProject = async (project) => {
+    setSelectedProject(project);
+    setShowProposalForm(false);
+    setShowSubmittedProposal(false);
+    setProposalError("");
+    setProposalSuccess("");
+    setExistingProposal(null);
+
+    await checkExistingProposal(project._id);
+  };
+
+
+
+  const handleProposalChange = (event) => {
+    const { name, value } = event.target;
+
+    setProposalData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmitProposal = async (event) => {
+    event.preventDefault();
+
+    if (!selectedProject) return;
+
+    if (proposalData.coverLetter.trim().length < 20) {
+      setProposalError("Cover letter must contain at least 20 characters.");
+      return;
+    }
+
+    if (
+      !Number.isFinite(Number(proposalData.proposedBudget)) ||
+      Number(proposalData.proposedBudget) <= 0
+    ) {
+      setProposalError("Please enter a valid proposed budget.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(Number(proposalData.deliveryTime)) ||
+      Number(proposalData.deliveryTime) <= 0
+    ) {
+      setProposalError("Please enter a valid delivery time in days.");
+      return;
+    }
+
+    try {
+      setSubmittingProposal(true);
+      setProposalError("");
+      setProposalSuccess("");
+
+      const response = await request.post(
+        `/proposals/${selectedProject._id}`,
+        {
+          coverLetter: proposalData.coverLetter.trim(),
+          proposedBudget: Number(proposalData.proposedBudget),
+          deliveryTime: Number(proposalData.deliveryTime),
+          relevantExperience: proposalData.relevantExperience.trim(),
+        },
+        authConfig
+      );
+
+      setProposalSuccess(
+        response.data.message || "Proposal submitted successfully!"
+      );
+      setExistingProposal(response.data.data);
+
+      setProposalData({
+        coverLetter: "",
+        proposedBudget: "",
+        deliveryTime: "",
+        relevantExperience: "",
+      });
+
+      setShowProposalForm(false);
+    } catch (err) {
+      setProposalError(
+        getErrorMessage(err, "Unable to submit your proposal.")
+      );
+    } finally {
+      setSubmittingProposal(false);
+    }
+  };
+
 
   if (loading) {
     return (
@@ -368,7 +497,7 @@ const AvailableProjects = () => {
                   <button
                     type="button"
                     className="available-details-btn"
-                    onClick={() => setSelectedProject(project)}
+                    onClick={() => handleOpenProject(project)}
                   >
                     <FiEye />
                     View Details
@@ -381,7 +510,7 @@ const AvailableProjects = () => {
       )}
 
       {/* Project details modal */}
-      {selectedProject && (
+      {selectedProject && !showProposalForm && (
         <div
           className="available-modal-overlay"
           onClick={() => setSelectedProject(null)}
@@ -453,6 +582,36 @@ const AvailableProjects = () => {
               ))}
             </div>
 
+
+
+           {proposalSuccess && (
+              <div className="proposal-success-message">
+                {proposalSuccess}
+              </div>
+            )}
+
+            {/* <div className="available-modal-actions">
+              <button
+                type="button"
+                className="available-back-modal-btn"
+                onClick={() => setSelectedProject(null)}
+              >
+                Close
+              </button>
+
+              <button
+                type="button"
+                className="available-submit-proposal-btn"
+                onClick={() => {
+                  setProposalError("");
+                  setProposalSuccess("");
+                  setShowProposalForm(true);
+                }}
+              >
+                Submit Proposal
+              </button>
+            </div> */}
+
             <div className="available-modal-actions">
               <button
                 type="button"
@@ -461,10 +620,288 @@ const AvailableProjects = () => {
               >
                 Close
               </button>
+
+              {checkingProposal ? (
+                <button
+                  type="button"
+                  className="available-submit-proposal-btn"
+                  disabled
+                >
+                  Checking...
+                </button>
+              ) : existingProposal ? (
+                <button
+                  type="button"
+                  className="available-submit-proposal-btn"
+                  onClick={() => setShowSubmittedProposal(true)}
+                >
+                  <FiEye /> View Submitted Proposal
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="available-submit-proposal-btn"
+                  onClick={() => {
+                    setProposalError("");
+                    setShowProposalForm(true);
+                  }}
+                >
+                  Submit Proposal
+                </button>
+              )}
+            </div>
+
+
+            {/* <div className="available-modal-actions">
+              <button
+                type="button"
+                className="available-back-modal-btn"
+                onClick={() => setSelectedProject(null)}
+              >
+                Close
+              </button>
+            </div> */}
+          </section>
+        </div>
+      )}
+
+
+      {selectedProject && showProposalForm && (
+        <div
+          className="available-modal-overlay proposal-modal-overlay"
+          onClick={() => {
+            if (!submittingProposal) {
+              setShowProposalForm(false);
+              setProposalError("");
+            }
+          }}
+        >
+          <section
+            className="available-project-modal proposal-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="proposal-modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="available-modal-header">
+              <div>
+                <span className="available-projects-eyebrow">
+                  PROJECT APPLICATION
+                </span>
+                <h2 id="proposal-modal-title">Submit Your Proposal</h2>
+                <p>{selectedProject.title}</p>
+              </div>
+
+              <button
+                type="button"
+                className="available-modal-close"
+                onClick={() => {
+                  if (!submittingProposal) {
+                    setShowProposalForm(false);
+                    setProposalError("");
+                  }
+                }}
+                aria-label="Close proposal form"
+                disabled={submittingProposal}
+              >
+                <FiX />
+              </button>
+            </div>
+
+            <form
+              className="available-proposal-form"
+              onSubmit={handleSubmitProposal}
+            >
+              {proposalError && (
+                <div className="proposal-error-message">
+                  {proposalError}
+                </div>
+              )}
+
+              <div className="proposal-form-group">
+                <label htmlFor="coverLetter">Cover Letter *</label>
+                <textarea
+                  id="coverLetter"
+                  name="coverLetter"
+                  value={proposalData.coverLetter}
+                  onChange={handleProposalChange}
+                  placeholder="Explain why you are suitable for this project..."
+                  minLength={20}
+                  maxLength={2000}
+                  rows={5}
+                  required
+                />
+                <small>Minimum 20 characters, maximum 2000.</small>
+              </div>
+
+              <div className="proposal-form-group">
+                <label htmlFor="proposedBudget">
+                  Your Proposed Budget (₹) *
+                </label>
+                <input
+                  id="proposedBudget"
+                  name="proposedBudget"
+                  type="number"
+                  min="1"
+                  step="0.01"
+                  value={proposalData.proposedBudget}
+                  onChange={handleProposalChange}
+                  placeholder="Enter your proposed amount"
+                  required
+                />
+              </div>
+
+              <div className="proposal-form-group">
+                <label htmlFor="deliveryTime">
+                  Estimated Delivery Time (Days) *
+                </label>
+                <input
+                  id="deliveryTime"
+                  name="deliveryTime"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={proposalData.deliveryTime}
+                  onChange={handleProposalChange}
+                  placeholder="e.g. 7"
+                  required
+                />
+              </div>
+
+              <div className="proposal-form-group">
+                <label htmlFor="relevantExperience">
+                  Relevant Experience (Optional)
+                </label>
+                <textarea
+                  id="relevantExperience"
+                  name="relevantExperience"
+                  value={proposalData.relevantExperience}
+                  onChange={handleProposalChange}
+                  placeholder="Mention your previous projects or relevant experience..."
+                  maxLength={1000}
+                  rows={3}
+                />
+              </div>
+
+              <div className="available-modal-actions">
+                <button
+                  type="button"
+                  className="available-back-modal-btn"
+                  onClick={() => {
+                    setShowProposalForm(false);
+                    setProposalError("");
+                  }}
+                  disabled={submittingProposal}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="available-submit-proposal-btn"
+                  disabled={submittingProposal}
+                >
+                  {submittingProposal ? "Submitting..." : "Send Proposal"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+
+
+      {selectedProject && existingProposal && showSubmittedProposal && (
+        <div
+          className="available-modal-overlay proposal-modal-overlay"
+          onClick={() => setShowSubmittedProposal(false)}
+        >
+          <section
+            className="available-project-modal proposal-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="submitted-proposal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="available-modal-header">
+              <div>
+                <span className="available-projects-eyebrow">
+                  YOUR APPLICATION
+                </span>
+                <h2 id="submitted-proposal-title">
+                  Submitted Proposal
+                </h2>
+                <p>{selectedProject.title}</p>
+              </div>
+
+              <button
+                type="button"
+                className="available-modal-close"
+                onClick={() => setShowSubmittedProposal(false)}
+                aria-label="Close submitted proposal"
+              >
+                <FiX />
+              </button>
+            </div>
+
+            <div className="submitted-proposal-details">
+              <div className="submitted-proposal-status">
+                <span>Proposal Status</span>
+                <strong className={`proposal-status-${String(
+                  existingProposal.status || "Pending"
+                ).toLowerCase()}`}>
+                  {existingProposal.status || "Pending"}
+                </strong>
+              </div>
+
+              <div className="proposal-detail-item">
+                <strong>Proposed Budget</strong>
+                <p>
+                  ₹{Number(
+                    existingProposal.proposedBudget || 0
+                  ).toLocaleString("en-IN")}
+                </p>
+              </div>
+
+              <div className="proposal-detail-item">
+                <strong>Estimated Delivery Time</strong>
+                <p>{existingProposal.deliveryTime} days</p>
+              </div>
+
+              <div className="proposal-detail-item">
+                <strong>Cover Letter</strong>
+                <p className="proposal-cover-letter">
+                  {existingProposal.coverLetter}
+                </p>
+              </div>
+
+              <div className="proposal-detail-item">
+                <strong>Relevant Experience</strong>
+                <p>
+                  {existingProposal.relevantExperience ||
+                    "No additional experience provided."}
+                </p>
+              </div>
+
+              <div className="proposal-detail-item">
+                <strong>Submitted On</strong>
+                <p>{formatDate(existingProposal.createdAt)}</p>
+              </div>
+            </div>
+
+            <div className="available-modal-actions">
+              <button
+                type="button"
+                className="available-back-modal-btn"
+                onClick={() => setShowSubmittedProposal(false)}
+              >
+                Close
+              </button>
             </div>
           </section>
         </div>
       )}
+
+
     </div>
   );
 };
