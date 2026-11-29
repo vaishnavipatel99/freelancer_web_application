@@ -209,6 +209,29 @@ exports.getClientDashboardStats = async (req, res, next) => {
 
     const clientId = req.user.id;
 
+    // ==========================================
+    // CLIENT PROFILE COMPLETION
+    // ==========================================
+
+    const client = await Client.findById(clientId).select("-password");
+
+    if (!client) {
+      return next(createError(404, "Client not found"));
+    }
+
+    const profileFields = [
+      client.name?.trim(),
+      client.profileImage?.trim(),
+      client.phone?.trim(),
+      client.location?.trim(),
+    ];
+
+    const completedFields = profileFields.filter(Boolean).length;
+
+    const profileCompletion = Math.round(
+      (completedFields / profileFields.length) * 100
+    );
+
 
 
     // ==========================================
@@ -312,6 +335,11 @@ exports.getClientDashboardStats = async (req, res, next) => {
           completedOrders,
           totalSpending,
           reviewsSubmitted,
+        },
+         profile: {
+          profileCompletion,
+          completedFields,
+          totalFields: profileFields.length,
         },
         recentOrders,
       },
