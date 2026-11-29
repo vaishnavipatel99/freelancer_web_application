@@ -131,12 +131,12 @@ const AdminDashboard = () => {
       icon: <FiStar />,
       path: "/admin/reviews",
     },
-    {
-      title: "Reports & Analytics",
-      description: "View marketplace activity and performance.",
-      icon: <FiBarChart2 />,
-      path: "/admin/reports",
-    },
+    // {
+    //   title: "Reports & Analytics",
+    //   description: "View marketplace activity and performance.",
+    //   icon: <FiBarChart2 />,
+    //   path: "/admin/reports",
+    // },
   ];
 
   const statCards = [
@@ -223,7 +223,7 @@ const AdminDashboard = () => {
           ))}
         </div>
 
-        <div className="admin-revenue-card">
+        {/* <div className="admin-revenue-card">
           <div className="admin-revenue-icon">
             <FiBarChart2 />
           </div>
@@ -240,7 +240,7 @@ const AdminDashboard = () => {
             </h3>
             <span>Calculated from orders currently returned by the API.</span>
           </div>
-        </div>
+        </div> */}
       </section>
 
       <section className="admin-content">

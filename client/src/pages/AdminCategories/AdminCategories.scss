@@ -91,8 +91,8 @@
   height: 42px;
   flex-shrink: 0;
   border-radius: 9px;
-  background: #f0edff;
-  color: #6741d9;
+  background: #e9f9f1;
+  color: #1dbf73;
   font-size: 20px;
 }
 
@@ -194,22 +194,37 @@
   cursor: pointer;
 }
 
+// .primary-button {
+//   flex: 1;
+//   background: #6741d9;
+//   color: #fff;
+// }
+
+// .primary-button:hover {
+//   background: #5531c3;
+// }
+
+// .primary-button:disabled,
+// .secondary-button:disabled {
+//   opacity: 0.6;
+//   cursor: not-allowed;
+// }
+
 .primary-button {
   flex: 1;
-  background: #6741d9;
+  background: #1dbf73;
   color: #fff;
+  transition: all 0.2s ease;
 }
 
 .primary-button:hover {
-  background: #5531c3;
+  background: #159e5e;
 }
 
-.primary-button:disabled,
-.secondary-button:disabled {
+.primary-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
-
 .secondary-button {
   border: 1px solid #ddd;
   background: #fff;
@@ -307,8 +322,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f1eff8;
-  color: #8064c9;
+   background: #e9f9f1;
+  color: #1dbf73;
   font-size: 20px;
 }
 
@@ -371,7 +386,7 @@
 }
 
 .edit-button {
-  color: #6741d9;
+  color: #1dbf73;
 }
 
 .edit-button:hover {
