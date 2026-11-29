@@ -182,10 +182,10 @@ const Navbar = () => {
                 <Link to="/marketplace" className="nav-link" onClick={closeMenus}>
                   Find Talent
                 </Link>
-                <Link to="/services" className="nav-link" onClick={closeMenus}>
+                {/* <Link to="/gigs" className="nav-link" onClick={closeMenus}>
                   Explore Services
-                </Link>
-                <Link to="/projects" className="nav-link" onClick={closeMenus}>
+                </Link> */}
+                <Link to="/available-projects" className="nav-link" onClick={closeMenus}>
                   Find Work
                 </Link>
                 <Link to="/how-it-works" className="nav-link" onClick={closeMenus}>
@@ -204,12 +204,15 @@ const Navbar = () => {
                   >
                     Find Freelancers
                   </DropdownLink>
-                  <DropdownLink
+                  {/* <DropdownLink
                     to="/services"
                     description="Buy ready-to-go service packages"
                   >
                     Browse Services
-                  </DropdownLink>
+                  </DropdownLink> */}
+                   <ComingSoon description="Explore and purchase freelancer services">
+                    Browse Services
+                  </ComingSoon>
                   <ComingSoon description="Your shortlisted freelancers">
                     Saved Talent
                   </ComingSoon>
@@ -230,6 +233,9 @@ const Navbar = () => {
                 <Link to="/messages" className="nav-link" onClick={closeMenus}>
                   Messages
                 </Link>
+                <Link to="/how-it-works" className="nav-link" onClick={closeMenus}>
+                  How It Works
+                </Link>
 
                 <Link to="/post-project" className="nav-cta" onClick={closeMenus}>
                   + Post a Project
@@ -242,7 +248,7 @@ const Navbar = () => {
               <>
                 <NavDropdown name="findWork" label="Find Work">
                   <DropdownLink
-                    to="/projects"
+                    to="/available-projects"
                     description="Browse open client jobs and submit proposals"
                   >
                     Browse Projects
@@ -265,12 +271,12 @@ const Navbar = () => {
                   >
                     My Services
                   </DropdownLink>
-                  <DropdownLink
+                  {/* <DropdownLink
                     to="/earnings"
                     description="Track revenue, pending clearance, and payouts"
                   >
                     Earnings
-                  </DropdownLink>
+                  </DropdownLink> */}
                   <ComingSoon description="Track bids sent to client projects">
                     My Proposals
                   </ComingSoon>
@@ -279,9 +285,12 @@ const Navbar = () => {
                 <Link to="/messages" className="nav-link" onClick={closeMenus}>
                   Messages
                 </Link>
+                <Link to="/how-it-works" className="nav-link" onClick={closeMenus}>
+                  How It Works
+                </Link>
 
                 <Link
-                  to="/freelancer-services/new"
+                  to="/freelancer-services"
                   className="nav-cta"
                   onClick={closeMenus}
                 >
@@ -304,11 +313,18 @@ const Navbar = () => {
                   >
                     Categories
                   </DropdownLink>
-                  <DropdownLink
-                    to="/admin/users"
-                    description="Verify freelancers and manage accounts"
+                     <DropdownLink
+                    to="/admin/clients"
+                    description="Manage client accounts"
                   >
-                    Users
+                    Clients
+                  </DropdownLink>
+
+                  <DropdownLink
+                    to="/admin/freelancers"
+                    description="Manage freelancer accounts"
+                  >
+                    Freelancers
                   </DropdownLink>
                   <ComingSoon description="Monitor platform orders and escrow">
                     Orders & Escrow
@@ -425,13 +441,13 @@ const Navbar = () => {
                         My Profile
                       </Link>
 
-                      {isFreelancer && (
+                      {/* {isFreelancer && (
                         <Link to="/earnings" className="dropdown-link" onClick={closeMenus}>
                           Earnings & Payouts
                         </Link>
-                      )}
+                      )} */}
 
-                      {isClient && (
+                      {/* {isClient && (
                         <Link to="/billing" className="dropdown-link" onClick={closeMenus}>
                           Billing & Payments
                         </Link>
@@ -439,7 +455,7 @@ const Navbar = () => {
 
                       <Link to="/settings" className="dropdown-link" onClick={closeMenus}>
                         Account Settings
-                      </Link>
+                      </Link> */}
 
                       <button type="button" className="logout-btn" onClick={handleLogout}>
                         Sign Out

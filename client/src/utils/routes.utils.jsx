@@ -45,6 +45,7 @@ import AvailableProjects from "../pages/AvailableProjects/AvailableProjects";
 import FreelancerReview from "../pages/FreelancerReview/FreelancerReview";
 import AdminReviews from "../pages/AdminReviews/AdminReviews";
 import FreelancerOrderDetails from "../pages/FreelancerOrderDetails/FreelancerOrderDetails";
+import HowItWorks from "../pages/HowItWorks/HowItWorks";
 
 const Layout = () => {
   const queryClient = new QueryClient();
@@ -66,6 +67,11 @@ const Routes = [
       {
         path: "/",
         element: <Home />,
+      },
+
+      {
+        path: "/how-it-works",
+        element: <HowItWorks />,
       },
       // Dashboard routes
       {

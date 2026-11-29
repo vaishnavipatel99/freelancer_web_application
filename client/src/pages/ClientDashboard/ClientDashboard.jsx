@@ -304,7 +304,7 @@ const ClientDashboard = () => {
               </p>
 
               <button onClick={() => navigate("/my-projects")}>
-                Manage Projects
+                View Projects
               </button>
             </div>
           </div>
@@ -332,7 +332,7 @@ const ClientDashboard = () => {
             </div>
 
             <div className="card-content">
-              <h3>Manage Orders</h3>
+              <h3>My Orders</h3>
               <p>
                 Track your active and completed orders in one place.
               </p>
