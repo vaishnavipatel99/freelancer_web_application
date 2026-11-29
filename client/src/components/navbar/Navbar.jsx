@@ -176,28 +176,20 @@ const Navbar = () => {
         {/* NAVIGATION */}
         <nav className={`navbar-content ${mobileOpen ? "mobile-open" : ""}`}>
           <div className="navbar-links">
-
             {/* GUEST NAVIGATION */}
             {!currentUser && (
               <>
-                <Link to="/" className="nav-link" onClick={closeMenus}>
-                  Explore
-                </Link>
-
-                <Link
-                  to="/marketplace"
-                  className="nav-link"
-                  onClick={closeMenus}
-                >
+                <Link to="/marketplace" className="nav-link" onClick={closeMenus}>
                   Find Talent
                 </Link>
-
-                <Link
-                  to="/login"
-                  className="nav-link"
-                  onClick={closeMenus}
-                >
+                <Link to="/services" className="nav-link" onClick={closeMenus}>
+                  Explore Services
+                </Link>
+                <Link to="/projects" className="nav-link" onClick={closeMenus}>
                   Find Work
+                </Link>
+                <Link to="/how-it-works" className="nav-link" onClick={closeMenus}>
+                  How It Works
                 </Link>
               </>
             )}
@@ -205,44 +197,41 @@ const Navbar = () => {
             {/* CLIENT NAVIGATION */}
             {isClient && (
               <>
-                <NavDropdown name="discover" label="Discover">
+                <NavDropdown name="hire" label="Hire Talent">
                   <DropdownLink
                     to="/marketplace"
-                    description="Explore freelancers and their profiles"
+                    description="Search vetted freelancers by skill and rating"
                   >
                     Find Freelancers
                   </DropdownLink>
-
                   <DropdownLink
-                    to="/marketplace"
-                    description="Explore available talent"
+                    to="/services"
+                    description="Buy ready-to-go service packages"
                   >
-                    Browse Categories
+                    Browse Services
                   </DropdownLink>
-
-                  <ComingSoon description="Your bookmarked freelancers">
+                  <ComingSoon description="Your shortlisted freelancers">
                     Saved Talent
                   </ComingSoon>
                 </NavDropdown>
 
-                <NavDropdown name="manageWork" label="Manage Work">
-                  <ComingSoon description="Manage the projects you posted">
-                    My Projects
-                  </ComingSoon>
-
+                <NavDropdown name="manageWork" label="Manage">
                   <DropdownLink
                     to="/orders"
-                    description="Track your active orders"
+                    description="Track active service orders and deliveries"
                   >
                     My Orders
                   </DropdownLink>
+                  <ComingSoon description="Review proposals on your posted jobs">
+                    My Posted Projects
+                  </ComingSoon>
                 </NavDropdown>
 
-                <Link
-                  to="/post-project"
-                  className="nav-cta"
-                  onClick={closeMenus}
-                >
+                <Link to="/messages" className="nav-link" onClick={closeMenus}>
+                  Messages
+                </Link>
+
+                <Link to="/post-project" className="nav-cta" onClick={closeMenus}>
                   + Post a Project
                 </Link>
               </>
@@ -252,37 +241,47 @@ const Navbar = () => {
             {isFreelancer && (
               <>
                 <NavDropdown name="findWork" label="Find Work">
-                  <ComingSoon description="Discover projects posted by clients">
+                  <DropdownLink
+                    to="/projects"
+                    description="Browse open client jobs and submit proposals"
+                  >
                     Browse Projects
-                  </ComingSoon>
-
-                  <ComingSoon description="Keep track of saved opportunities">
+                  </DropdownLink>
+                  <ComingSoon description="Jobs you bookmarked for later">
                     Saved Projects
                   </ComingSoon>
                 </NavDropdown>
 
                 <NavDropdown name="myBusiness" label="My Business">
                   <DropdownLink
-                    to="/freelancer-services"
-                    description="Manage your freelance services"
-                  >
-                    My Services
-                  </DropdownLink>
-
-                  <ComingSoon description="Track proposals submitted to clients">
-                    My Proposals
-                  </ComingSoon>
-
-                  <DropdownLink
                     to="/orders"
-                    description="Manage current and completed orders"
+                    description="Deliver active work and view order history"
                   >
                     My Orders
                   </DropdownLink>
+                  <DropdownLink
+                    to="/freelancer-services"
+                    description="Edit, pause, or promote your service gigs"
+                  >
+                    My Services
+                  </DropdownLink>
+                  <DropdownLink
+                    to="/earnings"
+                    description="Track revenue, pending clearance, and payouts"
+                  >
+                    Earnings
+                  </DropdownLink>
+                  <ComingSoon description="Track bids sent to client projects">
+                    My Proposals
+                  </ComingSoon>
                 </NavDropdown>
 
+                <Link to="/messages" className="nav-link" onClick={closeMenus}>
+                  Messages
+                </Link>
+
                 <Link
-                  to="/freelancer-services"
+                  to="/freelancer-services/new"
                   className="nav-cta"
                   onClick={closeMenus}
                 >
@@ -293,18 +292,33 @@ const Navbar = () => {
 
             {/* ADMIN NAVIGATION */}
             {isAdmin && (
-              <NavDropdown name="management" label="Management">
-                <DropdownLink
-                  to="/admin/categories"
-                  description="Create and manage categories"
-                >
-                  Manage Categories
-                </DropdownLink>
+              <>
+                <Link to="/admin-dashboard" className="nav-link" onClick={closeMenus}>
+                  Overview
+                </Link>
 
-                <ComingSoon>Manage Users</ComingSoon>
-                <ComingSoon>Manage Projects</ComingSoon>
-                <ComingSoon>Manage Orders</ComingSoon>
-              </NavDropdown>
+                <NavDropdown name="management" label="Management">
+                  <DropdownLink
+                    to="/admin/categories"
+                    description="Organize marketplace skills and categories"
+                  >
+                    Categories
+                  </DropdownLink>
+                  <DropdownLink
+                    to="/admin/users"
+                    description="Verify freelancers and manage accounts"
+                  >
+                    Users
+                  </DropdownLink>
+                  <ComingSoon description="Monitor platform orders and escrow">
+                    Orders & Escrow
+                  </ComingSoon>
+                </NavDropdown>
+
+                <ComingSoon description="Resolve client-freelancer disputes">
+                  Disputes
+                </ComingSoon>
+              </>
             )}
           </div>
 
@@ -361,7 +375,7 @@ const Navbar = () => {
                     </span>
                   </button>
 
-                  {profileOpen && (
+                  {/* {profileOpen && (
                     <div className="profile-dropdown">
                       <div className="profile-info">
                         <strong>{currentUser.name || "User"}</strong>
@@ -393,7 +407,46 @@ const Navbar = () => {
                         Sign Out
                       </button>
                     </div>
+                  )} */}
+                  
+                  {profileOpen && (
+                    <div className="profile-dropdown">
+                      <div className="profile-info">
+                        <strong>{currentUser.name || "User"}</strong>
+                        <span>{currentUser.email}</span>
+                        <small>{currentUser.role || "Member"}</small>
+                      </div>
+
+                      <Link to={dashboardPath} className="dropdown-link" onClick={closeMenus}>
+                        Dashboard
+                      </Link>
+
+                      <Link to={profilePath} className="dropdown-link" onClick={closeMenus}>
+                        My Profile
+                      </Link>
+
+                      {isFreelancer && (
+                        <Link to="/earnings" className="dropdown-link" onClick={closeMenus}>
+                          Earnings & Payouts
+                        </Link>
+                      )}
+
+                      {isClient && (
+                        <Link to="/billing" className="dropdown-link" onClick={closeMenus}>
+                          Billing & Payments
+                        </Link>
+                      )}
+
+                      <Link to="/settings" className="dropdown-link" onClick={closeMenus}>
+                        Account Settings
+                      </Link>
+
+                      <button type="button" className="logout-btn" onClick={handleLogout}>
+                        Sign Out
+                      </button>
+                    </div>
                   )}
+
                 </div>
               </>
             )}
