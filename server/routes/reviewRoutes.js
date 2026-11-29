@@ -1,22 +1,3 @@
-// const express = require("express");
-
-// const {
-//   postReview,
-//   getReviews,
-// } = require("../controllers/reviewController");
-
-// const isAuth = require("../middleware/jwt");
-
-// const router = express.Router();
-
-// // Create review
-// router.post("/:orderId", isAuth, postReview);
-
-// // Get reviews
-// router.get("/:freelancerId", getReviews);
-
-// module.exports = router;
-
 const express = require("express");
 
 const {

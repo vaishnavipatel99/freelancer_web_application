@@ -1,6 +1,6 @@
 
 import React, { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import request from "../../utils/request.utils";
 import "./Marketplace.scss";
 
@@ -17,21 +17,38 @@ const getImageUrl = (image) => {
 };
 
 const Marketplace = () => {
+
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
 
   const [services, setServices] = useState([]);
   const [categories, setCategories] = useState([]);
 
-  const [searchInput, setSearchInput] = useState("");
-  const [categoryInput, setCategoryInput] = useState("");
+  // const [searchInput, setSearchInput] = useState("");
+  // const [categoryInput, setCategoryInput] = useState("");
+  const [searchInput, setSearchInput] = useState(
+    () => searchParams.get("search") || ""
+  );
+
+  const [categoryInput, setCategoryInput] = useState(
+    () => searchParams.get("categoryId") || ""
+  );
+
   const [minPriceInput, setMinPriceInput] = useState("");
   const [maxPriceInput, setMaxPriceInput] = useState("");
 
+  // const [filters, setFilters] = useState({
+  //   search: "",
+  //   categoryId: "",
+  //   min: "",
+  //   max: "",
+  // });
   const [filters, setFilters] = useState({
-    search: "",
-    categoryId: "",
-    min: "",
-    max: "",
+    search: searchParams.get("search") || "",
+    categoryId: searchParams.get("categoryId") || "",
+    min: searchParams.get("min") || "",
+    max: searchParams.get("max") || "",
   });
 
   const [loading, setLoading] = useState(true);
@@ -75,8 +92,8 @@ const Marketplace = () => {
       console.error("Fetch marketplace services error:", err);
       setError(
         err.response?.data?.message ||
-          err.response?.data?.error ||
-          "Unable to load services. Please try again."
+        err.response?.data?.error ||
+        "Unable to load services. Please try again."
       );
     } finally {
       setLoading(false);
@@ -170,9 +187,8 @@ const Marketplace = () => {
           <span className="marketplace-result-count">
             {loading
               ? "Loading services..."
-              : `${services.length} ${
-                  services.length === 1 ? "service" : "services"
-                } found`}
+              : `${services.length} ${services.length === 1 ? "service" : "services"
+              } found`}
           </span>
         </div>
 
