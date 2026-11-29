@@ -46,6 +46,7 @@ import FreelancerReview from "../pages/FreelancerReview/FreelancerReview";
 import AdminReviews from "../pages/AdminReviews/AdminReviews";
 import FreelancerOrderDetails from "../pages/FreelancerOrderDetails/FreelancerOrderDetails";
 import HowItWorks from "../pages/HowItWorks/HowItWorks";
+import ProjectProposals from "../pages/ProjectProposals/ProjectProposals";
 
 const Layout = () => {
   const queryClient = new QueryClient();
@@ -81,6 +82,11 @@ const Routes = [
       {
         path: "/client-profile",
         element: <ClientProfile />,
+      },
+
+      {
+        path: "/client/project/:projectId/proposals",
+        element: <ProjectProposals />,
       },
 
       {

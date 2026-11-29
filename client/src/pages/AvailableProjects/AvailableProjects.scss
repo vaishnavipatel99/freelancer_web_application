@@ -1077,6 +1077,9 @@ $page: #f6f8fb;
 .available-modal-actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 12px; // Space between buttons
+  flex-wrap: wrap;
   margin-top: 28px;
   padding-top: 18px;
   border-top: 1px solid #eef0f4;
@@ -1123,3 +1126,203 @@ $page: #f6f8fb;
   .available-card-top { flex-direction: column; }
   .available-projects-count { width: 100%; box-sizing: border-box; }
 }
+
+
+
+/* Submit Proposal Modal */
+.proposal-modal-overlay {
+  z-index: 1100;
+  overflow-y: auto;
+}
+
+.available-project-modal.proposal-modal {
+  max-width: 560px;
+  max-height: 85vh;
+  padding: 28px;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(30, 35, 70, 0.2);
+}
+
+.proposal-modal .available-modal-header {
+  padding-bottom: 18px;
+  border-bottom: 1px solid #eff0f5;
+}
+
+.proposal-modal .available-modal-header p {
+  margin: 8px 0 0;
+  color: #74788d;
+  font-size: 13px;
+}
+
+.available-proposal-form {
+  padding-top: 20px;
+}
+
+.available-proposal-form .proposal-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.available-proposal-form .proposal-form-group label {
+  color: #42465c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.available-proposal-form .proposal-form-group input,
+.available-proposal-form .proposal-form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #dfe2ec;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: #25283d;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.available-proposal-form .proposal-form-group input:focus,
+.available-proposal-form .proposal-form-group textarea:focus {
+  border-color: #1dbf73;
+  box-shadow: 0 0 0 3px rgba(29, 191, 115, 0.1);
+}
+
+.available-proposal-form .proposal-form-group textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.available-proposal-form .proposal-form-group small {
+  color: #85899b;
+  font-size: 12px;
+}
+
+.proposal-modal .available-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #eff0f5;
+}
+
+.available-submit-proposal-btn {
+  padding: 10px 18px;
+  border: 1px solid #1dbf73;
+  border-radius: 7px;
+  background: #1dbf73;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.available-submit-proposal-btn:hover {
+  background: #19a463;
+}
+
+.available-submit-proposal-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.proposal-error-message {
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border: 1px solid #ffd2d7;
+  border-radius: 7px;
+  background: #fff0f1;
+  color: #a52c39;
+  font-size: 13px;
+}
+
+.proposal-success-message {
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border: 1px solid #c7ead6;
+  border-radius: 7px;
+  background: #e9f9f0;
+  color: #168b50;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .available-project-modal.proposal-modal {
+    max-height: 90vh;
+    padding: 20px;
+  }
+
+  .proposal-modal .available-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .proposal-modal .available-modal-actions button {
+    width: 100%;
+  }
+}
+
+
+.submitted-proposal-details {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 22px;
+}
+
+.submitted-proposal-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 15px;
+  border-radius: 8px;
+  background: #f5f7fa;
+  color: #42465c;
+  font-size: 14px;
+}
+
+.proposal-status-pending {
+  color: #b7791f;
+}
+
+.proposal-status-accepted {
+  color: #168b50;
+}
+
+.proposal-status-rejected {
+  color: #c03945;
+}
+
+.proposal-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.proposal-detail-item strong {
+  color: #42465c;
+  font-size: 14px;
+}
+
+.proposal-detail-item p {
+  margin: 0;
+  color: #74788d;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.proposal-cover-letter {
+  padding: 13px;
+  border: 1px solid #eff0f5;
+  border-radius: 8px;
+  background: #fafbfc;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+

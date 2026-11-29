@@ -17,7 +17,15 @@ const OrderSchema = new mongoose.Schema(
     serviceId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Service",
-      required: true,
+      default: null,
+
+      // required: true,
+    },
+    
+    projectId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Project",
+      default: null,
     },
 
     amount: {
