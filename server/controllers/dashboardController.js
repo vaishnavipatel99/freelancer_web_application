@@ -64,9 +64,9 @@ exports.getDashboardStats = async (req, res, next) => {
         status: "Active",
       }),
 
-    
 
-      
+
+
       // All client-posted projects
       Project.countDocuments(),
 
@@ -170,7 +170,7 @@ exports.getDashboardStats = async (req, res, next) => {
           activeServices,
         },
         projects: {
-            totalProjects,
+          totalProjects,
         },
 
         orders: {
@@ -209,7 +209,7 @@ exports.getClientDashboardStats = async (req, res, next) => {
 
     const clientId = req.user.id;
 
-   
+
 
     // ==========================================
     // CLIENT STATISTICS
@@ -428,11 +428,76 @@ exports.getFreelancerDashboardStats = async (req, res, next) => {
     // EARNINGS
     // ==================================================
 
+    // const freelancerOrderIds = freelancerOrders.map(
+    //   (order) => order._id
+    // );
+
+    // const earningsResult = await Payment.aggregate([
+    //   {
+    //     $match: {
+    //       orderId: {
+    //         $in: freelancerOrderIds,
+    //       },
+    //       paymentStatus: "Success",
+    //     },
+    //   },
+    //   {
+    //     $group: {
+    //       _id: null,
+    //       totalEarnings: {
+    //         $sum: "$amount",
+    //       },
+    //     },
+    //   },
+    // ]);
+
+    // const totalEarnings =
+    //   earningsResult.length > 0
+    //     ? earningsResult[0].totalEarnings
+    //     : 0;
+    // ==================================================
+    // EARNINGS & PENDING PAYMENTS
+    // ==================================================
+
     const freelancerOrderIds = freelancerOrders.map(
       (order) => order._id
     );
 
-    const earningsResult = await Payment.aggregate([
+    const paymentSummary = await Payment.aggregate([
+      {
+        $match: {
+          orderId: {
+            $in: freelancerOrderIds,
+          },
+          paymentStatus: {
+            $in: ["Success", "Pending"],
+          },
+        },
+      },
+      {
+        $group: {
+          _id: "$paymentStatus",
+          totalAmount: {
+            $sum: "$amount",
+          },
+        },
+      },
+    ]);
+
+    const totalEarnings =
+      paymentSummary.find((item) => item._id === "Success")
+        ?.totalAmount || 0;
+
+    const pendingPayments =
+      paymentSummary.find((item) => item._id === "Pending")
+        ?.totalAmount || 0;
+
+
+    // ==================================================
+    // MONTHLY EARNINGS
+    // ==================================================
+
+    const monthlyEarnings = await Payment.aggregate([
       {
         $match: {
           orderId: {
@@ -442,20 +507,115 @@ exports.getFreelancerDashboardStats = async (req, res, next) => {
         },
       },
       {
+        $addFields: {
+          earningsDate: {
+            $ifNull: ["$paymentDate", "$createdAt"],
+          },
+        },
+      },
+      {
+        $match: {
+          earningsDate: {
+            $ne: null,
+          },
+        },
+      },
+      {
         $group: {
-          _id: null,
-          totalEarnings: {
+          _id: {
+            year: {
+              $year: "$earningsDate",
+            },
+            month: {
+              $month: "$earningsDate",
+            },
+          },
+          earnings: {
             $sum: "$amount",
           },
         },
       },
+      {
+        $sort: {
+          "_id.year": 1,
+          "_id.month": 1,
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          year: "$_id.year",
+          month: "$_id.month",
+          earnings: 1,
+        },
+      },
     ]);
+    // ==================================================
+    // BEST-PERFORMING SERVICES
+    // ==================================================
 
-    const totalEarnings =
-      earningsResult.length > 0
-        ? earningsResult[0].totalEarnings
-        : 0;
+    const bestPerformingServices = await Order.aggregate([
+      {
+        $match: {
+          freelancerId: new mongoose.Types.ObjectId(freelancerId),
+          status: "Completed",
+        },
+      },
+      {
+        $group: {
+          _id: "$serviceId",
 
+          completedOrders: {
+            $sum: 1,
+          },
+
+          completedOrderValue: {
+            $sum: "$amount",
+          },
+        },
+      },
+      {
+        $sort: {
+          completedOrderValue: -1,
+          completedOrders: -1,
+        },
+      },
+      {
+        $limit: 5,
+      },
+      {
+        $lookup: {
+          from: Service.collection.name,
+          localField: "_id",
+          foreignField: "_id",
+          as: "service",
+        },
+      },
+      {
+        $unwind: {
+          path: "$service",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+
+          serviceId: "$_id",
+
+          serviceTitle: {
+            $ifNull: ["$service.title", "Service unavailable"],
+          },
+
+          serviceImage: {
+            $arrayElemAt: ["$service.images", 0],
+          },
+
+          completedOrders: 1,
+          completedOrderValue: 1,
+        },
+      },
+    ]);
     // ==================================================
     // RATINGS
     // ==================================================
@@ -463,8 +623,8 @@ exports.getFreelancerDashboardStats = async (req, res, next) => {
     const averageRating =
       averageRatingResult.length > 0
         ? Number(
-            averageRatingResult[0].averageRating.toFixed(1)
-          )
+          averageRatingResult[0].averageRating.toFixed(1)
+        )
         : 0;
 
     const totalReviews =
@@ -484,10 +644,12 @@ exports.getFreelancerDashboardStats = async (req, res, next) => {
           totalOrders,
           completedOrders,
           totalEarnings,
+          pendingPayments,
           averageRating,
           totalReviews,
         },
-
+        monthlyEarnings,
+        bestPerformingServices,
         profile: {
           profileCompletion,
           completedFields,
