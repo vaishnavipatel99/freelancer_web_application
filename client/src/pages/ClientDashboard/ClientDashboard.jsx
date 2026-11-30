@@ -182,7 +182,7 @@ const ClientDashboard = () => {
         "Review completed work and see your submitted feedback.",
       icon: <FiStar />,
       button: "View Reviews",
-      path: "/my-orders",
+      path: "/client-reviews",
     },
   ];
 

@@ -6,7 +6,7 @@ const fs = require("fs");
 const uploadDirectory = path.join(__dirname, "../uploads/deliveries");
 
 if (!fs.existsSync(uploadDirectory)) {
-  fs.mkdirSync(uploadDirectory, { recursive: true });
+   fs.mkdirSync(uploadDirectory, { recursive: true });
 }
 
 const storage = multer.diskStorage({

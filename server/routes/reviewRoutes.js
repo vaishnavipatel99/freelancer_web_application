@@ -3,6 +3,7 @@ const express = require("express");
 const {
   postReview,
   getReviews,
+  getClientReviews,
   getOrderReview,
   updateReview,
   getAdminReviews,
@@ -26,7 +27,12 @@ router.put("/:orderId", isAuth, updateReview);
 // Check whether client reviewed an order
 router.get("/order/:orderId", isAuth, getOrderReview);
 
+router.get("/my-reviews", isAuth, getClientReviews);
+
 // Get reviews for a freelancer
 router.get("/:freelancerId", getReviews);
+
+
+
 
 module.exports = router;

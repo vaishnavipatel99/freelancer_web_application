@@ -203,7 +203,7 @@ const PublicFreelancerProfile = () => {
         </button>
 
         {/* Profile header */}
-        <section className="pp-hero">
+        {/* <section className="pp-hero">
           <div className="pp-hero-main">
             {freelancer.profileImage ? (
               <img
@@ -243,26 +243,6 @@ const PublicFreelancerProfile = () => {
             </div>
           </div>
 
-          {/* <div className="pp-hero-actions">
-            <button
-              type="button"
-              className="pp-primary-btn"
-              onClick={() =>
-                document
-                  .getElementById("pp-services")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
-            >
-              View Services
-            </button>
-            <button
-              type="button"
-              className="pp-outline-btn"
-              onClick={() => navigate("/marketplace")}
-            >
-              Explore Marketplace
-            </button>
-          </div> */}
 
           <div className="pp-hero-actions">
             <button
@@ -294,7 +274,85 @@ const PublicFreelancerProfile = () => {
             </button>
           </div>
 
+        </section> */}
+
+        {/* Profile Header */}
+        <section className="pp-hero">
+          <div className="pp-hero-main">
+            {freelancer.profileImage ? (
+              <img
+                className="pp-avatar"
+                src={getImageUrl(freelancer.profileImage)}
+                alt={freelancer.name || "Freelancer"}
+              />
+            ) : (
+              <div className="pp-avatar pp-avatar-placeholder">
+                {getInitials(freelancer.name)}
+              </div>
+            )}
+
+            <div className="pp-hero-info">
+              <span className="pp-eyebrow">SKILLBRIDGE FREELANCER</span>
+
+              <h1>{freelancer.name || "Freelancer"}</h1>
+
+              <div className="pp-meta">
+                {freelancer.location && (
+                  <span>⌖ {freelancer.location}</span>
+                )}
+
+                {freelancer.experience &&
+                  !Array.isArray(freelancer.experience) && (
+                    <span>◷ {freelancer.experience} experience</span>
+                  )}
+              </div>
+
+              <p className="pp-hero-bio">
+                {freelancer.bio ||
+                  "This freelancer has not added a professional introduction yet."}
+              </p>
+            </div>
+          </div>
         </section>
+
+        {/* Separate Profile Action Bar - Outside Profile Card */}
+        <div className="pp-action-bar">
+          <div className="pp-action-info">
+            <h3>Interested in working together?</h3>
+            <p>Connect with this freelancer or explore their services.</p>
+          </div>
+
+          <div className="pp-hero-actions">
+            <button
+              type="button"
+              className="pp-primary-btn"
+              onClick={handleStartChat}
+            >
+              Message Freelancer
+            </button>
+
+            <button
+              type="button"
+              className="pp-outline-btn"
+              onClick={() =>
+                document
+                  .getElementById("pp-services")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
+            >
+              View Services
+            </button>
+
+            <button
+              type="button"
+              className="pp-outline-btn"
+              onClick={() => navigate("/marketplace")}
+            >
+              Explore Marketplace
+            </button>
+          </div>
+        </div>
+
 
         {/* Profile overview */}
         <div className="pp-content-grid">

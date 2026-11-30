@@ -36,6 +36,38 @@ exports.getReviews = async (req, res, next) => {
 
 
 // ======================================================
+// GET REVIEWS SUBMITTED BY LOGGED-IN CLIENT
+// ======================================================
+
+exports.getClientReviews = async (req, res, next) => {
+  try {
+    if (req.user.role !== "Client") {
+      return next(
+        createError(403, "Only clients can access their reviews")
+      );
+    }
+
+    const clientId = req.user.id;
+
+    const reviews = await Review.find({
+      clientId,
+    })
+      .populate("freelancerId", "name profileImage")
+      .populate("orderId", "amount status createdAt serviceId")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: reviews.length,
+      data: reviews,
+    });
+
+  } catch (err) {
+    next(err);
+  }
+};
+
+// ======================================================
 // CREATE REVIEW
 // ======================================================
 
