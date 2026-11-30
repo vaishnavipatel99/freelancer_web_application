@@ -1476,7 +1476,7 @@ const FreelancerOrders = () => {
                         </button>
 
                         {/* PAID: Freelancer can start work */}
-                        {status === "Paid" && (
+                        {/* {status === "Paid" && (
                           <button
                             type="button"
                             className="workflow-btn start-work-btn"
@@ -1485,7 +1485,7 @@ const FreelancerOrders = () => {
                           >
                             {actionLoading === orderId ? "Starting..." : "Start Work"}
                           </button>
-                        )}
+                        )} */}
 
                         {/* IN PROGRESS: Submit first delivery */}
                         {/* {status === "In Progress" && (
