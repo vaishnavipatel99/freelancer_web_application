@@ -112,7 +112,7 @@ const handlePayment = async () => {
       key: paymentData.key,
       amount: paymentData.amount,
       currency: paymentData.currency,
-      name: "SkillBridge",
+      name: "Skillora",
       description: service.title || "Freelance service",
       order_id: paymentData.razorpayOrderId,
 
@@ -221,7 +221,7 @@ if (!order && error) {
         <div className="oc-success-icon" aria-hidden="true">✓</div>
 
         <div className="oc-heading">
-          <span className="oc-eyebrow">SKILLBRIDGE ORDERS</span>
+          <span className="oc-eyebrow">Skillora ORDERS</span>
           <h1>Your order has been created!</h1>
           <p>
             Your order is saved. Complete payment before work can proceed.

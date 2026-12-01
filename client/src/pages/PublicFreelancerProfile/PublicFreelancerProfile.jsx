@@ -218,7 +218,7 @@ const PublicFreelancerProfile = () => {
             )}
 
             <div className="pp-hero-info">
-              <span className="pp-eyebrow">SKILLBRIDGE FREELANCER</span>
+              <span className="pp-eyebrow">Skillora FREELANCER</span>
               <h1>{freelancer.name || "Freelancer"}</h1>
 
               <div className="pp-meta">

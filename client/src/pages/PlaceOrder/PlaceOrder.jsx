@@ -169,7 +169,7 @@ const handleSubmit = async (event) => {
         </button>
 
         <div className="po-heading">
-          <span className="po-eyebrow">SKILLBRIDGE CHECKOUT</span>
+          <span className="po-eyebrow">Skillora CHECKOUT</span>
           <h1>Place Your Order</h1>
           <p>Review your selected service and share your project requirements.</p>
         </div>

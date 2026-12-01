@@ -500,7 +500,7 @@ const Home = () => {
           <div className="hero-left">
             <span className="hero-badge">
               <FiCheckCircle />
-              Welcome to SkillBridge
+              Welcome to Skillora
             </span>
 
             <h1>
@@ -566,7 +566,7 @@ const Home = () => {
               <FiBriefcase />
               <div>
                 <b>One Place, Many Skills</b>
-                <small>Discover services on SkillBridge</small>
+                <small>Discover services on Skillora</small>
               </div>
             </div>
           </div>
@@ -703,7 +703,7 @@ const Home = () => {
                       ) : (
                         <div className="service-placeholder">
                           <FiBriefcase />
-                          <span>SkillBridge Service</span>
+                          <span>Skillora Service</span>
                         </div>
                       )}
 
@@ -800,7 +800,7 @@ const Home = () => {
           <div className="section-head center">
             <div>
               <span className="section-label">SIMPLE PROCESS</span>
-              <h2>How SkillBridge works</h2>
+              <h2>How Skillora works</h2>
               <p>Get your project moving in four simple steps.</p>
             </div>
           </div>
@@ -820,12 +820,12 @@ const Home = () => {
       {/* WHY CHOOSE US */}
       <section className="section container why">
         <div className="why-left">
-          <span className="section-label">WHY SKILLBRIDGE</span>
+          <span className="section-label">WHY Skillora</span>
 
           <h2>A better way to connect with freelance talent.</h2>
 
           <p className="why-intro">
-            From discovering services to completing an order, SkillBridge
+            From discovering services to completing an order, Skillora
             brings the essential tools together in one place.
           </p>
 
@@ -866,14 +866,14 @@ const Home = () => {
             <span className="cta-label">LET'S GET STARTED</span>
             <h2>Have a project in mind?</h2>
             <p>
-              Discover talented freelancers or join SkillBridge and start
+              Discover talented freelancers or join Skillora and start
               offering your own services.
             </p>
           </div>
 
           <div className="cta-btns">
             <Link to="/register" className="link btn primary">
-              Join SkillBridge <FiArrowRight />
+              Join Skillora <FiArrowRight />
             </Link>
 
             <Link to="/marketplace" className="link btn ghost">
