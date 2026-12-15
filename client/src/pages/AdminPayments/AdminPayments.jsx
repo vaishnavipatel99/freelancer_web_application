@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import {
   FiArrowLeft,
   FiCreditCard,
@@ -22,7 +23,7 @@ const AdminPayments = () => {
   const fetchPayments = async () => {
     try {
       setLoading(true);
-      setError("");
+      // setError("");
 
       // Requires a backend GET /api/payments endpoint.
       const response = await request.get("/payments");
@@ -31,18 +32,23 @@ const AdminPayments = () => {
       const records = Array.isArray(data)
         ? data
         : Array.isArray(data?.data)
-        ? data.data
-        : Array.isArray(data?.payments)
-        ? data.payments
-        : [];
+          ? data.data
+          : Array.isArray(data?.payments)
+            ? data.payments
+            : [];
 
       setPayments(records);
     } catch (err) {
       console.error("Unable to load payments:", err);
-      setError(
+      // setError(
+      //   err.response?.data?.message ||
+      //     err.response?.data?.error ||
+      //     "Unable to load payments. Check the backend payment endpoint."
+      // );
+      toast.error(
         err.response?.data?.message ||
-          err.response?.data?.error ||
-          "Unable to load payments. Check the backend payment endpoint."
+        err.response?.data?.error ||
+        "Unable to load payments. Check the backend payment endpoint."
       );
     } finally {
       setLoading(false);
@@ -102,12 +108,12 @@ const AdminPayments = () => {
     return Number.isNaN(date.getTime())
       ? "—"
       : date.toLocaleString("en-IN", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        });
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
   };
 
   const getAmount = (payment) => {
@@ -173,36 +179,6 @@ const AdminPayments = () => {
 
   return (
     <div className="admin-payments-page">
-      {/* <header className="admin-payments-header">
-        <div>
-          <span className="payments-eyebrow">ADMINISTRATION</span>
-          <h1>Manage Payments</h1>
-          <p>View payment transactions recorded by Skillora.</p>
-        </div>
-
-        <div className="payments-header-actions">
-          <button
-            type="button"
-            onClick={fetchPayments}
-            disabled={loading}
-            className="payments-btn payments-refresh"
-          >
-            <FiRefreshCw />
-            {loading ? "Loading..." : "Refresh"}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate("/admin-dashboard")}
-            className="payments-btn payments-back"
-          >
-            <FiArrowLeft />
-            Dashboard
-          </button>
-        </div>
-      </header> */}
-
-      
       <header className="admin-payments-header">
         <div className="admin-payments-header-content">
           <button
@@ -293,13 +269,6 @@ const AdminPayments = () => {
 
         {loading ? (
           <div className="payments-message">Loading payment transactions...</div>
-        ) : error ? (
-          <div className="payments-message payments-error">
-            <p>{error}</p>
-            <button type="button" onClick={fetchPayments}>
-              Try Again
-            </button>
-          </div>
         ) : filteredPayments.length === 0 ? (
           <div className="payments-message">
             <FiCreditCard size={38} />

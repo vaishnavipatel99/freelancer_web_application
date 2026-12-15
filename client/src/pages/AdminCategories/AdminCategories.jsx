@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import {
   FiArrowLeft,
   FiPlus,
@@ -30,8 +31,8 @@ const AdminCategories = () => {
   const [imageFile, setImageFile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  // const [error, setError] = useState("");
+  // const [message, setMessage] = useState("");
 
   const getErrorMessage = (err) =>
     err.response?.data?.error ||
@@ -41,13 +42,14 @@ const AdminCategories = () => {
 
   const fetchCategories = async () => {
     setLoading(true);
-    setError("");
+    // setError("");
 
     try {
       const res = await request.get("/categories");
       setCategories(res.data.data || []);
     } catch (err) {
-      setError(getErrorMessage(err));
+      // setError(getErrorMessage(err));
+      toast.error(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -78,8 +80,8 @@ const AdminCategories = () => {
     setForm(emptyForm);
     setEditingId(null);
     setImageFile(null);
-    setError("");
-    setMessage("");
+    // setError("");
+    // setMessage("");
 
     const fileInput = document.getElementById("category-image");
     if (fileInput) fileInput.value = "";
@@ -94,8 +96,8 @@ const AdminCategories = () => {
       status: category.status || "Active",
     });
     setImageFile(null);
-    setError("");
-    setMessage("");
+    // setError("");
+    // setMessage("");
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -104,13 +106,14 @@ const AdminCategories = () => {
     e.preventDefault();
 
     if (!form.categoryName.trim()) {
-      setError("Please enter a category name.");
+      // setError("Please enter a category name.");
+      toast.warning("Please enter a category name.");
       return;
     }
 
     setSaving(true);
-    setError("");
-    setMessage("");
+    // setError("");
+    // setMessage("");
 
     try {
       let imageUrl = form.image;
@@ -128,16 +131,19 @@ const AdminCategories = () => {
 
       if (editingId) {
         await request.put(`/categories/${editingId}`, payload);
-        setMessage("Category updated successfully.");
+        // setMessage("Category updated successfully.");
+        toast.success("Category updated successfully.");
       } else {
         await request.post("/categories", payload);
-        setMessage("Category created successfully.");
+        // setMessage("Category created successfully.");
+        toast.success("Category created successfully.");
       }
 
       resetForm();
       await fetchCategories();
     } catch (err) {
-      setError(getErrorMessage(err));
+      // setError(getErrorMessage(err));
+      toast.error(getErrorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -150,13 +156,14 @@ const AdminCategories = () => {
 
     if (!confirmed) return;
 
-    setError("");
-    setMessage("");
+    // setError("");
+    // setMessage("");
 
     try {
       await request.delete(`/categories/${category._id}`);
 
-      setMessage("Category deactivated successfully.");
+      // setMessage("Category deactivated successfully.");
+      toast.success("Category deactivated successfully.");
 
       if (editingId === category._id) {
         resetForm();
@@ -164,7 +171,8 @@ const AdminCategories = () => {
 
       await fetchCategories();
     } catch (err) {
-      setError(getErrorMessage(err));
+      // setError(getErrorMessage(err));
+      toast.error(getErrorMessage(err));
     }
   };
 
@@ -199,7 +207,7 @@ const AdminCategories = () => {
         </button>
       </div>
 
-      {error && (
+      {/* {error && (
         <div className="category-alert category-alert-error" role="alert">
           {error}
           <button type="button" onClick={() => setError("")} aria-label="Close error">
@@ -215,7 +223,7 @@ const AdminCategories = () => {
             <FiX />
           </button>
         </div>
-      )}
+      )} */}
 
       <div className="categories-layout">
         <section className="category-form-card">
@@ -381,11 +389,10 @@ const AdminCategories = () => {
 
                       <td>
                         <span
-                          className={`status-badge ${
-                            category.status === "Active"
+                          className={`status-badge ${category.status === "Active"
                               ? "status-active"
                               : "status-inactive"
-                          }`}
+                            }`}
                         >
                           {category.status}
                         </span>

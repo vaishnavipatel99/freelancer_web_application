@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import {
   FiArrowLeft,
   FiRefreshCw,
@@ -28,12 +29,12 @@ const AdminUsers = ({ type }) => {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  // const [error, setError] = useState("");
+  // const [message, setMessage] = useState("");
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
-    setError("");
+    // setError("");
 
     try {
       const response = await request.get(endpoint);
@@ -45,7 +46,7 @@ const AdminUsers = ({ type }) => {
 
       setUsers(records);
     } catch (err) {
-      setError(
+      toast.error(
         err.response?.data?.message ||
         err.response?.data?.error ||
         err.message ||
@@ -68,8 +69,8 @@ const AdminUsers = ({ type }) => {
     if (!confirmed) return;
 
     setDeletingId(user._id);
-    setError("");
-    setMessage("");
+    // setError("");
+    // setMessage("");
 
     try {
       await request.delete(`${endpoint}/${user._id}`);
@@ -78,9 +79,9 @@ const AdminUsers = ({ type }) => {
         previous.filter((item) => item._id !== user._id)
       );
 
-      setMessage(`${title.replace("Manage ", "")} record deleted successfully.`);
+      toast.success(`${title.replace("Manage ", "")} record deleted successfully.`);
     } catch (err) {
-      setError(
+      toast.message(
         err.response?.data?.message ||
         err.response?.data?.error ||
         "Unable to delete this record."
@@ -148,8 +149,8 @@ const AdminUsers = ({ type }) => {
         </button>
       </div>
 
-      {error && <div className="users-error">{error}</div>}
-      {message && <div className="users-success">{message}</div>}
+      {/* {error && <div className="users-error">{error}</div>}
+      {message && <div className="users-success">{message}</div>} */}
 
       <section className="users-card">
         <div className="users-card-heading">
@@ -179,8 +180,6 @@ const AdminUsers = ({ type }) => {
 
         {loading ? (
           <div className="users-empty">Loading records...</div>
-        ) : error && users.length === 0 ? (
-          <div className="users-empty">Unable to load records. Please refresh.</div>
         ) : filteredUsers.length === 0 ? (
           <div className="users-empty">
             No {isClient ? "clients" : "freelancers"} found.

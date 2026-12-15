@@ -1,6 +1,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 import request from "../../utils/request.utils";
 import "./Marketplace.scss";
 
@@ -90,7 +91,12 @@ const Marketplace = () => {
       setServices(response.data.data || []);
     } catch (err) {
       console.error("Fetch marketplace services error:", err);
-      setError(
+      // setError(
+      //   err.response?.data?.message ||
+      //   err.response?.data?.error ||
+      //   "Unable to load services. Please try again."
+      // );
+      toast.error(
         err.response?.data?.message ||
         err.response?.data?.error ||
         "Unable to load services. Please try again."
@@ -118,12 +124,14 @@ const Marketplace = () => {
       (min !== "" && (!Number.isFinite(Number(min)) || Number(min) < 0)) ||
       (max !== "" && (!Number.isFinite(Number(max)) || Number(max) < 0))
     ) {
-      setError("Please enter valid non-negative prices.");
+      // setError("Please enter valid non-negative prices.");
+      toast.warning("Please enter valid non-negative prices.");
       return;
     }
 
     if (min !== "" && max !== "" && Number(min) > Number(max)) {
-      setError("Minimum price cannot be greater than maximum price.");
+      // setError("Minimum price cannot be greater than maximum price.");
+      toast.warning("Minimum price cannot be greater than maximum price.");
       return;
     }
 

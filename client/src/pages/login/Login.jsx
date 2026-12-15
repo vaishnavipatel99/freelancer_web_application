@@ -5,6 +5,7 @@ import { FaFacebook } from "react-icons/fa";
 import { FiMail, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
 import "./Login.scss";
 import request from "../../utils/request.utils";
+import { toast } from "sonner";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -29,20 +30,6 @@ const Login = () => {
         role,
       });
 
-      // const user = res.data?.data?.user;
-      // const token = res.data?.data?.token;
-
-      // if (!user || !token) {
-      //   throw new Error("The server did not return a valid user and token.");
-      // }
-
-      // // Keep the existing storage keys used by your application.
-      // localStorage.setItem("currentUser", JSON.stringify(user));
-      // localStorage.setItem("token", token);
-      // localStorage.setItem("role", role);
-
-
-      
       const apiUser = res.data?.data?.user;
       const token = res.data?.data?.token;
 
@@ -60,6 +47,7 @@ const Login = () => {
       localStorage.setItem("token", token);
       localStorage.setItem("role", user.role);
 
+      toast.success("Login successful! Welcome back.");
 
       if (role === "Client") {
         navigate("/client-dashboard");
@@ -70,11 +58,17 @@ const Login = () => {
       }
     } catch (err) {
       console.error("Login error:", err);
-      setError(
+      // setError(
+      //   err.response?.data?.message ||
+      //     err.response?.data?.error ||
+      //     err.message ||
+      //     "Login failed. Please check your credentials."
+      // );
+      toast.error(
         err.response?.data?.message ||
-          err.response?.data?.error ||
-          err.message ||
-          "Login failed. Please check your credentials."
+        err.response?.data?.error ||
+        err.message ||
+        "Login failed. Please check your credentials."
       );
     } finally {
       setLoading(false);
@@ -82,9 +76,12 @@ const Login = () => {
   };
 
   const handleSocialLogin = (provider) => {
-    setError(
-      `${provider} login is not connected yet. Please use email and password.`
-    );
+    // setError(
+    //   `${provider} login is not connected yet. Please use email and password.`
+    // );
+    toast.info(
+    `${provider} login is not connected yet. Please use email and password.`
+  );
   };
 
   return (
@@ -222,11 +219,11 @@ const Login = () => {
               </Link>
             </div>
 
-            {error && (
+            {/* {error && (
               <p className="login-error" role="alert">
                 {error}
               </p>
-            )}
+            )} */}
 
             <button
               type="submit"

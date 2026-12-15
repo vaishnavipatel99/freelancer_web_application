@@ -1,6 +1,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+
 import {
   FiStar,
   FiRefreshCw,
@@ -21,7 +23,7 @@ const AdminReviews = () => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
-  const [error, setError] = useState("");
+  // const [error, setError] = useState("");
 
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("All");
@@ -33,7 +35,7 @@ const AdminReviews = () => {
   const fetchReviews = async () => {
     try {
       setLoading(true);
-      setError("");
+      // setError("");
 
       const response = await request.get("/reviews/admin/all");
 
@@ -45,7 +47,7 @@ const AdminReviews = () => {
     } catch (err) {
       console.error("Unable to fetch reviews:", err);
 
-      setError(
+      toast.error(
         err.response?.data?.message ||
         err.response?.data?.error ||
         "Unable to load reviews. Please try again."
@@ -97,7 +99,7 @@ const AdminReviews = () => {
     } catch (err) {
       console.error("Unable to update review:", err);
 
-      alert(
+      toast.error(
         err.response?.data?.message ||
         err.response?.data?.error ||
         "Unable to update review status."
@@ -208,38 +210,6 @@ const AdminReviews = () => {
     <div className="admin-reviews-page">
 
       {/* PAGE HEADER */}
-
-      {/* <div className="reviews-header">
-        <div>
-          <h1>Manage Reviews</h1>
-          <p>
-            View client feedback, monitor ratings and
-            moderate inappropriate reviews across Skillora.
-          </p>
-        </div>
-
-        <div className="reviews-header-actions">
-          <button
-            type="button"
-            className="reviews-back-btn"
-            onClick={() => navigate("/admin")}
-          >
-            <FiArrowLeft />
-            Back
-          </button>
-
-          <button
-            type="button"
-            className="reviews-refresh-btn"
-            onClick={fetchReviews}
-            disabled={loading}
-          >
-            <FiRefreshCw className={loading ? "spinning" : ""} />
-            {loading ? "Loading..." : "Refresh"}
-          </button>
-        </div>
-      </div> */}
-
       <header className="admin-reviews-header">
         <div className="admin-reviews-header-content">
           <button
@@ -374,18 +344,6 @@ const AdminReviews = () => {
           <div className="reviews-message">
             <FiRefreshCw className="spinning" />
             <p>Loading reviews...</p>
-          </div>
-        ) : error ? (
-          <div className="reviews-message error">
-            <FiAlertCircle />
-            <p>{error}</p>
-
-            <button
-              type="button"
-              onClick={fetchReviews}
-            >
-              Try Again
-            </button>
           </div>
         ) : filteredReviews.length === 0 ? (
           <div className="reviews-message">

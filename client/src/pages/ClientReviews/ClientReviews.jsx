@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
   FiStar,
   FiUser,
@@ -40,10 +41,10 @@ const formatDate = (date) => {
 const ClientReviews = () => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // const [error, setError] = useState("");
   const [editingReview, setEditingReview] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [successMessage, setSuccessMessage] = useState("");
+  // const [successMessage, setSuccessMessage] = useState("");
 
   const [editForm, setEditForm] = useState({
     rating: 5,
@@ -53,7 +54,7 @@ const ClientReviews = () => {
   const fetchReviews = async () => {
     try {
       setLoading(true);
-      setError("");
+      // setError("");
 
       const response = await request.get("/reviews/my-reviews");
 
@@ -61,10 +62,15 @@ const ClientReviews = () => {
     } catch (err) {
       console.error("Client Reviews Error:", err);
 
-      setError(
-        err.response?.data?.message ||
-        "Unable to load your reviews. Please try again."
-      );
+      // setError(
+      //   err.response?.data?.message ||
+      //   "Unable to load your reviews. Please try again."
+      // );
+      toast.error(
+      err.response?.data?.message ||
+      err.response?.data?.error ||
+      "Unable to load your reviews. Please try again."
+    );
     } finally {
       setLoading(false);
     }
@@ -101,7 +107,7 @@ const ClientReviews = () => {
       comment: review.comment || "",
     });
 
-    setSuccessMessage("");
+    // setSuccessMessage("");
   };
 
   const closeEditForm = () => {
@@ -122,18 +128,18 @@ const ClientReviews = () => {
       editingReview.orderId?._id || editingReview.orderId;
 
     if (!orderId) {
-      setError("Order information is missing for this review.");
+      toast.error("Order information is missing for this review.");
       return;
     }
 
     if (!editForm.comment.trim()) {
-      setError("Please enter your review comment.");
+      toast.warning("Please enter your review comment.");
       return;
     }
 
     try {
       setSaving(true);
-      setError("");
+      // setError("");
 
       await request.put(`/reviews/${orderId}`, {
         rating: Number(editForm.rating),
@@ -152,13 +158,13 @@ const ClientReviews = () => {
         )
       );
 
-      setSuccessMessage("Review updated successfully.");
+      toast.success("Review updated successfully.");
       closeEditForm();
     } catch (err) {
       console.error("Update Review Error:", err);
 
-      setError(
-        err.response?.data?.message ||
+      toast.error(
+        err.response?.data?.message || err.response?.data?.error ||
         "Unable to update your review."
       );
     } finally {
@@ -201,7 +207,7 @@ const ClientReviews = () => {
       </section>
 
       {/* ERROR AND SUCCESS MESSAGES */}
-      {error && (
+      {/* {error && (
         <div className="client-reviews-message error">
           {error}
           <button
@@ -219,10 +225,10 @@ const ClientReviews = () => {
           <FiCheck />
           {successMessage}
         </div>
-      )}
+      )} */}
 
       {/* SUMMARY */}
-      {!loading && !error && (
+      {!loading && (
         <section className="client-reviews-summary">
           <article className="client-review-summary-card">
             <div className="client-review-summary-icon">
@@ -292,7 +298,7 @@ const ClientReviews = () => {
       )}
 
       {/* EMPTY STATE */}
-      {!loading && !error && reviews.length === 0 && (
+      {!loading && reviews.length === 0 && (
         <div className="client-reviews-empty">
           <div className="client-reviews-empty-icon">
             <FiMessageSquare />

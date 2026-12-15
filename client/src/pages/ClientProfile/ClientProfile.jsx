@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import request from "../../utils/request.utils";
 import upload from "../../utils/upload.utils";
 import "./ClientProfile.scss";
+import { toast } from "sonner";
 
 // The client model only supports these profile fields.
 const initialProfile = {
@@ -20,8 +21,8 @@ const ClientProfile = () => {
   const [profile, setProfile] = useState(initialProfile);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  // const [error, setError] = useState("");
+  // const [success, setSuccess] = useState("");
 
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
@@ -43,15 +44,21 @@ const ClientProfile = () => {
         }
 
         if (role !== "Client") {
-          setError("Only clients can access this page.");
-          return;
+          // setError("Only clients can access this page.");
+          // return;
+          toast.error("Only clients can access this page.");
+  navigate("/marketplace");
+  return;
         }
 
         const userId = currentUser._id || currentUser.id;
 
         if (!userId) {
-          setError("Client ID was not found. Please log in again.");
-          return;
+          // setError("Client ID was not found. Please log in again.");
+          // return;
+          toast.error("Client ID was not found. Please log in again.");
+  navigate("/login");
+  return;
         }
 
         const res = await request.get(`/clients/${userId}`, {
@@ -72,7 +79,7 @@ const ClientProfile = () => {
       } catch (err) {
         console.error("Fetch client profile error:", err);
 
-        setError(
+        toast.error(
           err.response?.data?.error ||
             err.response?.data?.message ||
             "Unable to load your profile. Please try again."
@@ -94,8 +101,8 @@ const ClientProfile = () => {
       [name]: value,
     }));
 
-    setError("");
-    setSuccess("");
+    // setError("");
+    // setSuccess("");
   };
 
   // Validate the selected profile picture.
@@ -111,33 +118,33 @@ const ClientProfile = () => {
     ];
 
     if (!allowedTypes.includes(file.type)) {
-      setError("Please select a JPG, PNG, or WEBP image.");
+      toast.warning("Please select a JPG, PNG, or WEBP image.");
       e.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setError("Image size must be 5 MB or less.");
+      toast.warning("Image size must be 5 MB or less.");
       e.target.value = "";
       return;
     }
 
     setSelectedImage(file);
     setImagePreview(URL.createObjectURL(file));
-    setError("");
-    setSuccess("");
+    // setError("");
+    // setSuccess("");
   };
 
   // Upload the image using your existing upload utility.
   const handleImageUpload = async () => {
     if (!selectedImage) {
-      setError("Please select an image first.");
+      toast.warning("Please select an image first.");
       return;
     }
 
     setUploadingImage(true);
-    setError("");
-    setSuccess("");
+    // setError("");
+    // setSuccess("");
 
     try {
       const imageUrl = await upload(selectedImage);
@@ -149,13 +156,19 @@ const ClientProfile = () => {
 
       setSelectedImage(null);
       setImagePreview("");
-      setSuccess(
+      toast.success(
         "Profile image uploaded. Click Save Changes to save your profile."
       );
     } catch (err) {
       console.error("Client profile image upload error:", err);
 
-      setError(err.message || "Failed to upload profile image.");
+      // setError(err.message || "Failed to upload profile image.");
+      toast.error(
+      err.response?.data?.message ||
+      err.response?.data?.error ||
+      err.message ||
+      "Failed to upload profile image."
+    );
     } finally {
       setUploadingImage(false);
     }
@@ -166,8 +179,8 @@ const ClientProfile = () => {
     e.preventDefault();
 
     setSaving(true);
-    setError("");
-    setSuccess("");
+    // setError("");
+    // setSuccess("");
 
     try {
       const token = localStorage.getItem("token");
@@ -178,6 +191,7 @@ const ClientProfile = () => {
       const userId = currentUser?._id || currentUser?.id;
 
       if (!token || !userId) {
+        toast.error("Please log in again.");
         navigate("/login");
         return;
       }
@@ -222,11 +236,11 @@ const ClientProfile = () => {
         location: updated.location || "",
       }));
 
-      setSuccess("Your profile has been updated successfully.");
+      toast.success("Your profile has been updated successfully.");
     } catch (err) {
       console.error("Update client profile error:", err);
 
-      setError(
+      toast.error(
         err.response?.data?.error ||
           err.response?.data?.message ||
           "Unable to update your profile. Please try again."
@@ -288,7 +302,7 @@ const ClientProfile = () => {
         </div>
       </div>
 
-      {error && (
+      {/* {error && (
         <div className="profile-alert error-alert">
           {error}
         </div>
@@ -298,7 +312,7 @@ const ClientProfile = () => {
         <div className="profile-alert success-alert">
           {success}
         </div>
-      )}
+      )} */}
 
       <form className="profile-form" onSubmit={handleSubmit}>
         <section className="profile-section">

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import {
   FiArrowLeft,
   FiFileText,
@@ -21,7 +22,7 @@ const AdminProjects = () => {
   const fetchProjects = async () => {
     try {
       setLoading(true);
-      setError("");
+      // setError("");
 
       const response = await request.get("/projects/admin/all");
       const data = response.data;
@@ -37,7 +38,7 @@ const AdminProjects = () => {
       setProjects(projectList);
     } catch (err) {
       console.error("Error fetching client projects:", err);
-      setError(
+      toast.error(
         err.response?.data?.message ||
           "Unable to load client projects. Check the backend API."
       );
@@ -88,38 +89,7 @@ const AdminProjects = () => {
 
   return (
     <div className="admin-projects-page">
-      {/* <header className="admin-projects-header">
-        <div>
-          <span className="admin-projects-eyebrow">CLIENT PROJECTS</span>
-          <h1>Manage Client Projects</h1>
-          <p>
-            Review projects posted by clients and monitor their requirements.
-          </p>
-        </div>
-
-        <div className="admin-projects-actions">
-          <button
-            type="button"
-            onClick={fetchProjects}
-            disabled={loading}
-            className="admin-projects-refresh"
-          >
-            <FiRefreshCw />
-            Refresh
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate("/admin-dashboard")}
-            className="admin-projects-back"
-          >
-            <FiArrowLeft />
-            Dashboard
-          </button>
-        </div>
-      </header> */}
-
-      
+ 
       <header className="admin-projects-header">
         <div className="admin-projects-header-content">
           <button
@@ -180,13 +150,6 @@ const AdminProjects = () => {
 
         {loading ? (
           <div className="admin-projects-message">Loading projects...</div>
-        ) : error ? (
-          <div className="admin-projects-message admin-projects-error">
-            <p>{error}</p>
-            <button type="button" onClick={fetchProjects}>
-              Try Again
-            </button>
-          </div>
         ) : filteredProjects.length === 0 ? (
           <div className="admin-projects-message">
             <FiFileText size={38} />

@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+
 import {
   FiArrowLeft,
   FiRefreshCw,
@@ -25,13 +27,13 @@ const AdminServices = () => {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  // const [error, setError] = useState("");
+  // const [message, setMessage] = useState("");
   const [selectedService, setSelectedService] = useState(null);
 
   const fetchServices = useCallback(async () => {
     setLoading(true);
-    setError("");
+    // setError("");
 
     try {
       // Admin endpoint: returns services with freelancer and category populated.
@@ -46,7 +48,7 @@ const AdminServices = () => {
     } catch (err) {
       console.error("Fetch admin services error:", err.response?.data || err);
 
-      setError(
+      toast.error(
         err.response?.data?.message ||
           err.response?.data?.error ||
           err.message ||
@@ -123,8 +125,8 @@ const AdminServices = () => {
     if (!confirmed) return;
 
     setDeletingId(service._id);
-    setError("");
-    setMessage("");
+    // setError("");
+    // setMessage("");
 
     try {
       // This must be an admin-only endpoint.
@@ -138,11 +140,11 @@ const AdminServices = () => {
         setSelectedService(null);
       }
 
-      setMessage("Service removed successfully.");
+      toast.success("Service removed successfully.");
     } catch (err) {
       console.error("Delete admin service error:", err.response?.data || err);
 
-      setError(
+      toast.error(
         err.response?.data?.message ||
           err.response?.data?.error ||
           "Unable to remove this service."
@@ -179,10 +181,10 @@ const AdminServices = () => {
         </button>
       </div>
 
-      {error && <div className="admin-services-alert error">{error}</div>}
+      {/* {error && <div className="admin-services-alert error">{error}</div>}
       {message && (
         <div className="admin-services-alert success">{message}</div>
-      )}
+      )} */}
 
       <section className="admin-services-card">
         <div className="admin-services-card-heading">
@@ -228,10 +230,6 @@ const AdminServices = () => {
 
         {loading ? (
           <div className="admin-services-empty">Loading services...</div>
-        ) : error && services.length === 0 ? (
-          <div className="admin-services-empty">
-            Unable to load services. Check the API and refresh.
-          </div>
         ) : filteredServices.length === 0 ? (
           <div className="admin-services-empty">
             <FiBriefcase />

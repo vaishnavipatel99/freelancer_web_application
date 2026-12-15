@@ -1,6 +1,8 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "sonner";
+
 import {
   FiArrowLeft,
   FiPackage,
@@ -38,10 +40,10 @@ const formatDate = (date) => {
   return Number.isNaN(parsed.getTime())
     ? "N/A"
     : parsed.toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      });
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
 };
 
 const getStatusClass = (status) =>
@@ -74,7 +76,7 @@ const ClientOrderDetails = () => {
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // const [error, setError] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
 
   const [revisionOpen, setRevisionOpen] = useState(false);
@@ -85,7 +87,7 @@ const ClientOrderDetails = () => {
   const [reviewOpen, setReviewOpen] = useState(false);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
-  const [reviewError, setReviewError] = useState("");
+  // const [reviewError, setReviewError] = useState("");
 
   const currentUser = JSON.parse(
     localStorage.getItem("currentUser") || "null"
@@ -107,17 +109,28 @@ const ClientOrderDetails = () => {
 
       if (!selectedOrder) {
         setOrder(null);
-        setError("The requested order could not be found.");
+        toast.error("The requested order could not be found.");
         return;
       }
 
       setOrder(selectedOrder);
     } catch (err) {
-      setError(
+      toast.error(
         err.response?.data?.message ||
-          err.response?.data?.error ||
-          "Unable to load order details."
+        err.response?.data?.error ||
+        "Unable to load order details."
       );
+      console.error("Error fetching order:", err);
+
+  // Only show an error during the initial page load.
+  // Don't interrupt the page during background updates.
+  if (showLoader) {
+    toast.error(
+      err.response?.data?.message ||
+        err.response?.data?.error ||
+        "Unable to load order details."
+    );
+  }
     } finally {
       setLoading(false);
     }
@@ -135,6 +148,11 @@ const ClientOrderDetails = () => {
         setReview(null);
       } else {
         console.error("Unable to fetch order review:", err);
+        toast.error(
+          err.response?.data?.message ||
+          err.response?.data?.error ||
+          "Unable to fetch order review."
+        );
       }
     } finally {
       setReviewLoading(false);
@@ -154,6 +172,14 @@ const ClientOrderDetails = () => {
 
     fetchOrder();
   }, [navigate, fetchOrder]);
+  // Automatically check for order status updates every 3 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchOrder(false);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [fetchOrder]);
 
   useEffect(() => {
     if (order?.status === "Completed") {
@@ -180,7 +206,7 @@ const ClientOrderDetails = () => {
       freelancer._id || freelancer.id || order?.freelancerId;
 
     if (!clientId || !freelancerId || !order?._id) {
-      alert("Unable to open chat. Order information is missing.");
+      toast.error("Unable to open chat. Order information is missing.");
       return;
     }
 
@@ -202,7 +228,7 @@ const ClientOrderDetails = () => {
     e.preventDefault();
 
     if (revisionMessage.trim().length < 5) {
-      alert("Please enter at least 5 characters of revision feedback.");
+      toast.warning("Please enter at least 5 characters of revision feedback.");
       return;
     }
 
@@ -215,14 +241,14 @@ const ClientOrderDetails = () => {
 
       setRevisionOpen(false);
       setRevisionMessage("");
-      alert("Revision requested successfully!");
+      toast.success("Revision requested successfully!");
 
       await fetchOrder(false);
     } catch (err) {
-      alert(
+      toast.error(
         err.response?.data?.message ||
-          err.response?.data?.error ||
-          "Unable to request revision."
+        err.response?.data?.error ||
+        "Unable to request revision."
       );
     } finally {
       setActionLoading(false);
@@ -241,14 +267,14 @@ const ClientOrderDetails = () => {
 
       await request.patch(`/orders/${id}/complete`);
 
-      alert("Order completed successfully!");
+      toast.success("Order completed successfully!");
       await fetchOrder(false);
       await fetchReview();
     } catch (err) {
-      alert(
+      toast.error(
         err.response?.data?.message ||
-          err.response?.data?.error ||
-          "Unable to complete the order."
+        err.response?.data?.error ||
+        "Unable to complete the order."
       );
     } finally {
       setActionLoading(false);
@@ -258,7 +284,7 @@ const ClientOrderDetails = () => {
   const openReviewForm = () => {
     setRating(review?.rating || 5);
     setComment(review?.comment || "");
-    setReviewError("");
+    // setReviewError("");
     setReviewOpen(true);
   };
 
@@ -266,23 +292,23 @@ const ClientOrderDetails = () => {
     e.preventDefault();
 
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-      setReviewError("Please select a valid rating.");
+      toast.warning("Please select a valid rating.");
       return;
     }
 
     if (!comment.trim()) {
-      setReviewError("Please enter your review comment.");
+      toast.warning("Please enter your review comment.");
       return;
     }
 
     if (comment.trim().length > 1000) {
-      setReviewError("Review cannot exceed 1000 characters.");
+      toast.warning("Review cannot exceed 1000 characters.");
       return;
     }
 
     try {
       setReviewLoading(true);
-      setReviewError("");
+      // setReviewError("");
 
       const payload = {
         rating,
@@ -296,16 +322,16 @@ const ClientOrderDetails = () => {
       setReview(response.data?.data || payload);
       setReviewOpen(false);
 
-      alert(
+      toast.success(
         review
           ? "Review updated successfully!"
           : "Review submitted successfully!"
       );
     } catch (err) {
-      setReviewError(
+      toast.error(
         err.response?.data?.message ||
-          err.response?.data?.error ||
-          "Unable to save your review."
+        err.response?.data?.error ||
+        "Unable to save your review."
       );
     } finally {
       setReviewLoading(false);
@@ -325,14 +351,14 @@ const ClientOrderDetails = () => {
     );
   }
 
-  if (error || !order) {
+  if (!order) {
     return (
       <div className="client-order-details-page">
         <div className="client-order-details-container">
           <div className="client-order-error-state">
             <FiAlertCircle />
             <h2>Unable to display order</h2>
-            <p>{error || "Order not found."}</p>
+            <p>The requested order could not be found or loaded.</p>
             <button type="button" onClick={() => navigate("/my-orders")}>
               <FiArrowLeft /> Back to My Orders
             </button>
@@ -828,9 +854,9 @@ const ClientOrderDetails = () => {
 
             <small>{comment.length}/1000 characters</small>
 
-            {reviewError && (
+            {/* {reviewError && (
               <p className="client-order-modal-error">{reviewError}</p>
-            )}
+            )} */}
 
             <button
               type="submit"

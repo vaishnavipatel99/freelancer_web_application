@@ -123,10 +123,7 @@ const ServiceDetails = () => {
           <span aria-hidden="true">←</span> Back to Marketplace
         </button>
 
-        <div className="sd-layout">
-          {/* Main service information */}
-          <main className="sd-main">
-            <div className="sd-heading">
+<div className="sd-heading">
               <div className="sd-breadcrumb">
                 Marketplace
                 <span>/</span>
@@ -168,6 +165,10 @@ const ServiceDetails = () => {
                 )}
               </div>
             </div>
+        <div className="sd-layout">
+          {/* Main service information */}
+          <main className="sd-main">
+            
 
             {/* Service images */}
             <section className="sd-gallery">

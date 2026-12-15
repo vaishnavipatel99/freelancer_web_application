@@ -88,9 +88,13 @@ const FreelancerOrderDetails = () => {
   const [deliveryMessage, setDeliveryMessage] = useState("");
   const [deliveryFiles, setDeliveryFiles] = useState([]);
 
-  const fetchOrder = async () => {
+  const fetchOrder = async (showLoader = true) => {
     try {
-      setLoading(true);
+      // setLoading(true);
+      if (showLoader) {
+        setLoading(true);
+        setError("");
+      }
       setError("");
 
       const role = localStorage.getItem("role");
@@ -123,10 +127,10 @@ const FreelancerOrderDetails = () => {
       const allOrders = Array.isArray(responseData)
         ? responseData
         : Array.isArray(responseData?.data)
-        ? responseData.data
-        : Array.isArray(responseData?.orders)
-        ? responseData.orders
-        : [];
+          ? responseData.data
+          : Array.isArray(responseData?.orders)
+            ? responseData.orders
+            : [];
 
       const foundOrder = allOrders.find(
         (item) => getId(item._id || item.id) === id
@@ -152,17 +156,38 @@ const FreelancerOrderDetails = () => {
     } catch (err) {
       console.error("Error fetching order:", err);
 
-      setError(
-        err.response?.data?.message ||
-        "Unable to load order details."
-      );
+      // setError(
+      //   err.response?.data?.message ||
+      //   "Unable to load order details."
+      // );
+      if (showLoader) {
+        setError(
+          err.response?.data?.message ||
+          "Unable to load order details."
+        );
+      }
     } finally {
-      setLoading(false);
+      // setLoading(false);
+      if (showLoader) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    fetchOrder();
+    // fetchOrder();
+    // Fetch order when the page opens
+    fetchOrder(true);
+
+    // Automatically check for order updates every 3 seconds
+    const intervalId = setInterval(() => {
+      fetchOrder(false);
+    }, 3000);
+
+    // Stop checking when the component is removed
+    return () => {
+      clearInterval(intervalId);
+    };
   }, [id]);
 
   // Start working on a paid order
@@ -176,7 +201,8 @@ const FreelancerOrderDetails = () => {
 
       alert("Work started successfully!");
 
-      await fetchOrder();
+      // await fetchOrder();
+      await fetchOrder(false);
     } catch (err) {
       alert(
         err.response?.data?.message ||
@@ -203,7 +229,8 @@ const FreelancerOrderDetails = () => {
 
       alert("Project progress updated successfully!");
 
-      await fetchOrder();
+      // await fetchOrder();
+      await fetchOrder(false);
     } catch (err) {
       alert(
         err.response?.data?.message ||
@@ -270,7 +297,8 @@ const FreelancerOrderDetails = () => {
       setDeliveryMessage("");
       setDeliveryFiles([]);
 
-      await fetchOrder();
+      // await fetchOrder();
+      await fetchOrder(false);
     } catch (err) {
       alert(
         err.response?.data?.message ||
@@ -299,8 +327,8 @@ const FreelancerOrderDetails = () => {
       typeof order?.clientId === "object" && order.clientId !== null
         ? order.clientId
         : typeof order?.client === "object" && order.client !== null
-        ? order.client
-        : {};
+          ? order.client
+          : {};
 
     if (!clientId || !freelancerId || !id) {
       alert("Unable to open chat. Order information is missing.");
@@ -356,17 +384,17 @@ const FreelancerOrderDetails = () => {
     order.serviceId && typeof order.serviceId === "object"
       ? order.serviceId
       : order.service && typeof order.service === "object"
-      ? order.service
-      : order.gigId && typeof order.gigId === "object"
-      ? order.gigId
-      : {};
+        ? order.service
+        : order.gigId && typeof order.gigId === "object"
+          ? order.gigId
+          : {};
 
   const client =
     typeof order.clientId === "object" && order.clientId !== null
       ? order.clientId
       : typeof order.client === "object" && order.client !== null
-      ? order.client
-      : {};
+        ? order.client
+        : {};
 
   const freelancer =
     typeof order.freelancerId === "object" && order.freelancerId !== null
@@ -918,8 +946,8 @@ const FreelancerOrderDetails = () => {
                 {actionLoading
                   ? "Submitting..."
                   : isRevision
-                  ? "Submit Revised Delivery"
-                  : "Submit Delivery"}
+                    ? "Submit Revised Delivery"
+                    : "Submit Delivery"}
               </button>
             </div>
           </div>

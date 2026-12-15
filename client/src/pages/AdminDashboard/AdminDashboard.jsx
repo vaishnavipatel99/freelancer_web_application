@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import {
   FiUsers,
@@ -46,7 +47,7 @@ const AdminDashboard = () => {
 
     return [];
   };
-  
+
   const loadStats = async () => {
     setLoading(true);
 
@@ -73,6 +74,12 @@ const AdminDashboard = () => {
         "Unable to load admin dashboard statistics:",
         error.response?.data || error.message
       );
+      toast.error(
+      error.response?.data?.message ||
+      error.response?.data?.error ||
+      error.message ||
+      "Unable to load dashboard statistics."
+    );
     } finally {
       setLoading(false);
     }
@@ -97,12 +104,12 @@ const AdminDashboard = () => {
       path: "/admin/freelancers",
     },
     {
-    title: "Freelancer Verification",
-    value: "Review Pending Profiles",
-    icon: <FiUserCheck />,
-    path: "/admin/freelancer-verification",
-    color: "purple",
-  },
+      title: "Freelancer Verification",
+      value: "Review Pending Profiles",
+      icon: <FiUserCheck />,
+      path: "/admin/freelancer-verification",
+      color: "purple",
+    },
     {
       title: "Categories",
       description: "Add, update and remove categories.",
@@ -139,12 +146,6 @@ const AdminDashboard = () => {
       icon: <FiStar />,
       path: "/admin/reviews",
     },
-    // {
-    //   title: "Reports & Analytics",
-    //   description: "View marketplace activity and performance.",
-    //   icon: <FiBarChart2 />,
-    //   path: "/admin/reports",
-    // },
   ];
 
   const statCards = [
@@ -166,7 +167,8 @@ const AdminDashboard = () => {
 
   return (
     <div className="admin-dashboard">
-      {/* <div className="admin-header">
+
+      <div className="admin-header">
         <div>
           <h1>Admin Dashboard</h1>
           <p>
@@ -175,39 +177,20 @@ const AdminDashboard = () => {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="admin-refresh-btn"
-          onClick={loadStats}
-          disabled={loading}
-        >
-          <FiRefreshCw />
-          {loading ? "Loading..." : "Refresh"}
-        </button>
-      </div> */}
-      <div className="admin-header">
-  <div>
-    <h1>Admin Dashboard</h1>
-    <p>
-      Welcome Admin! Monitor projects, users, services and orders
-      across Skillora.
-    </p>
-  </div>
+        <div className="admin-header-actions">
+          {/* <NotificationBell /> */}
 
-  <div className="admin-header-actions">
-    {/* <NotificationBell /> */}
-
-    <button
-      type="button"
-      className="admin-refresh-btn"
-      onClick={loadStats}
-      disabled={loading}
-    >
-      <FiRefreshCw />
-      {loading ? "Loading..." : "Refresh"}
-    </button>
-  </div>
-</div>
+          <button
+            type="button"
+            className="admin-refresh-btn"
+            onClick={loadStats}
+            disabled={loading}
+          >
+            <FiRefreshCw />
+            {loading ? "Loading..." : "Refresh"}
+          </button>
+        </div>
+      </div>
 
       <section className="admin-overview">
         <div className="admin-section-heading">
@@ -231,24 +214,6 @@ const AdminDashboard = () => {
           ))}
         </div>
 
-        {/* <div className="admin-revenue-card">
-          <div className="admin-revenue-icon">
-            <FiBarChart2 />
-          </div>
-          <div>
-            <p>Total Order Value</p>
-            <h3>
-              {loading
-                ? "—"
-                : stats.orderValue.toLocaleString("en-IN", {
-                    style: "currency",
-                    currency: "INR",
-                    maximumFractionDigits: 0,
-                  })}
-            </h3>
-            <span>Calculated from orders currently returned by the API.</span>
-          </div>
-        </div> */}
       </section>
 
       <section className="admin-content">

@@ -1,6 +1,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import {
   FiArrowLeft,
   FiRefreshCw,
@@ -23,8 +24,8 @@ const AdminFreelancerVerification = () => {
 
   const [freelancers, setFreelancers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  // const [error, setError] = useState("");
+  // const [message, setMessage] = useState("");
   const [processingId, setProcessingId] = useState(null);
 
   const [selectedFreelancer, setSelectedFreelancer] = useState(null);
@@ -35,7 +36,7 @@ const AdminFreelancerVerification = () => {
   // Fetch pending freelancers
   const fetchPendingFreelancers = useCallback(async () => {
     setLoading(true);
-    setError("");
+    // setError("");
 
     try {
       const response = await request.get(
@@ -50,12 +51,18 @@ const AdminFreelancerVerification = () => {
 
       setFreelancers(records);
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        err.response?.data?.error ||
-        err.message ||
-        "Unable to load pending freelancers."
-      );
+      // setError(
+      //   err.response?.data?.message ||
+      //   err.response?.data?.error ||
+      //   err.message ||
+      //   "Unable to load pending freelancers."
+      // );
+      toast.error(
+      err.response?.data?.message ||
+      err.response?.data?.error ||
+      err.message ||
+      "Unable to load pending freelancers."
+    );
     } finally {
       setLoading(false);
     }
@@ -74,8 +81,8 @@ const AdminFreelancerVerification = () => {
     if (!confirmed) return;
 
     setProcessingId(freelancer._id);
-    setError("");
-    setMessage("");
+    // setError("");
+    // setMessage("");
 
     try {
       await request.put(
@@ -90,15 +97,23 @@ const AdminFreelancerVerification = () => {
       );
 
       setSelectedFreelancer(null);
-      setMessage(
-        `${freelancer.name} has been approved successfully.`
-      );
+      // setMessage(
+      //   `${freelancer.name} has been approved successfully.`
+      // );
+      toast.success(
+      `${freelancer.name} has been approved successfully.`
+    );
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        err.response?.data?.error ||
-        "Unable to approve this freelancer."
-      );
+      // setError(
+      //   err.response?.data?.message ||
+      //   err.response?.data?.error ||
+      //   "Unable to approve this freelancer."
+      // );
+      toast.error(
+      err.response?.data?.message ||
+      err.response?.data?.error ||
+      "Unable to approve this freelancer."
+    );
     } finally {
       setProcessingId(null);
     }
@@ -114,7 +129,8 @@ const AdminFreelancerVerification = () => {
   // Reject freelancer
   const handleReject = async () => {
     if (!rejectionReason.trim()) {
-      setError("Please enter a rejection reason.");
+      // setError("Please enter a rejection reason.");
+      toast.warning("Please enter a rejection reason.");
       return;
     }
 
@@ -123,8 +139,8 @@ const AdminFreelancerVerification = () => {
     const freelancer = rejectingFreelancer;
 
     setProcessingId(freelancer._id);
-    setError("");
-    setMessage("");
+    // setError("");
+    // setMessage("");
 
     try {
       await request.put(
@@ -143,16 +159,22 @@ const AdminFreelancerVerification = () => {
       setShowRejectModal(false);
       setRejectingFreelancer(null);
       setRejectionReason("");
+      toast.success(`${freelancer.name} has been rejected.`);
 
-      setMessage(
-        `${freelancer.name} has been rejected.`
-      );
+      // setMessage(
+      //   `${freelancer.name} has been rejected.`
+      // );
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        err.response?.data?.error ||
-        "Unable to reject this freelancer."
-      );
+      // setError(
+      //   err.response?.data?.message ||
+      //   err.response?.data?.error ||
+      //   "Unable to reject this freelancer."
+      // );
+      toast.error(
+      err.response?.data?.message ||
+      err.response?.data?.error ||
+      "Unable to reject this freelancer."
+    );
     } finally {
       setProcessingId(null);
     }
@@ -208,13 +230,13 @@ const AdminFreelancerVerification = () => {
       </div>
 
       {/* Messages */}
-      {error && (
+      {/* {error && (
         <div className="verification-error">{error}</div>
       )}
 
       {message && (
         <div className="verification-success">{message}</div>
-      )}
+      )} */}
 
       {/* Pending count */}
       <section className="verification-card">
@@ -242,7 +264,7 @@ const AdminFreelancerVerification = () => {
           <div className="verification-empty">
             Loading pending freelancers...
           </div>
-        ) : error && freelancers.length === 0 ? (
+        ) : freelancers.length === 0 ? (
           <div className="verification-empty">
             Unable to load requests. Please refresh.
           </div>

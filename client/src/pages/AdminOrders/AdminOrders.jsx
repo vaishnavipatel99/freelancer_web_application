@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import {
   FiArrowLeft,
   FiPackage,
@@ -14,14 +15,14 @@ const AdminOrders = () => {
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      setError("");
+      // setError("");
 
       // Uses the existing GET /api/orders endpoint.
       const response = await request.get("/orders");
@@ -38,7 +39,11 @@ const AdminOrders = () => {
       setOrders(allOrders);
     } catch (err) {
       console.error("Error fetching all orders:", err);
-      setError(
+      // setError(
+      //   err.response?.data?.message ||
+      //     "Unable to load orders. Please try again."
+      // );
+      toast.error(
         err.response?.data?.message ||
           "Unable to load orders. Please try again."
       );
