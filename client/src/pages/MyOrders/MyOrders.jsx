@@ -463,301 +463,116 @@ const MyOrders = () => {
               Total orders: <strong>{orders.length}</strong>
             </div>
 
-            <div className="my-orders-list">
-              {orders.map((order) => {
-                const service =
-                  order.serviceId &&
-                    typeof order.serviceId === "object"
-                    ? order.serviceId
-                    : {};
 
-                const freelancer =
-                  order.freelancerId &&
-                    typeof order.freelancerId === "object"
-                    ? order.freelancerId
-                    : {};
+              <div className="my-orders-list">
+                {orders.map((order) => {
+                  const service =
+                    order.serviceId && typeof order.serviceId === "object"
+                      ? order.serviceId
+                      : {};
 
-                const status = order.status || "Pending Payment";
+                  const freelancer =
+                    order.freelancerId && typeof order.freelancerId === "object"
+                      ? order.freelancerId
+                      : {};
 
-                return (
-                  <article
-                    className="my-order-card"
-                    key={order._id}
-                  >
-                    <div className="my-order-main">
-                      {service.images?.[0] ? (
-                        <img
-                          className="my-order-image"
-                          src={getImageUrl(service.images[0])}
-                          alt={service.title || "Ordered service"}
-                        />
-                      ) : (
-                        <div className="my-order-image my-order-placeholder">
-                          <FiPackage size={28} />
-                        </div>
-                      )}
-
-                      <div className="my-order-info">
-                        <span className="my-order-reference">
-                          Order ID: {order._id}
-                        </span>
-
-                        <h2>
-                          {service.title || "Service order"}
-                        </h2>
-
-                        <p>
-                          Freelancer: {freelancer.name || "Not available"}
-                        </p>
-
-                        <p>
-                          Ordered on:{" "}
-                          {formatDate(order.orderDate || order.createdAt)}
-                        </p>
-
-                        <p>
-                          Expected delivery:{" "}
-                          {formatDate(order.deliveryDate)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="my-order-footer">
-                      <div className="my-order-price">
-                        <span>Order amount</span>
-                        <strong>
-                          ₹{Number(order.amount || 0).toLocaleString("en-IN")}
-                        </strong>
-                      </div>
-
-                      <span
-                        className={`my-order-status status-${getStatusClass(status)}`}
-                      >
-                        {status}
-                      </span>
-
-                      <button
-                        type="button"
-                        className="my-order-details-btn"
-                        onClick={() =>
-                          navigate(`/order-confirmation/${order._id}`)
-                        }
-                      >
-                        <FiEye /> View Details
-                      </button>
-                      <button
-                        type="button"
-                        className="my-order-details-btn"
-                        onClick={() => handleOrderChat(order)}
-                      >
-                        <FiMessageCircle /> Chat with Freelancer
-                      </button>
-
-                      {/* Freelancer Delivery Details */}
-                      {["Delivered", "Delivered Again"].includes(status) && (
-                        <div className="client-delivery-section">
-                          <h3>Freelancer Delivery</h3>
-
-                          <div className="client-delivery-message">
-                            <strong>Delivery Message</strong>
-                            <p>{order.deliveryMessage || "No delivery message provided."}</p>
+                  const status = order.status || "Pending Payment";
+                  const isPaymentPending =
+                    ["pending", "pending payment"].includes(
+                      String(order.paymentStatus || order.status || "").toLowerCase()
+                    );
+                  return (
+                    <article className="my-order-card" key={order._id}>
+                      {/* Service information */}
+                      <div className="my-order-main">
+                        {service.images?.[0] ? (
+                          <img
+                            className="my-order-image"
+                            src={getImageUrl(service.images[0])}
+                            alt={service.title || "Ordered service"}
+                          />
+                        ) : (
+                          <div className="my-order-image my-order-placeholder">
+                            <FiPackage size={28} />
                           </div>
-                          {order.liveProjectUrl && (
-                            <div className="client-live-project">
-                              <strong>Live Project</strong>
+                        )}
 
-                              <a
-                                href={order.liveProjectUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                <FiEye /> View Live Project
-                              </a>
-                            </div>
-                          )}
-
-                          {order.deliveryFiles?.length > 0 && (
-                            <div className="client-delivery-files">
-                              <strong>Submitted Files</strong>
-
-                              {order.deliveryFiles.map((file, index) => {
-                                const fileUrl = getImageUrl(file);
-
-                                return (
-                                  <a
-                                    key={`${file}-${index}`}
-                                    href={fileUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    download
-                                  >
-                                    <FiEye /> Delivery File {index + 1}
-                                  </a>
-                                );
-                              })}
-                            </div>
-                          )}
-
-                          <div className="client-delivery-actions">
-                            <button
-                              type="button"
-                              className="client-revision-btn"
-                              onClick={() => {
-                                setRevisionOrder(order._id);
-
-                                setRevisionMessages((prev) => ({
-                                  ...prev,
-                                  [order._id]: "",
-                                }));
-                              }}
-                              // onClick={() => setRevisionOrder(
-                              //   revisionOrder === order._id ? null : order._id
-                              // )}
-                              disabled={actionLoading === order._id}
-                            >
-                              <FiRefreshCw /> Request Revision
-                            </button>
-
-                            <button
-                              type="button"
-                              className="client-complete-btn"
-                              onClick={() => handleCompleteOrder(order._id)}
-                              disabled={actionLoading === order._id}
-                            >
-                              {actionLoading === order._id
-                                ? "Processing..."
-                                : "Accept & Complete"}
-                            </button>
-                          </div>
-
-                          {/* {revisionOrder === order._id && (
-                            <div className="client-revision-form">
-                              <label htmlFor={`revision-${order._id}`}>
-                                Explain the changes you need
-                              </label>
-
-                              <textarea
-                                id={`revision-${order._id}`}
-                                rows="4"
-                                minLength={5}
-                                placeholder="Describe the changes you want the freelancer to make..."
-                                value={revisionMessages[order._id] || ""}
-                                onChange={(e) =>
-                                  setRevisionMessages((prev) => ({
-                                    ...prev,
-                                    [order._id]: e.target.value,
-                                  }))
-                                }
-                                disabled={actionLoading === order._id}
-                              />
-
-                              <button
-                                type="button"
-                                className="client-submit-revision-btn"
-                                onClick={() => handleRequestRevision(order._id)}
-                                disabled={actionLoading === order._id}
-                              >
-                                {actionLoading === order._id
-                                  ? "Submitting..."
-                                  : "Submit Revision Request"}
-                              </button>
-                            </div>
-                          )} */}
-                        </div>
-                      )}
-
-
-                      {/* {status === "Completed" && (
-                        reviewedOrders[order._id] ? (
-                          <span className="my-order-reviewed">
-                            <FiStar /> Review Submitted
+                        <div className="my-order-info">
+                          <span className="my-order-reference">
+                            ORDER #{String(order._id).slice(-8).toUpperCase()}
                           </span>
-                        ) : (
-                          <button
-                            type="button"
-                            className="my-order-review-btn"
-                            onClick={() => openReviewForm(order)}
-                          >
-                            <FiStar /> Write Review
-                          </button>
-                        )
-                      )} */}
 
-                      {status === "Completed" && (
-                        reviewCheckErrors[order._id] ? (
-                          <button
-                            type="button"
-                            className="my-order-review-btn"
-                            onClick={fetchOrders}
-                          >
-                            <FiRefreshCw /> Retry Review Check
-                          </button>
-                        ) : reviewedOrders[order._id] ? (
-                          <button
-                            type="button"
-                            className="my-order-review-btn"
-                            onClick={() => editReview(order)}
-                          >
-                            <FiStar /> Edit Review
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className="my-order-review-btn"
-                            onClick={() => openReviewForm(order)}
-                          >
-                            <FiStar /> Write Review
-                          </button>
-                        )
-                      )}
-                    </div>
-                    {/* Live Project Progress */}
-                    {[
-                      "In Progress",
-                      "Delivered",
-                      "Delivered Again",
-                      "Revision Requested",
-                      "Completed",
-                    ].includes(status) && (
-                      <div className="client-progress-section">
-                        <div className="client-progress-heading">
-                          <div>
-                            <strong>Project Progress</strong>
-                            <span>Track your freelancer's work</span>
-                          </div>
+                          <h2>{service.title || "Service order"}</h2>
 
-                          <strong className="client-progress-percentage">
-                            {Math.min(100, Math.max(0, Number(order.progress) || 0))}%
+                          <p>
+                            Freelancer: {freelancer.name || "Not available"}
+                          </p>
+
+                          <p>
+                            Ordered on:{" "}
+                            {formatDate(order.orderDate || order.createdAt)}
+                          </p>
+
+                          <p>
+                            Expected delivery: {formatDate(order.deliveryDate)}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Order amount and status */}
+                      <div className="my-order-footer">
+                        <div className="my-order-price">
+                          <span>Order Amount</span>
+                          <strong>
+                            ₹{Number(order.amount || 0).toLocaleString("en-IN")}
                           </strong>
                         </div>
 
-                        <div className="client-progress-track">
-                          <div
-                            className="client-progress-fill"
-                            style={{
-                              width: `${Math.min(
-                                100,
-                                Math.max(0, Number(order.progress) || 0)
-                              )}%`,
-                            }}
-                          />
-                        </div>
+                        <span
+                          className={`my-order-status status-${getStatusClass(status)}`}
+                        >
+                          {status}
+                        </span>
 
-                        <p>
-                          {status === "Completed"
-                            ? "Your project has been completed."
-                            : status === "Delivered" || status === "Delivered Again"
-                              ? "The freelancer has submitted the delivery."
-                              : status === "Revision Requested"
-                                ? "Your revision request is being processed."
-                                : "Your freelancer is currently working on your project."}
-                        </p>
+                        {/* Open complete order details page */}
+                        <button
+                            type="button"
+                            className="my-order-details-btn"
+                            onClick={() => {
+                              if (isPaymentPending) {
+                                navigate(`/order-confirmation/${order._id}`);
+                              } else {
+                                navigate(`/client-order-details/${order._id}`);
+                              }
+                            }}
+                          >
+                            <FiEye />
+                            {isPaymentPending ? "Complete Payment" : "View Details"}
+                          </button>
+                        {/* <button
+                          type="button"
+                          className="my-order-details-btn"
+                          onClick={() =>
+                            navigate(`/client-order-details/${order._id}`)
+                          }
+                        >
+                          <FiEye /> View Details
+                        </button> */}
+
+                        {/* Chat */}
+                        <button
+                          type="button"
+                          className="my-order-chat-btn"
+                          onClick={() => handleOrderChat(order)}
+                        >
+                          <FiMessageCircle /> Chat
+                        </button>
                       </div>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
+                    </article>
+                  );
+                })}
+              </div>
+
           </>
         )}
 

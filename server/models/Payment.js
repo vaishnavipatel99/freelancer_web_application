@@ -91,12 +91,18 @@ const PaymentSchema = new mongoose.Schema(
     },
 
     // Set after Razorpay returns a payment ID.
-    razorpayPaymentId: {
-      type: String,
-      default: null,
-      unique: true,
-      sparse: true,
-    },
+    // razorpayPaymentId: {
+    //   type: String,
+    //   default: null,
+    //   unique: true,
+    //   sparse: true,
+    // },
+
+        razorpayPaymentId: {
+          type: String,
+          default: undefined,
+        },
+
 
     // Keep this field for compatibility with your existing model.
     transactionId: {
@@ -119,5 +125,17 @@ const PaymentSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+
+PaymentSchema.index(
+  { razorpayPaymentId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      razorpayPaymentId: { $type: "string" },
+    },
+  }
+);
+
 
 module.exports = mongoose.model("Payment", PaymentSchema);
