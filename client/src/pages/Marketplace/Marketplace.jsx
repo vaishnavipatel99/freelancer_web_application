@@ -159,7 +159,7 @@ const Marketplace = () => {
       <section className="marketplace-hero">
         <div className="marketplace-hero-content">
           <span className="marketplace-eyebrow">
-            SKILLBRIDGE MARKETPLACE
+            Skillora MARKETPLACE
           </span>
 
           <h1>Find the right service for your next idea.</h1>
@@ -328,7 +328,7 @@ const Marketplace = () => {
                     ) : (
                       <div className="marketplace-image-placeholder">
                         <span>✦</span>
-                        <small>SkillBridge Service</small>
+                        <small>Skillora Service</small>
                       </div>
                     )}
 

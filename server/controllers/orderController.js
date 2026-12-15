@@ -937,7 +937,7 @@ exports.intentPayment = async (req, res, next) => {
       );
     }
 
-    // Reuse an existing pending gateway order for this SkillBridge order.
+    // Reuse an existing pending gateway order for this Skillora order.
     const existingPayment = await Payment.findOne({
       orderId: order._id,
       clientId: req.user.id,
@@ -962,7 +962,7 @@ exports.intentPayment = async (req, res, next) => {
       currency: "INR",
       receipt: `sb_${order._id.toString()}`,
       notes: {
-        skillBridgeOrderId: order._id.toString(),
+        SkilloraOrderId: order._id.toString(),
         clientId: req.user.id.toString(),
       },
     });
