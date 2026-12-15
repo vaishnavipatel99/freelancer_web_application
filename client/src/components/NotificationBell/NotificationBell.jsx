@@ -239,13 +239,38 @@ const NotificationBell = () => {
         break;
 
       case "NEW_FREELANCER_REGISTERED":
-        navigate("/admin/freelancers");
+        // navigate("/admin/freelancers");
+        if (notification.relatedId) {
+          navigate(`/admin/freelancer-verification/${notification.relatedId}`);
+        } else {
+          navigate("/admin/freelancer-verification");
+        }
         break;
 
       // New review notification
       case "NEW_REVIEW":
         if (userRole === "freelancer") {
           navigate("/freelancer-reviews");
+        }
+        break;
+
+      // New proposal received by client
+      case "NEW_PROPOSAL_RECEIVED":
+        if (userRole === "client" && orderId) {
+          navigate(`/client/project/${orderId}/proposals`);
+        }
+        break;
+
+      // Proposal notifications
+      case "PROPOSAL_ACCEPTED":
+        if (userRole === "freelancer" && orderId) {
+          navigate(`/freelancer-order-details/${orderId}`);
+        }
+        break;
+
+      case "PROPOSAL_REJECTED":
+        if (userRole === "freelancer") {
+          navigate("/available-projects");
         }
         break;
 
