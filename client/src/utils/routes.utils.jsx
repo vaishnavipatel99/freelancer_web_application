@@ -49,6 +49,7 @@ import HowItWorks from "../pages/HowItWorks/HowItWorks";
 import ProjectProposals from "../pages/ProjectProposals/ProjectProposals";
 import ClientOrderDetails from "../pages/ClientOrderDetails/ClientOrderDetails";
 import ClientReviews from "../pages/ClientReviews/ClientReviews"; 
+import AdminFreelancerVerification from "../pages/AdminFreelancerVerification/AdminFreelancerVerification";
 
 const Layout = () => {
   const queryClient = new QueryClient();
@@ -149,6 +150,10 @@ const Routes = [
         path : "/freelancer-order-details/:id",
         element: <FreelancerOrderDetails />,
 
+      },
+      {
+        path: "/admin/freelancer-verification",
+        element: <AdminFreelancerVerification />,
       },
       {
         path: "/available-projects",

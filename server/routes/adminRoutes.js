@@ -3,7 +3,8 @@ const express = require("express");
 const {
   getAdminProfile,
   updateAdminProfile,
-
+  getPendingFreelancers,
+  verifyFreelancer,
   getAllClients,
   getClientById,
   updateClientStatus,
@@ -100,6 +101,27 @@ router.get(
   isRole("Admin"),
   getAllFreelancers
 );
+
+
+
+// Get all pending freelancers
+router.get(
+  "/freelancers/pending",
+  isAuth,
+  isRole("Admin"),
+  getPendingFreelancers
+);
+
+// Approve or reject freelancer profile
+router.put(
+  "/freelancers/:id/verification",
+  isAuth,
+  isRole("Admin"),
+  verifyFreelancer
+);
+
+
+
 
 // Get single freelancer
 router.get(

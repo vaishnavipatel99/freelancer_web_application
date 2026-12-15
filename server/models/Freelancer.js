@@ -99,6 +99,29 @@ const FreelancerSchema = new mongoose.Schema(
       enum: ["Active", "Inactive", "Blocked"],
       default: "Active",
     },
+    // admin verifcation details
+    verificationStatus: {
+      type: String,
+      enum: ["Pending", "Approved", "Rejected"],
+      default: "Pending",
+    },
+
+    rejectionReason: {
+      type: String,
+      default: "",
+    },
+
+    verifiedAt: {
+      type: Date,
+      default: null,
+    },
+
+    verifiedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Admin",
+      default: null,
+    },
+
   },
   {
     timestamps: true,

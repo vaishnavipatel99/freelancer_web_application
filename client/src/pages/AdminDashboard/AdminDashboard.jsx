@@ -12,6 +12,7 @@ import {
   FiBarChart2,
   FiRefreshCw,
   FiCheckCircle,
+  FiUserCheck,
 } from "react-icons/fi";
 
 import request from "../../utils/request.utils";
@@ -95,6 +96,13 @@ const AdminDashboard = () => {
       icon: <FiBriefcase />,
       path: "/admin/freelancers",
     },
+    {
+    title: "Freelancer Verification",
+    value: "Review Pending Profiles",
+    icon: <FiUserCheck />,
+    path: "/admin/freelancer-verification",
+    color: "purple",
+  },
     {
       title: "Categories",
       description: "Add, update and remove categories.",

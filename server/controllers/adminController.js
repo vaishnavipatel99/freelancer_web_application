@@ -168,6 +168,108 @@ exports.deleteClient = async (req, res, next) => {
 };
 
 
+
+// Get all pending freelancers
+exports.getPendingFreelancers = async (req, res, next) => {
+  try {
+    const freelancers = await Freelancer.find({
+      verificationStatus: "Pending",
+    })
+      .select("-password")
+      .populate("groupId", "groupName")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: freelancers.length,
+      data: freelancers,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+// Approve or Reject freelancer profile
+exports.verifyFreelancer = async (req, res, next) => {
+  try {
+    const { verificationStatus, rejectionReason } = req.body;
+
+    // Validate verification status
+    if (!["Approved", "Rejected"].includes(verificationStatus)) {
+      return next(
+        createError(
+          400,
+          "Verification status must be Approved or Rejected"
+        )
+      );
+    }
+
+    // Rejection reason is required
+    if (
+      verificationStatus === "Rejected" &&
+      (!rejectionReason || !rejectionReason.trim())
+    ) {
+      return next(
+        createError(400, "Rejection reason is required")
+      );
+    }
+
+    const freelancer = await Freelancer.findById(req.params.id);
+
+    if (!freelancer) {
+      return next(
+        createError(404, "Freelancer not found")
+      );
+    }
+
+    // Only pending profiles can be reviewed
+    if (freelancer.verificationStatus !== "Pending") {
+      return next(
+        createError(
+          400,
+          "This freelancer profile has already been reviewed"
+        )
+      );
+    }
+
+    freelancer.verificationStatus = verificationStatus;
+
+    // Save admin who reviewed the profile
+    freelancer.verifiedBy = req.user.id;
+
+    if (verificationStatus === "Approved") {
+      freelancer.verifiedAt = new Date();
+      freelancer.rejectionReason = "";
+    } else {
+      freelancer.verifiedAt = null;
+      freelancer.rejectionReason = rejectionReason.trim();
+    }
+
+    await freelancer.save();
+
+    const result = freelancer.toObject();
+    delete result.password;
+
+    res.status(200).json({
+      success: true,
+      message:
+        verificationStatus === "Approved"
+          ? "Freelancer profile approved successfully"
+          : "Freelancer profile rejected successfully",
+      data: result,
+    });
+
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+
+
+
+
 // ======================================================
 // FREELANCER MANAGEMENT
 // ======================================================
