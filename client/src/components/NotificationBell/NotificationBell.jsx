@@ -17,9 +17,13 @@ const NotificationBell = () => {
   const [error, setError] = useState("");
 
   // Fetch logged-in user's notifications
-  const fetchNotifications = async () => {
+  const fetchNotifications = async (showLoader = true) => {
     try {
-      setLoading(true);
+      // setLoading(true);
+      if (showLoader) {
+        setLoading(true);
+      }
+
       setError("");
 
       const response = await axios.get(API_URL, {
@@ -44,12 +48,23 @@ const NotificationBell = () => {
         "Unable to load notifications."
       );
     } finally {
-      setLoading(false);
+      // setLoading(false);
+      if (showLoader) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
     fetchNotifications();
+
+    // Automatically check for new notifications every 5 seconds
+    const interval = setInterval(() => {
+      fetchNotifications(false);
+    }, 5000);
+
+    // Clear interval when component unmounts
+    return () => clearInterval(interval);
   }, []);
 
   // Mark one notification as read
