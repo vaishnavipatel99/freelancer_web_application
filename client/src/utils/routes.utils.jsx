@@ -152,7 +152,7 @@ const Routes = [
 
       },
       {
-        path: "/admin/freelancer-verification",
+        path: "/admin/freelancer-verification/:id?",
         element: <AdminFreelancerVerification />,
       },
       {

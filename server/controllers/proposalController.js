@@ -105,6 +105,23 @@ exports.submitProposal = async (req, res, next) => {
       relevantExperience: relevantExperience?.trim() || "",
     });
 
+    // Notify the client about the new proposal
+    try {
+      await Notification.create({
+        recipientType: "CLIENT",
+        recipientId: project.clientId,
+        type: "NEW_PROPOSAL_RECEIVED",
+        title: "New Proposal Received",
+        message: `A freelancer has submitted a proposal for your project "${project.title}".`,
+        relatedId: project._id,
+      });
+    } catch (notificationError) {
+      console.error(
+        "New proposal notification error:",
+        notificationError.message
+      );
+    }
+
     res.status(201).json({
       success: true,
       message: "Proposal submitted successfully",
@@ -381,7 +398,7 @@ exports.acceptProposal = async (req, res, next) => {
   } catch (err) {
     // Compensate if order creation or proposal updates fail
     if (createdOrder) {
-      await Order.findByIdAndDelete(createdOrder._id).catch(() => {});
+      await Order.findByIdAndDelete(createdOrder._id).catch(() => { });
     }
 
     if (projectLocked && projectId) {
@@ -394,7 +411,7 @@ exports.acceptProposal = async (req, res, next) => {
         {
           $set: { status: "Open" },
         }
-      ).catch(() => {});
+      ).catch(() => { });
     }
 
     if (err.name === "CastError") {
