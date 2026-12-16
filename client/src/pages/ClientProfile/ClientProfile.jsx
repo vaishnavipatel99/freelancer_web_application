@@ -203,6 +203,10 @@ const ClientProfile = () => {
         location: profile.location.trim(),
       };
 
+      // Log the image URL being sent
+      console.log("Sending profile image:", payload.profileImage);
+
+
       const res = await request.put(
         `/clients/${userId}`,
         payload,
@@ -212,7 +216,10 @@ const ClientProfile = () => {
           },
         }
       );
-
+      // ADD THIS LOG
+    
+      // Log the response AFTER the API request
+      console.log("Updated client response:", res.data);
       const updated = res.data.data;
 
       // Keep the stored login information in sync.

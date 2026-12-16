@@ -29,6 +29,7 @@ const AdminUsers = ({ type }) => {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
+  const [updatingStatusId, setUpdatingStatusId] = useState(null);
   // const [error, setError] = useState("");
   // const [message, setMessage] = useState("");
 
@@ -90,6 +91,134 @@ const AdminUsers = ({ type }) => {
       setDeletingId(null);
     }
   };
+
+
+  // const handleStatusChange = async (user) => {
+  //     const newStatus = user.status === "Blocked" ? "Active" : "Blocked";
+
+  //     const confirmed = window.confirm(
+  //       `Are you sure you want to ${
+  //         newStatus === "Blocked" ? "block" : "unblock"
+  //       } ${user.name}?`
+  //     );
+
+  //     if (!confirmed) return;
+
+  //     setUpdatingStatusId(user._id);
+
+  //     try {
+  //       const response = await request.put(
+  //         `${endpoint}/${user._id}/status`,
+  //         { status: newStatus }
+  //       );
+
+  //       setUsers((previous) =>
+  //         previous.map((item) =>
+  //           item._id === user._id
+  //             ? { ...item, status: response.data.data.status }
+  //             : item
+  //         )
+  //       );
+
+  //       toast.success(
+  //         `Freelancer ${
+  //           newStatus === "Blocked" ? "blocked" : "unblocked"
+  //         } successfully.`
+  //       );
+  //     } catch (err) {
+  //       toast.error(
+  //         err.response?.data?.message ||
+  //         err.response?.data?.error ||
+  //         "Unable to update freelancer status."
+  //       );
+  //     } finally {
+  //       setUpdatingStatusId(null);
+  //     }
+  //   };
+
+const handleStatusChange = (user) => {
+  const newStatus = user.status === "Blocked" ? "Active" : "Blocked";
+
+  toast(
+    `Are you sure you want to ${
+      newStatus === "Blocked" ? "block" : "unblock"
+    } ${user.name}?`,
+    {
+      description:
+        newStatus === "Blocked"
+          ? "This freelancer will no longer be visible in the marketplace."
+          : "This freelancer's active services will become visible again.",
+
+      duration: 10000,
+
+      style: {
+        background: "#f0fdf4",
+        border: "1px solid #86efac",
+        color: "#166534",
+        borderRadius: "12px",
+        padding: "16px",
+      },
+
+      actionButtonStyle: {
+        background: "#16a34a",
+        color: "#ffffff",
+        borderRadius: "7px",
+        padding: "7px 16px",
+        fontWeight: "600",
+      },
+
+      cancelButtonStyle: {
+        background: "#ffffff",
+        color: "#475569",
+        border: "1px solid #d1d5db",
+        borderRadius: "7px",
+        padding: "7px 14px",
+      },
+
+      action: {
+        label: newStatus === "Blocked" ? "Block" : "Unblock",
+        onClick: async () => {
+          setUpdatingStatusId(user._id);
+
+          try {
+            const response = await request.put(
+              `${endpoint}/${user._id}/status`,
+              { status: newStatus }
+            );
+
+            setUsers((previous) =>
+              previous.map((item) =>
+                item._id === user._id
+                  ? { ...item, status: response.data.data.status }
+                  : item
+              )
+            );
+
+            toast.success(
+              `Freelancer ${
+                newStatus === "Blocked" ? "blocked" : "unblocked"
+              } successfully.`
+            );
+          } catch (err) {
+            toast.error(
+              err.response?.data?.message ||
+              err.response?.data?.error ||
+              "Unable to update freelancer status."
+            );
+          } finally {
+            setUpdatingStatusId(null);
+          }
+        },
+      },
+
+      cancel: {
+        label: "Cancel",
+        onClick: () => {},
+      },
+    }
+  );
+};
+
 
   const filteredUsers = users.filter((user) => {
     const query = search.toLowerCase().trim();
@@ -201,7 +330,8 @@ const AdminUsers = ({ type }) => {
                   )}
                   <th>Status</th>
                   <th>Joined</th>
-                  <th>Action</th>
+                  {!isClient && <th>Action</th>}
+                  {/* <th>Action</th> */}
                 </tr>
               </thead>
 
@@ -280,7 +410,28 @@ const AdminUsers = ({ type }) => {
                         : "—"}
                     </td>
 
-                    <td>
+                    {!isClient && (
+                      <td>
+                        <button
+                          type="button"
+                          className={
+                            user.status === "Blocked"
+                              ? "users-unblock-button"
+                              : "users-block-button"
+                          }
+                          disabled={updatingStatusId === user._id}
+                          onClick={() => handleStatusChange(user)}
+                        >
+                          {updatingStatusId === user._id
+                            ? "Updating..."
+                            : user.status === "Blocked"
+                            ? "Unblock"
+                            : "Block"}
+                        </button>
+                      </td>
+                    )}
+
+                    {/* <td>
                       <button
                         type="button"
                         className="users-delete-button"
@@ -290,7 +441,7 @@ const AdminUsers = ({ type }) => {
                         <FiTrash2 />
                         {deletingId === user._id ? "Deleting..." : "Delete"}
                       </button>
-                    </td>
+                    </td> */}
                   </tr>
                 ))}
               </tbody>

@@ -1,6 +1,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "sonner";
 import {
   FiArrowLeft,
   FiUser,
@@ -56,7 +57,7 @@ const ProjectProposals = () => {
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  // const [notice, setNotice] = useState("");
   const [actionLoading, setActionLoading] = useState("");
 
   const token = localStorage.getItem("token");
@@ -118,98 +119,248 @@ const ProjectProposals = () => {
     fetchProposals();
   }, [fetchProposals]);
 
-  const handleAccept = async (proposal) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to accept this freelancer's proposal? An order will be created."
-    );
+  // const handleAccept = async (proposal) => {
+  //   const confirmed = window.confirm(
+  //     "Are you sure you want to accept this freelancer's proposal? An order will be created."
+  //   );
 
-    if (!confirmed) return;
+  //   if (!confirmed) return;
 
-    try {
-      setActionLoading(proposal._id);
-      setError("");
-      setNotice("");
+  //   try {
+  //     setActionLoading(proposal._id);
+  //     setError("");
+  //     setNotice("");
 
-      const response = await request.patch(
-        `/proposals/${proposal._id}/accept`,
-        {},
-        authConfig
-      );
+  //     const response = await request.patch(
+  //       `/proposals/${proposal._id}/accept`,
+  //       {},
+  //       authConfig
+  //     );
 
-      const createdOrder = response.data?.data?.order;
+  //     const createdOrder = response.data?.data?.order;
 
-      setNotice(
-        response.data?.message ||
-          "Proposal accepted and order created successfully."
-      );
+  //     setNotice(
+  //       response.data?.message ||
+  //         "Proposal accepted and order created successfully."
+  //     );
 
-      // Update the selected proposal and other pending proposals locally.
-      setProposals((previous) =>
-        previous.map((item) => ({
-          ...item,
-          status:
-            item._id === proposal._id
-              ? "Accepted"
-              : item.status === "Pending"
-                ? "Rejected"
-                : item.status,
-        }))
-      );
+  //     // Update the selected proposal and other pending proposals locally.
+  //     setProposals((previous) =>
+  //       previous.map((item) => ({
+  //         ...item,
+  //         status:
+  //           item._id === proposal._id
+  //             ? "Accepted"
+  //             : item.status === "Pending"
+  //               ? "Rejected"
+  //               : item.status,
+  //       }))
+  //     );
 
-      if (createdOrder?._id) {
-        const goToOrder = window.confirm(
-          "Your order has been created. Would you like to view the order now?"
-        );
+  //     if (createdOrder?._id) {
+  //       const goToOrder = window.confirm(
+  //         "Your order has been created. Would you like to view the order now?"
+  //       );
 
-        if (goToOrder) {
-          navigate(`/order-confirmation/${createdOrder._id}`);
+  //       if (goToOrder) {
+  //         navigate(`/order-confirmation/${createdOrder._id}`);
+  //       }
+  //     }
+  //   } catch (err) {
+  //     console.error("Accept proposal error:", err.response?.data || err);
+  //     setError(getErrorMessage(err, "Unable to accept this proposal."));
+  //   } finally {
+  //     setActionLoading("");
+  //   }
+  // };
+
+  const handleAccept = (proposal) => {
+  toast("Accept this freelancer's proposal?", {
+    description:
+      "An order will be created after you accept this proposal.",
+    duration: Infinity,
+    style: {
+      background: "#F0FDF4",
+      border: "1px solid #86EFAC",
+      color: "#166534",
+      borderRadius: "12px",
+      padding: "16px",
+    },
+    action: {
+      label: "Confirm",
+      onClick: async () => {
+        try {
+          setActionLoading(proposal._id);
+          setError("");
+
+          const response = await request.patch(
+            `/proposals/${proposal._id}/accept`,
+            {},
+            authConfig
+          );
+
+          const createdOrder = response.data?.data?.order;
+
+          setProposals((previous) =>
+            previous.map((item) => ({
+              ...item,
+              status:
+                item._id === proposal._id
+                  ? "Accepted"
+                  : item.status === "Pending"
+                    ? "Rejected"
+                    : item.status,
+            }))
+          );
+
+          toast.success(
+            response.data?.message ||
+              "Proposal accepted and order created successfully.",
+            {
+              style: {
+                background: "#DCFCE7",
+                border: "1px solid #86EFAC",
+                color: "#166534",
+              },
+            }
+          );
+
+          if (createdOrder?._id) {
+            toast("Your order has been created!", {
+              description: "Would you like to view the order now?",
+              duration: Infinity,
+              style: {
+                background: "#F0FDF4",
+                border: "1px solid #86EFAC",
+                color: "#166534",
+                borderRadius: "12px",
+                padding: "16px",
+              },
+              action: {
+                label: "View Order",
+                onClick: () =>
+                  navigate(`/order-confirmation/${createdOrder._id}`),
+              },
+              cancel: {
+                label: "Stay Here",
+                onClick: () => {},
+              },
+            });
+          }
+        } catch (err) {
+          console.error("Accept proposal error:", err.response?.data || err);
+
+          toast.error(
+            getErrorMessage(err, "Unable to accept this proposal.")
+          );
+        } finally {
+          setActionLoading("");
         }
-      }
-    } catch (err) {
-      console.error("Accept proposal error:", err.response?.data || err);
-      setError(getErrorMessage(err, "Unable to accept this proposal."));
-    } finally {
-      setActionLoading("");
-    }
-  };
+      },
+    },
+    cancel: {
+      label: "Cancel",
+      onClick: () => {},
+    },
+  });
+};
+  // const handleReject = async (proposal) => {
+  //   const confirmed = window.confirm(
+  //     "Are you sure you want to reject this proposal?"
+  //   );
 
-  const handleReject = async (proposal) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to reject this proposal?"
-    );
+  //   if (!confirmed) return;
 
-    if (!confirmed) return;
+  //   try {
+  //     setActionLoading(proposal._id);
+  //     setError("");
+  //     setNotice("");
 
-    try {
-      setActionLoading(proposal._id);
-      setError("");
-      setNotice("");
+  //     const response = await request.patch(
+  //       `/proposals/${proposal._id}/reject`,
+  //       {},
+  //       authConfig
+  //     );
 
-      const response = await request.patch(
-        `/proposals/${proposal._id}/reject`,
-        {},
-        authConfig
-      );
+  //     setProposals((previous) =>
+  //       previous.map((item) =>
+  //         item._id === proposal._id
+  //           ? { ...item, status: "Rejected" }
+  //           : item
+  //       )
+  //     );
 
-      setProposals((previous) =>
-        previous.map((item) =>
-          item._id === proposal._id
-            ? { ...item, status: "Rejected" }
-            : item
-        )
-      );
+  //     setNotice(
+  //       response.data?.message || "Proposal rejected successfully."
+  //     );
+  //   } catch (err) {
+  //     console.error("Reject proposal error:", err.response?.data || err);
+  //     setError(getErrorMessage(err, "Unable to reject this proposal."));
+  //   } finally {
+  //     setActionLoading("");
+  //   }
+  // };
 
-      setNotice(
-        response.data?.message || "Proposal rejected successfully."
-      );
-    } catch (err) {
-      console.error("Reject proposal error:", err.response?.data || err);
-      setError(getErrorMessage(err, "Unable to reject this proposal."));
-    } finally {
-      setActionLoading("");
-    }
-  };
+  const handleReject = (proposal) => {
+  toast("Reject this proposal?", {
+    description:
+      "Are you sure you want to reject this freelancer's proposal?",
+    duration: Infinity,
+    style: {
+      background: "#F0FDF4",
+      border: "1px solid #86EFAC",
+      color: "#166534",
+      borderRadius: "12px",
+      padding: "16px",
+    },
+    action: {
+      label: "Reject",
+      onClick: async () => {
+        try {
+          setActionLoading(proposal._id);
+          setError("");
 
+          const response = await request.patch(
+            `/proposals/${proposal._id}/reject`,
+            {},
+            authConfig
+          );
+
+          setProposals((previous) =>
+            previous.map((item) =>
+              item._id === proposal._id
+                ? { ...item, status: "Rejected" }
+                : item
+            )
+          );
+
+          toast.success(
+            response.data?.message || "Proposal rejected successfully.",
+            {
+              style: {
+                background: "#DCFCE7",
+                border: "1px solid #86EFAC",
+                color: "#166534",
+              },
+            }
+          );
+        } catch (err) {
+          console.error("Reject proposal error:", err.response?.data || err);
+
+          toast.error(
+            getErrorMessage(err, "Unable to reject this proposal.")
+          );
+        } finally {
+          setActionLoading("");
+        }
+      },
+    },
+    cancel: {
+      label: "Cancel",
+      onClick: () => {},
+    },
+  });
+};
   const pendingCount = proposals.filter(
     (proposal) => proposal.status === "Pending"
   ).length;
@@ -287,12 +438,12 @@ const ProjectProposals = () => {
           </div>
         )}
 
-        {notice && (
+        {/* {notice && (
           <div className="project-proposals-alert success">
             <FiCheckCircle />
             <span>{notice}</span>
           </div>
-        )}
+        )} */}
 
         <section className="project-proposals-stats">
           <div className="proposal-stat-card">

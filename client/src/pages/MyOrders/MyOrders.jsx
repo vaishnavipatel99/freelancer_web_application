@@ -471,6 +471,16 @@ const MyOrders = () => {
                       ? order.serviceId
                       : {};
 
+                    const project =
+                      order.projectId && typeof order.projectId === "object"
+                        ? order.projectId
+                        : {};
+
+                    const orderTitle =
+                      project.title ||
+                      service.title ||
+                      "Service order";
+
                   const freelancer =
                     order.freelancerId && typeof order.freelancerId === "object"
                       ? order.freelancerId
@@ -502,7 +512,8 @@ const MyOrders = () => {
                             ORDER #{String(order._id).slice(-8).toUpperCase()}
                           </span>
 
-                          <h2>{service.title || "Service order"}</h2>
+                          {/* <h2>{service.title || "Service order"}</h2> */}
+                          <h2>{orderTitle}</h2>
 
                           <p>
                             Freelancer: {freelancer.name || "Not available"}

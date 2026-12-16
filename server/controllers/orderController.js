@@ -143,6 +143,46 @@ exports.createOrder = async (req, res, next) => {
 
 
 // get order
+// exports.getOrders = async (req, res, next) => {
+//   try {
+//     let filters = {};
+
+//     if (req.user.role === "Client") {
+//       filters.clientId = req.user.id;
+//     } else if (req.user.role === "Freelancer") {
+//       filters.freelancerId = req.user.id;
+//     } else if (req.user.role === "Admin") {
+//       filters = {};
+//     } else {
+//       return next(createError(403, "Access denied"));
+//     }
+
+//     const orders = await Order.find(filters)
+//       .populate(
+//         "clientId",
+//         "name email profileImage location"
+//       )
+//       .populate(
+//         "freelancerId",
+//         "name email profileImage skills"
+//       )
+//       .populate(
+//         "serviceId",
+//         "title description price deliveryTime"
+//       )
+//       .sort({ createdAt: -1 });
+
+//     res.status(200).json({
+//       success: true,
+//       data: orders,
+//     });
+//   } catch (err) {
+//     next(err);
+//   }
+// };
+
+
+// Get orders
 exports.getOrders = async (req, res, next) => {
   try {
     let filters = {};
@@ -158,18 +198,10 @@ exports.getOrders = async (req, res, next) => {
     }
 
     const orders = await Order.find(filters)
-      .populate(
-        "clientId",
-        "name email profileImage location"
-      )
-      .populate(
-        "freelancerId",
-        "name email profileImage skills"
-      )
-      .populate(
-        "serviceId",
-        "title description price deliveryTime"
-      )
+      .populate("clientId", "name email profileImage location")
+      .populate("freelancerId", "name email profileImage skills")
+      .populate("serviceId", "title description price deliveryTime")
+      .populate("projectId", "title")
       .sort({ createdAt: -1 });
 
     res.status(200).json({
@@ -180,6 +212,7 @@ exports.getOrders = async (req, res, next) => {
     next(err);
   }
 };
+
 
 //update order status
 // exports.updateOrderStatus = async (req, res, next) => {

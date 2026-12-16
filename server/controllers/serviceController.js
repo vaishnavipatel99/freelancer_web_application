@@ -1,180 +1,7 @@
-// const Service = require("../models/Service");
-// const createError = require("../utils/createError");
-
-// exports.addService = async (req, res, next) => {
-//   try {
-//     if (req.user.role !== "Freelancer") {
-//       return next(
-//         createError(403, "Only freelancers can create services")
-//       );
-//     }
-
-//     const service = await Service.create({
-//       ...req.body,
-//       freelancerId: req.user.id,
-//     });
-
-//     return res.status(201).json({
-//       success: true,
-//       data: service,
-//     });
-//   } catch (err) {
-//     next(err);
-//   }
-// };
-
-// exports.getAllServices = async (req, res, next) => {
-//   try {
-//     const filters = {};
-
-//     if (req.query.search) {
-//       filters.title = {
-//         $regex: req.query.search,
-//         $options: "i",
-//       };
-//     }
-
-//     if (req.query.min || req.query.max) {
-//       filters.price = {};
-
-//       if (req.query.min) {
-//         filters.price.$gte = Number(req.query.min);
-//       }
-
-//       if (req.query.max) {
-//         filters.price.$lte = Number(req.query.max);
-//       }
-//     }
-
-//     if (req.query.categoryId) {
-//       filters.categoryId = req.query.categoryId;
-//     }
-
-//     if (req.query.freelancerId) {
-//       filters.freelancerId = req.query.freelancerId;
-//     }
-
-//     filters.status = "Active";
-
-//     const services = await Service.find(filters)
-//       .populate(
-//         "freelancerId",
-//         "name email profileImage bio skills location"
-//       )
-//       .populate(
-//         "categoryId",
-//         "categoryName description image"
-//       )
-//       .sort({ createdAt: -1 });
-
-//     res.status(200).json({
-//       success: true,
-//       data: services,
-//     });
-//   } catch (err) {
-//     next(err);
-//   }
-// };
-
-// exports.getService = async (req, res, next) => {
-//   try {
-//     const service = await Service.findById(req.params.id)
-//       .populate(
-//         "freelancerId",
-//         "name email profileImage bio skills experience education languages location"
-//       )
-//       .populate(
-//         "categoryId",
-//         "categoryName description image"
-//       );
-
-//     if (!service) {
-//       return next(createError(404, "Service not found"));
-//     }
-
-//     res.status(200).json({
-//       success: true,
-//       data: service,
-//     });
-//   } catch (err) {
-//     next(err);
-//   }
-// };
-
-// exports.updateService = async (req, res, next) => {
-//   try {
-//     const service = await Service.findById(req.params.id);
-
-//     if (!service) {
-//       return next(createError(404, "Service not found"));
-//     }
-
-//     if (
-//       service.freelancerId.toString() !==
-//       req.user.id.toString()
-//     ) {
-//       return next(
-//         createError(
-//           403,
-//           "You are not authorized to update this service"
-//         )
-//       );
-//     }
-
-//     const updatedService = await Service.findByIdAndUpdate(
-//       req.params.id,
-//       req.body,
-//       {
-//         new: true,
-//         runValidators: true,
-//       }
-//     );
-
-//     res.status(200).json({
-//       success: true,
-//       data: updatedService,
-//     });
-//   } catch (err) {
-//     next(err);
-//   }
-// };
-
-// exports.deleteService = async (req, res, next) => {
-//   try {
-//     const service = await Service.findById(req.params.id);
-
-//     if (!service) {
-//       return next(createError(404, "Service not found"));
-//     }
-
-//     if (
-//       service.freelancerId.toString() !==
-//       req.user.id.toString()
-//     ) {
-//       return next(
-//         createError(
-//           403,
-//           "You are not authorized to delete this service"
-//         )
-//       );
-//     }
-
-//     service.status = "Deleted";
-//     await service.save();
-
-//     res.status(200).json({
-//       success: true,
-//       data: service,
-//     });
-//   } catch (err) {
-//     next(err);
-//   }
-// };
-
-
 const Service = require("../models/Service");
 const Category = require("../models/Category");
 const createError = require("../utils/createError");
+const Freelancer = require("../models/Freelancer");
 
 // Fields freelancers are allowed to set or update
 const allowedFields = [
@@ -252,10 +79,17 @@ exports.addService = async (req, res, next) => {
 };
 
 // GET ALL ACTIVE SERVICES + SEARCH + FILTER
+// GET ALL ACTIVE SERVICES + SEARCH + FILTER
 exports.getAllServices = async (req, res, next) => {
   try {
+    // Get only freelancers whose accounts are Active
+    const activeFreelancerIds = await Freelancer.distinct("_id", {
+      status: "Active",
+    });
+
     const filters = {
       status: "Active",
+      freelancerId: { $in: activeFreelancerIds },
     };
 
     if (req.query.search) {
@@ -290,7 +124,7 @@ exports.getAllServices = async (req, res, next) => {
     }
 
     if (req.query.freelancerId) {
-      filters.freelancerId = req.query.freelancerId;
+      filters.freelancerId.$eq = req.query.freelancerId;
     }
 
     const services = await Service.find(filters)
@@ -314,6 +148,69 @@ exports.getAllServices = async (req, res, next) => {
   }
 };
 
+// exports.getAllServices = async (req, res, next) => {
+//   try {
+//     const filters = {
+//       status: "Active",
+//     };
+
+//     if (req.query.search) {
+//       filters.title = {
+//         $regex: req.query.search,
+//         $options: "i",
+//       };
+//     }
+
+//     if (req.query.min !== undefined || req.query.max !== undefined) {
+//       filters.price = {};
+
+//       if (req.query.min !== undefined) {
+//         filters.price.$gte = Number(req.query.min);
+//       }
+
+//       if (req.query.max !== undefined) {
+//         filters.price.$lte = Number(req.query.max);
+//       }
+
+//       if (
+//         Object.values(filters.price).some(
+//           (value) => !Number.isFinite(value) || value < 0
+//         )
+//       ) {
+//         return next(createError(400, "Invalid price filter"));
+//       }
+//     }
+
+//     if (req.query.categoryId) {
+//       filters.categoryId = req.query.categoryId;
+//     }
+
+//     if (req.query.freelancerId) {
+//       filters.freelancerId = req.query.freelancerId;
+//     }
+
+//     const services = await Service.find(filters)
+//       .populate(
+//         "freelancerId",
+//         "name email profileImage bio skills location"
+//       )
+//       .populate(
+//         "categoryId",
+//         "categoryName description image"
+//       )
+//       .sort({ createdAt: -1 });
+
+//     return res.status(200).json({
+//       success: true,
+//       count: services.length,
+//       data: services,
+//     });
+//   } catch (err) {
+//     next(err);
+//   }
+// };
+
+// GET SINGLE ACTIVE SERVICE
 // GET SINGLE ACTIVE SERVICE
 exports.getService = async (req, res, next) => {
   try {
@@ -323,14 +220,18 @@ exports.getService = async (req, res, next) => {
     })
       .populate(
         "freelancerId",
-        "name email profileImage bio skills experience education languages location"
+        "name email profileImage bio skills experience education languages location status"
       )
       .populate(
         "categoryId",
         "categoryName description image"
       );
 
-    if (!service) {
+    if (
+      !service ||
+      !service.freelancerId ||
+      service.freelancerId.status !== "Active"
+    ) {
       return next(createError(404, "Service not found"));
     }
 
@@ -342,6 +243,36 @@ exports.getService = async (req, res, next) => {
     next(err);
   }
 };
+
+
+
+// exports.getService = async (req, res, next) => {
+//   try {
+//     const service = await Service.findOne({
+//       _id: req.params.id,
+//       status: "Active",
+//     })
+//       .populate(
+//         "freelancerId",
+//         "name email profileImage bio skills experience education languages location"
+//       )
+//       .populate(
+//         "categoryId",
+//         "categoryName description image"
+//       );
+
+//     if (!service) {
+//       return next(createError(404, "Service not found"));
+//     }
+
+//     return res.status(200).json({
+//       success: true,
+//       data: service,
+//     });
+//   } catch (err) {
+//     next(err);
+//   }
+// };
 
 // UPDATE SERVICE
 exports.updateService = async (req, res, next) => {

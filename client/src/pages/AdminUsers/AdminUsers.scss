@@ -329,6 +329,64 @@
   text-align: center;
 }
 
+
+.users-block-button,
+.users-unblock-button {
+  min-width: 82px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+// Block button
+.users-block-button {
+  color: #dc2626;
+  background: #fff1f2;
+  border: 1px solid #fecaca;
+
+  &:hover:not(:disabled) {
+    color: #ffffff;
+    background: #dc2626;
+    border-color: #dc2626;
+    box-shadow: 0 3px 8px rgba(220, 38, 38, 0.15);
+  }
+}
+
+// Unblock button
+.users-unblock-button {
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+
+  &:hover:not(:disabled) {
+    color: #ffffff;
+    background: #15803d;
+    border-color: #15803d;
+    box-shadow: 0 3px 8px rgba(21, 128, 61, 0.15);
+  }
+}
+
+.users-block-button:focus-visible,
+.users-unblock-button:focus-visible {
+  outline: 3px solid rgba(99, 102, 241, 0.2);
+  outline-offset: 2px;
+}
+
+
 @media (max-width: 900px) {
   .admin-users {
     padding: 24px 16px;

@@ -1,6 +1,8 @@
 
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "sonner";
+
 import {
   FiArrowLeft,
   FiPackage,
@@ -100,7 +102,7 @@ const FreelancerOrderDetails = () => {
       const role = localStorage.getItem("role");
 
       if (role !== "Freelancer") {
-        setError("Only freelancers can access this order.");
+        toast.error("Only freelancers can access this order.");
         return;
       }
 
@@ -116,7 +118,7 @@ const FreelancerOrderDetails = () => {
       );
 
       if (!freelancerId) {
-        setError("Please log in again to view this order.");
+        toast.error("Please log in again to view this order.");
         return;
       }
 
@@ -137,7 +139,7 @@ const FreelancerOrderDetails = () => {
       );
 
       if (!foundOrder) {
-        setError("Order not found.");
+        toast.error("Order not found.");
         return;
       }
 
@@ -147,7 +149,7 @@ const FreelancerOrderDetails = () => {
         foundOrder.sellerId;
 
       if (getId(assignedFreelancer) !== freelancerId) {
-        setError("You are not authorized to view this order.");
+        toast.error("You are not authorized to view this order.");
         return;
       }
 
@@ -161,7 +163,7 @@ const FreelancerOrderDetails = () => {
       //   "Unable to load order details."
       // );
       if (showLoader) {
-        setError(
+        toast.error(
           err.response?.data?.message ||
           "Unable to load order details."
         );
@@ -199,12 +201,12 @@ const FreelancerOrderDetails = () => {
 
       await request.patch(`/orders/${id}/start`);
 
-      alert("Work started successfully!");
+      toast.success("Work started successfully!");
 
       // await fetchOrder();
       await fetchOrder(false);
     } catch (err) {
-      alert(
+      toast.error(
         err.response?.data?.message ||
         "Unable to start work."
       );
@@ -216,7 +218,7 @@ const FreelancerOrderDetails = () => {
   // Update project progress
   const handleUpdateProgress = async () => {
     if (!Number.isInteger(Number(progress)) || progress < 10 || progress > 100) {
-      alert("Please select progress between 10% and 100%.");
+      toast.error("Please select progress between 10% and 100%.");
       return;
     }
 
@@ -227,12 +229,12 @@ const FreelancerOrderDetails = () => {
         progress: Number(progress),
       });
 
-      alert("Project progress updated successfully!");
+      toast.success("Project progress updated successfully!");
 
       // await fetchOrder();
       await fetchOrder(false);
     } catch (err) {
-      alert(
+      toast.error(
         err.response?.data?.message ||
         "Unable to update project progress."
       );
@@ -259,12 +261,12 @@ const FreelancerOrderDetails = () => {
   // Submit delivery or revised delivery
   const handleSubmitDelivery = async () => {
     if (deliveryMessage.trim().length < 10) {
-      alert("Delivery message must contain at least 10 characters.");
+      toast.error("Delivery message must contain at least 10 characters.");
       return;
     }
 
     if (deliveryFiles.length === 0) {
-      alert("Please select at least one delivery file.");
+      toast.error("Please select at least one delivery file.");
       return;
     }
 
@@ -287,7 +289,7 @@ const FreelancerOrderDetails = () => {
 
       await request.post(endpoint, formData);
 
-      alert(
+      toast.success(
         isRevision
           ? "Revised delivery submitted successfully!"
           : "Delivery submitted successfully!"
@@ -300,7 +302,7 @@ const FreelancerOrderDetails = () => {
       // await fetchOrder();
       await fetchOrder(false);
     } catch (err) {
-      alert(
+      toast.error(
         err.response?.data?.message ||
         "Unable to submit delivery. Please try again."
       );
@@ -331,7 +333,7 @@ const FreelancerOrderDetails = () => {
           : {};
 
     if (!clientId || !freelancerId || !id) {
-      alert("Unable to open chat. Order information is missing.");
+      toast.error("Unable to open chat. Order information is missing.");
       return;
     }
 
@@ -344,7 +346,13 @@ const FreelancerOrderDetails = () => {
           name: client.name || "Client",
           profileImage: client.profileImage || "",
         },
-        orderTitle: service.title || "Order",
+        // orderTitle: service.title || "Order",
+        orderTitle:
+            order?.projectId?.title ||
+            order?.project?.title ||
+            order?.serviceId?.title ||
+            order?.service?.title ||
+            "Order",
       },
     });
   };
@@ -388,6 +396,22 @@ const FreelancerOrderDetails = () => {
         : order.gigId && typeof order.gigId === "object"
           ? order.gigId
           : {};
+
+
+  const project =
+      order.projectId && typeof order.projectId === "object"
+        ? order.projectId
+        : order.project && typeof order.project === "object"
+          ? order.project
+          : {};
+
+    const orderTitle =
+      project.title ||
+      project.projectTitle ||
+      service.title ||
+      service.serviceName ||
+      service.name ||
+      "Order";
 
   const client =
     typeof order.clientId === "object" && order.clientId !== null
@@ -485,13 +509,15 @@ const FreelancerOrderDetails = () => {
               />
             )}
 
-            <h3 className="fod-service-title">
+            {/* <h3 className="fod-service-title">
               {service.title ||
                 service.serviceName ||
                 service.name ||
                 "Service Order"}
-            </h3>
-
+            </h3> */}
+            <h3 className="fod-service-title">
+                {orderTitle}
+              </h3>
             {service.description ? (
               <p className="fod-description">
                 {service.description}
