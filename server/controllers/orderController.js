@@ -1,5 +1,6 @@
 const Order = require("../models/Order");
 const Service = require("../models/Service");
+const Project = require("../models/Project");
 const createError = require("../utils/createError");
 const Payment = require("../models/Payment");
 const crypto = require("crypto");
@@ -791,6 +792,15 @@ exports.completeOrder = async (req, res, next) => {
     order.completedAt = new Date();
 
     await order.save();
+
+    // Also complete the linked client project
+    if (order.projectId) {
+      await Project.findByIdAndUpdate(
+        order.projectId,
+        { $set: { status: "Completed" } },
+        { new: true }
+      );
+    }
     await createNotification({
       recipientType: "FREELANCER",
       recipientId: order.freelancerId,
