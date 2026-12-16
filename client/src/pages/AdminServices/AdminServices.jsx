@@ -329,7 +329,7 @@ const AdminServices = () => {
                             <FiEye />
                           </button>
 
-                          <button
+                          {/* <button
                             type="button"
                             className="service-remove-button"
                             title="Remove service"
@@ -338,7 +338,7 @@ const AdminServices = () => {
                           >
                             <FiTrash2 />
                             {deletingId === service._id ? "Removing..." : "Remove"}
-                          </button>
+                          </button> */}
                         </div>
                       </td>
                     </tr>
@@ -443,14 +443,14 @@ const AdminServices = () => {
                 Close
               </button>
 
-              <button
+              {/* <button
                 type="button"
                 className="service-remove-button"
                 disabled={deletingId === selectedService._id}
                 onClick={() => handleDelete(selectedService)}
               >
                 <FiTrash2 /> Remove Service
-              </button>
+              </button> */}
             </div>
           </section>
         </div>

@@ -15,6 +15,7 @@ import {
   FiFileText,
   FiBriefcase,
   FiAlertCircle,
+   FiEye,
 } from "react-icons/fi";
 
 import request from "../../utils/request.utils";
@@ -553,6 +554,19 @@ const ProjectProposals = () => {
                       {proposal.status || "Pending"}
                     </span>
                   </div>
+
+                  {freelancer._id && (
+                    <div className="proposal-view-profile">
+                      <button
+                        type="button"
+                        className="proposal-view-profile-btn"
+                        onClick={() => navigate(`/freelancer/${freelancer._id}`)}
+                      >
+                        <FiEye />
+                        View Full Profile
+                      </button>
+                    </div>
+                  )}
 
                   <div className="proposal-details-grid">
                     <div className="proposal-detail">

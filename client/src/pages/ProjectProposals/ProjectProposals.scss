@@ -208,6 +208,34 @@
   border-bottom: 1px solid #f0eff5;
 }
 
+
+.proposal-view-profile {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 15px;
+}
+
+.proposal-view-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid #1dbf73;
+  border-radius: 8px;
+  background: #fff;
+  color: #159957;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #1dbf73;
+    color: #fff;
+  }
+}
+
 .proposal-freelancer {
   display: flex;
   align-items: center;
