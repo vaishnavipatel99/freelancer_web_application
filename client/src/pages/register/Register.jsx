@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Register.scss";
 import { toast } from "sonner";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import upload from "../../utils/upload.utils";
 import request from "../../utils/request.utils";
 
@@ -10,6 +11,7 @@ const Register = () => {
 
   const [loading, setLoading] = useState(false);
   const [file, setFile] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const [user, setUser] = useState({
     name: "",
@@ -404,16 +406,29 @@ const Register = () => {
               )}
 
               <label htmlFor="password">Password</label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                placeholder="Create a strong password"
-                value={user.password}
-                onChange={handleChange}
-                autoComplete="new-password"
-                required
-              />
+
+              <div className="password-input-wrapper">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Create a strong password"
+                  value={user.password}
+                  onChange={handleChange}
+                  autoComplete="new-password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <FiEyeOff /> : <FiEye />}
+                </button>
+              </div>
+
               {errors.password && (
                 <span className="validation-error">{errors.password}</span>
               )}

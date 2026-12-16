@@ -158,7 +158,9 @@ const FreelancerOrders = () => {
         service.title ||
         service.serviceName ||
         service.name ||
-        "Service";
+        // "Service";
+        order.projectId?.title ||
+        "Untitled Order";
 
       const client =
         typeof order.clientId === "object"
@@ -219,6 +221,7 @@ const FreelancerOrders = () => {
         orderTitle:
           order.serviceId?.title ||
           order.service?.title ||
+          order.projectId?.title ||
           "Order"
       }
     });
@@ -371,17 +374,35 @@ const FreelancerOrders = () => {
     const service =
       order.serviceId || order.service || order.gigId || {};
 
+    console.log("Order ID:", order._id);
+    console.log("Service data:", service);
+
+    const project = order.projectId || {};
+
     const client =
       typeof order.clientId === "object" && order.clientId
         ? order.clientId
         : order.client || {};
 
+    const serviceTitle =
+      service.title ||
+      service.serviceName ||
+      service.name;
+
+    const projectTitle = project.title;
     return {
-      title:
-        service.title ||
-        service.serviceName ||
-        service.name ||
-        "Service",
+      // title:
+      //   service.title ||
+      //   service.serviceName ||
+      //   service.name ||
+      //   "Service",
+      title: serviceTitle || projectTitle || "Untitled Order",
+
+      label: serviceTitle
+        ? "ORDERED SERVICE"
+        : projectTitle
+          ? "ORDERED PROJECT"
+          : "ORDER DETAILS",
 
       image:
         service.image ||
@@ -646,7 +667,8 @@ const FreelancerOrders = () => {
 
                         <div className="order-service-info">
                           <span className="service-label">
-                            ORDERED SERVICE
+                            {/* ORDERED SERVICE */}
+                            {details.label}
                           </span>
 
                           <h3>{details.title}</h3>
@@ -959,17 +981,17 @@ const FreelancerOrders = () => {
               {deliveryFiles[
                 getId(selectedDeliveryOrder._id)
               ]?.length > 0 && (
-                <div className="selected-files">
-                  {deliveryFiles[
-                    getId(selectedDeliveryOrder._id)
-                  ].map((file, index) => (
-                    <p key={`${file.name}-${index}`}>
-                      <FiCheckCircle />
-                      {file.name}
-                    </p>
-                  ))}
-                </div>
-              )}
+                  <div className="selected-files">
+                    {deliveryFiles[
+                      getId(selectedDeliveryOrder._id)
+                    ].map((file, index) => (
+                      <p key={`${file.name}-${index}`}>
+                        <FiCheckCircle />
+                        {file.name}
+                      </p>
+                    ))}
+                  </div>
+                )}
 
             </div>
 

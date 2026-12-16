@@ -243,6 +243,7 @@ const PostProject = () => {
       toast.success(
         response.data.message || "Project posted successfully!"
       );
+      navigate("/my-projects");
 
       setForm(initialForm);
       setSelectedFiles([]);

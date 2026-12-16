@@ -209,7 +209,8 @@ const NotificationBell = () => {
         if (userRole === "freelancer") {
           navigate(`/freelancer-order-details/${orderId}`);
         } else if (userRole === "client") {
-          navigate("/my-orders");
+          // navigate("/my-orders");
+          navigate(`/client-order-details/${orderId}`);
         } else if (userRole === "admin") {
           navigate("/admin/orders");
         }
