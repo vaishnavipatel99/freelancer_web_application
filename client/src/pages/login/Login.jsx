@@ -240,7 +240,7 @@ const Login = () => {
             <span />
           </div>
 
-          <div className="social-login">
+          {/* <div className="social-login">
             <button
               type="button"
               className="social-button"
@@ -258,7 +258,7 @@ const Login = () => {
               <FaFacebook size={20} color="#1877F2" />
               <span>Facebook</span>
             </button>
-          </div>
+          </div> */}
 
           <p className="login-bottom-text">
             New to Skillora?
