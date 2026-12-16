@@ -106,6 +106,7 @@ const AdminDashboard = () => {
     {
       title: "Freelancer Verification",
       value: "Review Pending Profiles",
+       description: "Review and verify freelancer profiles for authenticity.",
       icon: <FiUserCheck />,
       path: "/admin/freelancer-verification",
       color: "purple",
