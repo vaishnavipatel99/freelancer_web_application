@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiPackage, FiEye, FiRefreshCw, FiMessageCircle, FiStar, FiX } from "react-icons/fi";
 import request from "../../utils/request.utils";
+import { toast } from "sonner";
 import "./MyOrders.scss";
 
 const API_SERVER = "http://localhost:5000";
@@ -49,7 +50,7 @@ const MyOrders = () => {
       order.freelancerId;
 
     if (!clientId || !freelancerId || !order._id) {
-      alert("Unable to open this order's chat. Order information is missing.");
+      toast.error("Unable to open this order's chat. Order information is missing.");
       return;
     }
 
@@ -95,7 +96,7 @@ const MyOrders = () => {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      setError("");
+      // setError("");
 
       const response = await request.get("/orders");
       const fetchedOrders = Array.isArray(response.data?.data)
@@ -153,7 +154,7 @@ const MyOrders = () => {
       setReviewCheckErrors(checkErrors);
 
     } catch (err) {
-      setError(
+      toast.error(
         err.response?.data?.error ||
         err.response?.data?.message ||
         "Unable to load your orders."
@@ -184,7 +185,7 @@ const MyOrders = () => {
     const message = revisionMessages[orderId]?.trim();
 
     if (!message || message.length < 5) {
-      alert("Please enter revision feedback with at least 5 characters.");
+      toast.warning("Please enter revision feedback with at least 5 characters.");
       return;
     }
 
@@ -195,7 +196,7 @@ const MyOrders = () => {
         message,
       });
 
-      alert("Revision requested successfully!");
+      toast.success("Revision requested successfully!");
 
       setRevisionMessages((prev) => ({
         ...prev,
@@ -206,7 +207,7 @@ const MyOrders = () => {
 
       await fetchOrders();
     } catch (err) {
-      alert(
+      toast.error(
         err.response?.data?.message ||
         err.response?.data?.error ||
         "Unable to request revision."
@@ -229,11 +230,11 @@ const MyOrders = () => {
 
       await request.patch(`/orders/${orderId}/complete`);
 
-      alert("Order completed successfully!");
+      toast.success("Order completed successfully!");
 
       await fetchOrders();
     } catch (err) {
-      alert(
+      toast.error(
         err.response?.data?.message ||
         err.response?.data?.error ||
         "Unable to complete the order."
@@ -301,23 +302,23 @@ const MyOrders = () => {
     e.preventDefault();
 
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-      setReviewError("Please select a valid rating.");
+      toast.warning("Please select a valid rating.");
       return;
     }
 
     if (!comment.trim()) {
-      setReviewError("Please enter your review comment.");
+      toast.warning("Please enter your review comment.");
       return;
     }
 
     if (comment.trim().length > 1000) {
-      setReviewError("Review cannot exceed 1000 characters.");
+      toast.warning("Review cannot exceed 1000 characters.");
       return;
     }
 
     try {
       setSubmittingReview(true);
-      setReviewError("");
+      // setReviewError("");
 
       const orderId = reviewOrder._id;
       const isEditing = Boolean(existingReviews[orderId]);
@@ -353,13 +354,13 @@ const MyOrders = () => {
       setRating(5);
       setComment("");
 
-      alert(isEditing
+      toast.success(isEditing
         ? "Review updated successfully!"
         : "Review submitted successfully!"
       );
 
     } catch (err) {
-      setReviewError(
+      toast.error(
         err.response?.data?.message || "Failed to save review. Please try again."
       );
     } finally {
@@ -432,16 +433,16 @@ const MyOrders = () => {
           </button>
         </div>
 
-        {error && (
+        {/* {error && (
           <div className="my-orders-error" role="alert">
             {error}
             <button type="button" onClick={fetchOrders}>
               Try again
             </button>
           </div>
-        )}
+        )} */}
 
-        {!error && orders.length === 0 && (
+        {orders.length === 0 && (
           <div className="my-orders-empty">
             <FiPackage size={42} />
             <h2>No orders yet</h2>
@@ -662,9 +663,9 @@ const MyOrders = () => {
                 <small>{comment.length}/1000 characters</small>
               </div>
 
-              {reviewError && (
+              {/* {reviewError && (
                 <p className="review-error">{reviewError}</p>
-              )}
+              )} */}
 
               <button
                 type="submit"

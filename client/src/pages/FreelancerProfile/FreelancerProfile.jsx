@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import request from "../../utils/request.utils";
 import upload from "../../utils/upload.utils";
 import "./FreelancerProfile.scss";
+import { toast } from "sonner";
+
 
 const initialProfile = {
   name: "",
@@ -49,14 +51,16 @@ const FreelancerProfile = () => {
         }
 
         if (role !== "Freelancer") {
-          setError("Only freelancers can access this page.");
+          toast.error("Only freelancers can access this page.");
+          navigate("/freelancer-dashboard");
           return;
         }
 
         const userId = currentUser._id || currentUser.id;
 
         if (!userId) {
-          setError("Freelancer ID was not found. Please log in again.");
+          toast.error("Freelancer ID was not found. Please log in again.");
+          navigate("/login");
           return;
         }
 
@@ -87,7 +91,7 @@ const FreelancerProfile = () => {
         });
       } catch (err) {
         console.error("Fetch freelancer profile error:", err);
-        setError(
+        toast.error(
           err.response?.data?.error ||
           err.response?.data?.message ||
           "Unable to load your profile. Please try again."
@@ -108,8 +112,8 @@ const FreelancerProfile = () => {
       [name]: value,
     }));
 
-    setError("");
-    setSuccess("");
+    // setError("");
+    // setSuccess("");
   };
 
   const handleImageChange = (e) => {
@@ -124,32 +128,32 @@ const FreelancerProfile = () => {
     ];
 
     if (!allowedTypes.includes(file.type)) {
-      setError("Please select a JPG, PNG, or WEBP image.");
+      toast.warning("Please select a JPG, PNG, or WEBP image.");
       e.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setError("Image size must be 5 MB or less.");
+      toast.warning("Image size must be 5 MB or less.");
       e.target.value = "";
       return;
     }
 
     setSelectedImage(file);
     setImagePreview(URL.createObjectURL(file));
-    setError("");
-    setSuccess("");
+    // setError("");
+    // setSuccess("");
   };
 
   const handleImageUpload = async () => {
     if (!selectedImage) {
-      setError("Please select an image first.");
+      toast.warning("Please select an image first.");
       return;
     }
 
     setUploadingImage(true);
-    setError("");
-    setSuccess("");
+    // setError("");
+    // setSuccess("");
 
     try {
       const imageUrl = await upload(selectedImage);
@@ -161,9 +165,9 @@ const FreelancerProfile = () => {
 
       setSelectedImage(null);
       setImagePreview("");
-      setSuccess("Profile image uploaded successfully.");
+      toast.success("Profile image uploaded successfully.");
     } catch (err) {
-      setError(err.message || "Failed to upload profile image.");
+      toast.error(err.message || "Failed to upload profile image.");
     } finally {
       setUploadingImage(false);
     }
@@ -173,8 +177,8 @@ const FreelancerProfile = () => {
     e.preventDefault();
 
     setSaving(true);
-    setError("");
-    setSuccess("");
+    // setError("");
+    // setSuccess("");
 
     try {
       const token = localStorage.getItem("token");
@@ -185,6 +189,7 @@ const FreelancerProfile = () => {
       const userId = currentUser?._id || currentUser?.id;
 
       if (!token || !userId) {
+        toast.error("Please log in again.");
         navigate("/login");
         return;
       }
@@ -253,10 +258,10 @@ const FreelancerProfile = () => {
         })
       );
 
-      setSuccess("Your profile has been updated successfully.");
+      toast.success("Your profile has been updated successfully.");
     } catch (err) {
       console.error("Update freelancer profile error:", err);
-      setError(
+      toast.error(
         err.response?.data?.error ||
         err.response?.data?.message ||
         "Unable to update your profile. Please try again."
@@ -310,10 +315,10 @@ const FreelancerProfile = () => {
         </div>
       </div>
 
-      {error && <div className="profile-alert error-alert">{error}</div>}
+      {/* {error && <div className="profile-alert error-alert">{error}</div>}
       {success && (
         <div className="profile-alert success-alert">{success}</div>
-      )}
+      )} */}
 
       <form className="profile-form" onSubmit={handleSubmit}>
         <section className="profile-section">

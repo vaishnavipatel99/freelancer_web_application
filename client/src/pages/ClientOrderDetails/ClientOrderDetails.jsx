@@ -117,15 +117,15 @@ const ClientOrderDetails = () => {
     } catch (err) {
       console.error("Error fetching order:", err);
 
-  // Only show an error during the initial page load.
-  // Don't interrupt the page during background updates.
-  if (showLoader) {
-    toast.error(
-      err.response?.data?.message ||
-        err.response?.data?.error ||
-        "Unable to load order details."
-    );
-  }
+      // Only show an error during the initial page load.
+      // Don't interrupt the page during background updates.
+      if (showLoader) {
+        toast.error(
+          err.response?.data?.message ||
+          err.response?.data?.error ||
+          "Unable to load order details."
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -277,55 +277,55 @@ const ClientOrderDetails = () => {
   // };
 
   const handleCompleteOrder = () => {
-  toast("Complete this order?", {
-    description:
-      "Are you sure you want to accept the delivery and mark this order as completed?",
-    duration: Infinity,
+    toast("Complete this order?", {
+      description:
+        "Are you sure you want to accept the delivery and mark this order as completed?",
+      duration: Infinity,
 
-    style: {
-      background: "#F0FDF4",
-      border: "1px solid #86EFAC",
-      color: "#166534",
-      borderRadius: "12px",
-      padding: "16px",
-    },
+      style: {
+        background: "#F0FDF4",
+        border: "1px solid #86EFAC",
+        color: "#166534",
+        borderRadius: "12px",
+        padding: "16px",
+      },
 
-    action: {
-      label: "Confirm",
-      onClick: async () => {
-        try {
-          setActionLoading(true);
+      action: {
+        label: "Confirm",
+        onClick: async () => {
+          try {
+            setActionLoading(true);
 
-          await request.patch(`/orders/${id}/complete`);
+            await request.patch(`/orders/${id}/complete`);
 
-          toast.success("Order completed successfully!", {
-            style: {
-              background: "#DCFCE7",
-              border: "1px solid #86EFAC",
-              color: "#166534",
-            },
-          });
+            toast.success("Order completed successfully!", {
+              style: {
+                background: "#DCFCE7",
+                border: "1px solid #86EFAC",
+                color: "#166534",
+              },
+            });
 
-          await fetchOrder(false);
-          await fetchReview();
-        } catch (err) {
-          toast.error(
-            err.response?.data?.message ||
+            await fetchOrder(false);
+            await fetchReview();
+          } catch (err) {
+            toast.error(
+              err.response?.data?.message ||
               err.response?.data?.error ||
               "Unable to complete the order."
-          );
-        } finally {
-          setActionLoading(false);
-        }
+            );
+          } finally {
+            setActionLoading(false);
+          }
+        },
       },
-    },
 
-    cancel: {
-      label: "Cancel",
-      onClick: () => {},
-    },
-  });
-};
+      cancel: {
+        label: "Cancel",
+        onClick: () => { },
+      },
+    });
+  };
   const openReviewForm = () => {
     setRating(review?.rating || 5);
     setComment(review?.comment || "");

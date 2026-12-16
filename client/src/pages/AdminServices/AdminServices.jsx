@@ -50,9 +50,9 @@ const AdminServices = () => {
 
       toast.error(
         err.response?.data?.message ||
-          err.response?.data?.error ||
-          err.message ||
-          "Unable to load services."
+        err.response?.data?.error ||
+        err.message ||
+        "Unable to load services."
       );
     } finally {
       setLoading(false);
@@ -117,43 +117,104 @@ const AdminServices = () => {
     return matchesSearch && matchesCategory;
   });
 
-  const handleDelete = async (service) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to remove "${service.title}" from the platform?`
-    );
+  // const handleDelete = async (service) => {
+  //   const confirmed = window.confirm(
+  //     `Are you sure you want to remove "${service.title}" from the platform?`
+  //   );
 
-    if (!confirmed) return;
+  //   if (!confirmed) return;
 
-    setDeletingId(service._id);
-    // setError("");
-    // setMessage("");
+  //   setDeletingId(service._id);
+  //   // setError("");
+  //   // setMessage("");
 
-    try {
-      // This must be an admin-only endpoint.
-      await request.delete(`/admins/services/${service._id}`);
+  //   try {
+  //     // This must be an admin-only endpoint.
+  //     await request.delete(`/admins/services/${service._id}`);
 
-      setServices((previous) =>
-        previous.filter((item) => item._id !== service._id)
-      );
+  //     setServices((previous) =>
+  //       previous.filter((item) => item._id !== service._id)
+  //     );
 
-      if (selectedService?._id === service._id) {
-        setSelectedService(null);
-      }
+  //     if (selectedService?._id === service._id) {
+  //       setSelectedService(null);
+  //     }
 
-      toast.success("Service removed successfully.");
-    } catch (err) {
-      console.error("Delete admin service error:", err.response?.data || err);
+  //     toast.success("Service removed successfully.");
+  //   } catch (err) {
+  //     console.error("Delete admin service error:", err.response?.data || err);
 
-      toast.error(
-        err.response?.data?.message ||
-          err.response?.data?.error ||
-          "Unable to remove this service."
-      );
-    } finally {
-      setDeletingId(null);
-    }
+  //     toast.error(
+  //       err.response?.data?.message ||
+  //         err.response?.data?.error ||
+  //         "Unable to remove this service."
+  //     );
+  //   } finally {
+  //     setDeletingId(null);
+  //   }
+  // };
+
+  const handleDelete = (service) => {
+    toast(`Remove "${service.title}"?`, {
+      description:
+        "Are you sure you want to remove this service from the platform? This action cannot be undone.",
+
+      duration: Infinity,
+
+      style: {
+        background: "#FEF2F2",
+        border: "1px solid #FCA5A5",
+        color: "#991B1B",
+        borderRadius: "12px",
+        padding: "16px",
+      },
+
+      action: {
+        label: "Confirm",
+        onClick: async () => {
+          try {
+            setDeletingId(service._id);
+
+            await request.delete(`/admins/services/${service._id}`);
+
+            setServices((previous) =>
+              previous.filter((item) => item._id !== service._id)
+            );
+
+            if (selectedService?._id === service._id) {
+              setSelectedService(null);
+            }
+
+            toast.success("Service removed successfully.", {
+              style: {
+                background: "#DCFCE7",
+                border: "1px solid #86EFAC",
+                color: "#166534",
+              },
+            });
+          } catch (err) {
+            console.error(
+              "Delete admin service error:",
+              err.response?.data || err
+            );
+
+            toast.error(
+              err.response?.data?.message ||
+              err.response?.data?.error ||
+              "Unable to remove this service."
+            );
+          } finally {
+            setDeletingId(null);
+          }
+        },
+      },
+
+      cancel: {
+        label: "Cancel",
+        onClick: () => { },
+      },
+    });
   };
-
   return (
     <div className="admin-services">
       <div className="admin-services-header">

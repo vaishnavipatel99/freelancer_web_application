@@ -149,33 +149,82 @@ const AdminCategories = () => {
     }
   };
 
-  const handleDelete = async (category) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to deactivate "${category.categoryName}"?`
-    );
+  // const handleDelete = async (category) => {
+  //   const confirmed = window.confirm(
+  //     `Are you sure you want to deactivate "${category.categoryName}"?`
+  //   );
 
-    if (!confirmed) return;
+  //   if (!confirmed) return;
 
-    // setError("");
-    // setMessage("");
+  //   // setError("");
+  //   // setMessage("");
 
-    try {
-      await request.delete(`/categories/${category._id}`);
+  //   try {
+  //     await request.delete(`/categories/${category._id}`);
 
-      // setMessage("Category deactivated successfully.");
-      toast.success("Category deactivated successfully.");
+  //     // setMessage("Category deactivated successfully.");
+  //     toast.success("Category deactivated successfully.");
 
-      if (editingId === category._id) {
-        resetForm();
-      }
+  //     if (editingId === category._id) {
+  //       resetForm();
+  //     }
 
-      await fetchCategories();
-    } catch (err) {
-      // setError(getErrorMessage(err));
-      toast.error(getErrorMessage(err));
-    }
-  };
+  //     await fetchCategories();
+  //   } catch (err) {
+  //     // setError(getErrorMessage(err));
+  //     toast.error(getErrorMessage(err));
+  //   }
+  // };
 
+  const handleDelete = (category) => {
+  toast(`Deactivate "${category.categoryName}"?`, {
+    description:
+      "Are you sure you want to deactivate this category? It may no longer be available to users.",
+    duration: Infinity,
+
+    style: {
+      background: "#FEF2F2",
+      border: "1px solid #FCA5A5",
+      color: "#991B1B",
+      borderRadius: "12px",
+      padding: "16px",
+    },
+
+    action: {
+      label: "Confirm",
+      onClick: async () => {
+        try {
+          setSaving(true);
+
+          await request.delete(`/categories/${category._id}`);
+
+          toast.success("Category deactivated successfully.", {
+            style: {
+              background: "#DCFCE7",
+              border: "1px solid #86EFAC",
+              color: "#166534",
+            },
+          });
+
+          if (editingId === category._id) {
+            resetForm();
+          }
+
+          await fetchCategories();
+        } catch (err) {
+          toast.error(getErrorMessage(err));
+        } finally {
+          setSaving(false);
+        }
+      },
+    },
+
+    cancel: {
+      label: "Cancel",
+      onClick: () => {},
+    },
+  });
+};
   return (
     <div className="admin-categories">
       <div className="categories-header">

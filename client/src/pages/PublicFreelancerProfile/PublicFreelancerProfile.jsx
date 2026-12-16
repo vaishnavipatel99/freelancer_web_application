@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import request from "../../utils/request.utils";
+import { toast } from "sonner";
 import "./PublicFreelancerProfile.scss";
 
 const API_SERVER = "http://localhost:5000";
@@ -39,7 +40,7 @@ const PublicFreelancerProfile = () => {
     }
 
     if (currentUser.role !== "Client") {
-      alert("Only Clients can start a conversation with a Freelancer.");
+      toast.warning("Only Clients can start a conversation with a Freelancer.");
       return;
     }
 
@@ -82,7 +83,7 @@ const PublicFreelancerProfile = () => {
         console.error("Error fetching freelancer profile:", err);
 
         if (!cancelled) {
-          setError(
+          toast.error(
             err.response?.data?.message ||
               err.message ||
               "Unable to load this freelancer's profile."
@@ -148,13 +149,13 @@ const PublicFreelancerProfile = () => {
     );
   }
 
-  if (error || !freelancer) {
+  if (!freelancer) {
     return (
       <div className="public-profile-page">
         <div className="pp-state">
           <div className="pp-error-icon">!</div>
           <h2>Profile unavailable</h2>
-          <p>{error || "This freelancer profile could not be found."}</p>
+          <p>This freelancer profile could not be found.</p>
           <button
             type="button"
             className="pp-primary-btn"
@@ -201,80 +202,6 @@ const PublicFreelancerProfile = () => {
         >
           <span aria-hidden="true">←</span> Back to Marketplace
         </button>
-
-        {/* Profile header */}
-        {/* <section className="pp-hero">
-          <div className="pp-hero-main">
-            {freelancer.profileImage ? (
-              <img
-                className="pp-avatar"
-                src={getImageUrl(freelancer.profileImage)}
-                alt={freelancer.name || "Freelancer"}
-              />
-            ) : (
-              <div className="pp-avatar pp-avatar-placeholder">
-                {getInitials(freelancer.name)}
-              </div>
-            )}
-
-            <div className="pp-hero-info">
-              <span className="pp-eyebrow">Skillora FREELANCER</span>
-              <h1>{freelancer.name || "Freelancer"}</h1>
-
-              <div className="pp-meta">
-                {freelancer.location && (
-                  <span>
-                    <span aria-hidden="true">⌖</span> {freelancer.location}
-                  </span>
-                )}
-
-                {freelancer.experience && !Array.isArray(freelancer.experience) && (
-                  <span>
-                    <span aria-hidden="true">◷</span>{" "}
-                    {freelancer.experience} experience
-                  </span>
-                )}
-              </div>
-
-              <p className="pp-hero-bio">
-                {freelancer.bio ||
-                  "This freelancer has not added a professional introduction yet."}
-              </p>
-            </div>
-          </div>
-
-
-          <div className="pp-hero-actions">
-            <button
-              type="button"
-              className="pp-primary-btn"
-              onClick={handleStartChat}
-            >
-              Message Freelancer
-            </button>
-
-            <button
-              type="button"
-              className="pp-outline-btn"
-              onClick={() =>
-                document
-                  .getElementById("pp-services")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
-            >
-              View Services
-            </button>
-
-            <button
-              type="button"
-              className="pp-outline-btn"
-              onClick={() => navigate("/marketplace")}
-            >
-              Explore Marketplace
-            </button>
-          </div>
-
-        </section> */}
 
         {/* Profile Header */}
         <section className="pp-hero">

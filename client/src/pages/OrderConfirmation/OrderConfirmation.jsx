@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import request from "../../utils/request.utils";
 import "./OrderConfirmation.scss";
+import { toast } from "sonner";
 
 const API_SERVER = "http://localhost:5000";
 
@@ -47,20 +48,20 @@ const [paymentMessage, setPaymentMessage] = useState("");
     const fetchOrder = async () => {
       try {
         setLoading(true);
-        setError("");
+        // setError("");
 
         const response = await request.get("/orders");
         const orders = response.data?.data || [];
         const foundOrder = orders.find((item) => item._id === id);
 
         if (!foundOrder) {
-          setError("We couldn't find this order in your account.");
+          toast.error("We couldn't find this order in your account.");
           return;
         }
 
         setOrder(foundOrder);
       } catch (err) {
-        setError(
+        toast.error(
           err.response?.data?.error ||
           err.response?.data?.message ||
           "Unable to load your order."
@@ -78,8 +79,8 @@ const handlePayment = async () => {
   if (paymentLoading) return;
 
   setPaymentLoading(true);
-  setError("");
-  setPaymentMessage("");
+  // setError("");
+  // setPaymentMessage("");
 
   try {
     // Load Razorpay Checkout.
@@ -136,14 +137,14 @@ const handlePayment = async () => {
 
           if (updatedOrder) {
             setOrder(updatedOrder);
-            setPaymentMessage("Payment successful! Your order is paid.");
+            toast.success("Payment successful! Your order is paid.");
           } else {
-            setPaymentMessage(
+            toast.success(
               "Payment submitted. Refresh your order to confirm its status."
             );
           }
         } catch (err) {
-          setError(
+          toast.error(
             err.response?.data?.message ||
               err.response?.data?.error ||
               "Payment verification could not be completed. Please check your order status before trying to pay again."
@@ -159,7 +160,7 @@ const handlePayment = async () => {
     });
 
     checkout.on("payment.failed", (event) => {
-      setError(
+      toast.error(
         event.error?.description || "Payment failed. Please try again."
       );
       setPaymentLoading(false);
@@ -167,7 +168,7 @@ const handlePayment = async () => {
 
     checkout.open();
   } catch (err) {
-    setError(
+    toast.error(
       err.response?.data?.message ||
         err.response?.data?.error ||
         err.message ||
@@ -184,7 +185,7 @@ const handlePayment = async () => {
     );
   }
 
-if (!order && error) {
+if (!order) {
     return (
       <div className="order-confirmation-page">
         <div className="oc-state">
@@ -356,11 +357,11 @@ if (!order && error) {
   </p>
 )}
 
-{paymentMessage && (
+{/* {paymentMessage && (
   <p className="oc-payment-note" role="status">
     {paymentMessage}
   </p>
-)}
+)} */}
 
 <button
   type="button"
