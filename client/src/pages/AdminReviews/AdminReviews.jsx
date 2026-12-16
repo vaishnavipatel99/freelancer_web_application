@@ -65,50 +65,131 @@ const AdminReviews = () => {
   // UPDATE REVIEW STATUS
   // ==========================================
 
-  const updateStatus = async (reviewId, status) => {
-    const action =
-      status === "Hidden" ? "hide" : "activate";
+  // const updateStatus = async (reviewId, status) => {
+  //   const action =
+  //     status === "Hidden" ? "hide" : "activate";
 
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} this review?`
-    );
+  //   const confirmed = window.confirm(
+  //     `Are you sure you want to ${action} this review?`
+  //   );
 
-    if (!confirmed) return;
+  //   if (!confirmed) return;
 
-    try {
-      setUpdatingId(reviewId);
+  //   try {
+  //     setUpdatingId(reviewId);
 
-      const response = await request.patch(
-        `/reviews/admin/${reviewId}/status`,
-        { status }
-      );
+  //     const response = await request.patch(
+  //       `/reviews/admin/${reviewId}/status`,
+  //       { status }
+  //     );
 
-      const updatedReview = response.data?.data;
+  //     const updatedReview = response.data?.data;
 
-      if (updatedReview) {
-        setReviews((previousReviews) =>
-          previousReviews.map((review) =>
-            review._id === reviewId
-              ? updatedReview
-              : review
-          )
-        );
-      } else {
-        await fetchReviews();
+  //     if (updatedReview) {
+  //       setReviews((previousReviews) =>
+  //         previousReviews.map((review) =>
+  //           review._id === reviewId
+  //             ? updatedReview
+  //             : review
+  //         )
+  //       );
+  //     } else {
+  //       await fetchReviews();
+  //     }
+  //   } catch (err) {
+  //     console.error("Unable to update review:", err);
+
+  //     toast.error(
+  //       err.response?.data?.message ||
+  //       err.response?.data?.error ||
+  //       "Unable to update review status."
+  //     );
+  //   } finally {
+  //     setUpdatingId(null);
+  //   }
+  // };
+
+  const updateStatus = (reviewId, status) => {
+    const action = status === "Hidden" ? "hide" : "activate";
+
+    toast(
+      `${status === "Hidden" ? "Hide" : "Activate"} this review?`,
+      {
+        description:
+          status === "Hidden"
+            ? "Are you sure you want to hide this review? It will no longer be visible to users."
+            : "Are you sure you want to make this review active? It will become visible to users again.",
+
+        duration: Infinity,
+
+        style: {
+          background: status === "Hidden" ? "#FEF2F2" : "#F0FDF4",
+          border: status === "Hidden"
+            ? "1px solid #FCA5A5"
+            : "1px solid #86EFAC",
+          color: status === "Hidden" ? "#991B1B" : "#166534",
+          borderRadius: "12px",
+          padding: "16px",
+        },
+
+        action: {
+          label: "Confirm",
+          onClick: async () => {
+            try {
+              setUpdatingId(reviewId);
+
+              const response = await request.patch(
+                `/reviews/admin/${reviewId}/status`,
+                { status }
+              );
+
+              const updatedReview = response.data?.data;
+
+              if (updatedReview) {
+                setReviews((previousReviews) =>
+                  previousReviews.map((review) =>
+                    review._id === reviewId
+                      ? updatedReview
+                      : review
+                  )
+                );
+              } else {
+                await fetchReviews();
+              }
+
+              toast.success(
+                status === "Hidden"
+                  ? "Review hidden successfully."
+                  : "Review activated successfully.",
+                {
+                  style: {
+                    background: "#DCFCE7",
+                    border: "1px solid #86EFAC",
+                    color: "#166534",
+                  },
+                }
+              );
+            } catch (err) {
+              console.error("Unable to update review:", err);
+
+              toast.error(
+                err.response?.data?.message ||
+                err.response?.data?.error ||
+                "Unable to update review status."
+              );
+            } finally {
+              setUpdatingId(null);
+            }
+          },
+        },
+
+        cancel: {
+          label: "Cancel",
+          onClick: () => { },
+        },
       }
-    } catch (err) {
-      console.error("Unable to update review:", err);
-
-      toast.error(
-        err.response?.data?.message ||
-        err.response?.data?.error ||
-        "Unable to update review status."
-      );
-    } finally {
-      setUpdatingId(null);
-    }
+    );
   };
-
   // ==========================================
   // REVIEW STATISTICS
   // ==========================================

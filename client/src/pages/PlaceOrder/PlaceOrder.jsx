@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import request from "../../utils/request.utils";
 import "./PlaceOrder.scss";
+import { toast } from "sonner";
 
 const API_SERVER = "http://localhost:5000";
 
@@ -35,6 +36,7 @@ const PlaceOrder = () => {
     }
 
     if (role !== "Client") {
+      toast.error("Only clients can place orders.");
       navigate("/marketplace", { replace: true });
       return;
     }
@@ -42,19 +44,19 @@ const PlaceOrder = () => {
     const fetchService = async () => {
       try {
         setLoading(true);
-        setError("");
+        // setError("");
 
         const response = await request.get(`/services/${id}`);
         const data = response.data?.data;
 
         if (!data) {
-          setError("The selected service could not be found.");
+          toast.error("The selected service could not be found.");
           return;
         }
 
         setService(data);
       } catch (err) {
-        setError(
+        toast.error(
           err.response?.data?.error ||
           err.response?.data?.message ||
           "Unable to load this service."
@@ -70,7 +72,7 @@ const PlaceOrder = () => {
   
 const handleSubmit = async (event) => {
   event.preventDefault();
-  setError("");
+  // setError("");
 
   const requirementList = requirements
     .split("\n")
@@ -78,22 +80,22 @@ const handleSubmit = async (event) => {
     .filter(Boolean);
 
   if (requirementList.length === 0) {
-    setError("Please describe your project requirements before continuing.");
+    toast.warning("Please describe your project requirements before continuing.");
     return;
   }
 
   if (requirementList.some((item) => item.length < 3)) {
-    setError("Each requirement must contain at least 3 characters.");
+    toast.warning("Each requirement must contain at least 3 characters.");
     return;
   }
 
   if (requirementList.length > 20) {
-    setError("Please enter no more than 20 requirements.");
+    toast.warning("Please enter no more than 20 requirements.");
     return;
   }
 
   if (requirementList.some((item) => item.length > 500)) {
-    setError("Each requirement must be 500 characters or fewer.");
+    toast.warning("Each requirement must be 500 characters or fewer.");
     return;
   }
 
@@ -111,12 +113,13 @@ const handleSubmit = async (event) => {
       throw new Error("The server did not return the created order.");
     }
 
+    toast.success("Your order has been created successfully!");
     navigate(`/order-confirmation/${order._id}`, {
       replace: true,
       state: { order },
     });
   } catch (err) {
-    setError(
+    toast.error(
       err.response?.data?.error ||
         err.response?.data?.message ||
         err.message ||
@@ -141,7 +144,8 @@ const handleSubmit = async (event) => {
       <div className="place-order-page">
         <div className="po-state">
           <h2>Service unavailable</h2>
-          <p>{error || "This service could not be found."}</p>
+          {/* <p>{error || "This service could not be found."}</p> */}
+          <p>This service could not be found or loaded. Please try again.</p>
           <button
             type="button"
             className="po-primary-btn"
@@ -202,11 +206,11 @@ const handleSubmit = async (event) => {
                 {requirements.length}/5000 characters
               </div>
 
-              {error && (
+              {/* {error && (
                 <div className="po-error" role="alert">
                   {error}
                 </div>
-              )}
+              )} */}
 
               <div className="po-notice">
                 Your order will be created with the status

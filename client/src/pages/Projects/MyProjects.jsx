@@ -1,6 +1,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import {
   FiArrowLeft,
   FiFolder,
@@ -60,14 +61,14 @@ const MyProjects = () => {
     }
 
     if (role !== "Client") {
-      setError("Only clients can access My Projects.");
+      toast.error("Only clients can access My Projects.");
       setLoading(false);
       return;
     }
 
     try {
       setLoading(true);
-      setError("");
+      // setError("");
 
       const [projectResponse, categoryResponse] = await Promise.all([
         request.get("/projects/my-projects", authConfig),
@@ -78,7 +79,7 @@ const MyProjects = () => {
       setCategories(categoryResponse.data.data || []);
     } catch (err) {
       console.error("Load projects error:", err.response?.data || err);
-      setError(
+      toast.error(
         getErrorMessage(err, "Unable to load your projects.")
       );
     } finally {
@@ -112,15 +113,15 @@ const MyProjects = () => {
       deadline:
         deadline && !Number.isNaN(deadline.getTime())
           ? `${deadline.getFullYear()}-${String(
-              deadline.getMonth() + 1
-            ).padStart(2, "0")}-${String(
-              deadline.getDate()
-            ).padStart(2, "0")}`
+            deadline.getMonth() + 1
+          ).padStart(2, "0")}-${String(
+            deadline.getDate()
+          ).padStart(2, "0")}`
           : "",
     });
 
-    setError("");
-    setNotice("");
+    // setError("");
+    // setNotice("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -136,7 +137,7 @@ const MyProjects = () => {
   const cancelEditing = () => {
     setEditingProject(null);
     setForm(emptyForm);
-    setError("");
+    // setError("");
   };
 
   const handleUpdate = async (event) => {
@@ -157,12 +158,12 @@ const MyProjects = () => {
       form.budget === "" ||
       !form.deadline
     ) {
-      setError("Please complete all required fields.");
+      toast.error("Please complete all required fields.");
       return;
     }
 
     if (!Number.isFinite(Number(form.budget)) || Number(form.budget) <= 0) {
-      setError("Budget must be greater than zero.");
+      toast.warning("Budget must be greater than zero.");
       return;
     }
 
@@ -173,14 +174,14 @@ const MyProjects = () => {
       Number.isNaN(deadlineDate.getTime()) ||
       deadlineDate <= new Date()
     ) {
-      setError("Please select a future deadline.");
+      toast.warning("Please select a future deadline.");
       return;
     }
 
     try {
       setSaving(true);
-      setError("");
-      setNotice("");
+      // setError("");
+      // setNotice("");
 
       const payload = {
         title: form.title.trim(),
@@ -199,52 +200,110 @@ const MyProjects = () => {
         authConfig
       );
 
-      setNotice(response.data.message || "Project updated successfully.");
+      toast.success(response.data.message || "Project updated successfully.");
       setEditingProject(null);
       setForm(emptyForm);
       await loadProjects();
     } catch (err) {
       console.error("Update project error:", err.response?.data || err);
-      setError(getErrorMessage(err, "Unable to update the project."));
+      toast.error(getErrorMessage(err, "Unable to update the project."));
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (project) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${project.title}"?`
-    );
+  // const handleDelete = async (project) => {
+  //   const confirmed = window.confirm(
+  //     `Are you sure you want to delete "${project.title}"?`
+  //   );
 
-    if (!confirmed) return;
+  //   if (!confirmed) return;
 
-    try {
-      setDeletingId(project._id);
-      setError("");
-      setNotice("");
+  //   try {
+  //     setDeletingId(project._id);
+  //     // setError("");
+  //     // setNotice("");
 
-      const response = await request.delete(
-        `/projects/${project._id}`,
-        authConfig
-      );
+  //     const response = await request.delete(
+  //       `/projects/${project._id}`,
+  //       authConfig
+  //     );
 
-      setProjects((previous) =>
-        previous.filter((item) => item._id !== project._id)
-      );
+  //     setProjects((previous) =>
+  //       previous.filter((item) => item._id !== project._id)
+  //     );
 
-      if (editingProject?._id === project._id) {
-        cancelEditing();
-      }
+  //     if (editingProject?._id === project._id) {
+  //       cancelEditing();
+  //     }
 
-      setNotice(response.data.message || "Project deleted successfully.");
-    } catch (err) {
-      console.error("Delete project error:", err.response?.data || err);
-      setError(getErrorMessage(err, "Unable to delete the project."));
-    } finally {
-      setDeletingId("");
-    }
+  //     toast.success(response.data.message || "Project deleted successfully.");
+  //   } catch (err) {
+  //     console.error("Delete project error:", err.response?.data || err);
+  //     toast.error(getErrorMessage(err, "Unable to delete the project."));
+  //   } finally {
+  //     setDeletingId("");
+  //   }
+  // };
+
+  const handleDelete = (project) => {
+    toast(`Delete "${project.title}"?`, {
+      description:
+        "Are you sure you want to delete this project? This action cannot be undone.",
+      duration: Infinity,
+      style: {
+        background: "#FEF2F2",
+        border: "1px solid #FCA5A5",
+        color: "#991B1B",
+        borderRadius: "12px",
+        padding: "16px",
+      },
+      action: {
+        label: "Confirm",
+        onClick: async () => {
+          try {
+            setDeletingId(project._id);
+
+            const response = await request.delete(
+              `/projects/${project._id}`,
+              authConfig
+            );
+
+            setProjects((previous) =>
+              previous.filter((item) => item._id !== project._id)
+            );
+
+            if (editingProject?._id === project._id) {
+              cancelEditing();
+            }
+
+            toast.success(
+              response.data.message || "Project deleted successfully.",
+              {
+                style: {
+                  background: "#DCFCE7",
+                  border: "1px solid #86EFAC",
+                  color: "#166534",
+                },
+              }
+            );
+          } catch (err) {
+            console.error("Delete project error:", err.response?.data || err);
+
+            toast.error(
+              getErrorMessage(err, "Unable to delete the project.")
+            );
+          } finally {
+            setDeletingId("");
+          }
+        },
+      },
+      cancel: {
+        label: "Cancel",
+        onClick: () => { },
+      },
+    });
   };
-
   const formatDate = (value) => {
     if (!value) return "Not set";
 
@@ -253,10 +312,10 @@ const MyProjects = () => {
     return Number.isNaN(date.getTime())
       ? "Not set"
       : date.toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        });
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
   };
 
   const getStatusClass = (status) =>
@@ -310,7 +369,7 @@ const MyProjects = () => {
         </div>
       </header>
 
-      {error && (
+      {/* {error && (
         <div className="my-projects-alert my-projects-error">
           {error}
         </div>
@@ -320,7 +379,7 @@ const MyProjects = () => {
         <div className="my-projects-alert my-projects-success">
           {notice}
         </div>
-      )}
+      )} */}
 
       {editingProject && (
         <section className="my-projects-edit-panel">
@@ -548,7 +607,7 @@ const MyProjects = () => {
                   )}
 
                 <div className="my-project-actions">
-                   <button
+                  <button
                     type="button"
                     className="my-project-proposals-btn"
                     onClick={() =>
@@ -558,7 +617,7 @@ const MyProjects = () => {
                     <FiFolder />
                     View Proposals
                   </button>
-                  
+
                   <button
                     type="button"
                     className="my-project-edit-btn"

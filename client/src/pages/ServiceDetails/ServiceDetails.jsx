@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 // import { request } from "../../utils/request.utils";
+import { toast } from "sonner";
 import request from "../../utils/request.utils";
 
 import "./ServiceDetails.scss";
@@ -31,7 +32,7 @@ const ServiceDetails = () => {
     const fetchService = async () => {
       try {
         setLoading(true);
-        setError("");
+        // setError("");
 
         const response = await request.get(`/services/${id}`);
 
@@ -47,9 +48,9 @@ const ServiceDetails = () => {
       } catch (err) {
         console.error("Error fetching service details:", err);
 
-        setError(
+        toast.error(
           err.response?.data?.message ||
-            "Unable to load service details. Please try again."
+          "Unable to load service details. Please try again."
         );
       } finally {
         setLoading(false);
@@ -72,12 +73,15 @@ const ServiceDetails = () => {
     );
   }
 
-  if (error || !service) {
+  if (!service) {
     return (
       <div className="service-details-page">
         <div className="service-details-status service-details-error">
           <h2>Service unavailable</h2>
-          <p>{error || "This service could not be found."}</p>
+          {/* <p>{error || "This service could not be found."}</p> */}
+          <p>
+            This service could not be found or loaded. Please try again.
+          </p>
 
           <button
             type="button"
@@ -123,52 +127,52 @@ const ServiceDetails = () => {
           <span aria-hidden="true">←</span> Back to Marketplace
         </button>
 
-<div className="sd-heading">
-              <div className="sd-breadcrumb">
-                Marketplace
-                <span>/</span>
-                {category.categoryName || "Service"}
+        <div className="sd-heading">
+          <div className="sd-breadcrumb">
+            Marketplace
+            <span>/</span>
+            {category.categoryName || "Service"}
+          </div>
+
+          <h1>{service.title}</h1>
+
+          <div className="sd-seller-summary">
+            {freelancer.profileImage ? (
+              <img
+                src={getImageUrl(freelancer.profileImage)}
+                alt={freelancer.name || "Freelancer"}
+                className="sd-avatar"
+              />
+            ) : (
+              <div className="sd-avatar sd-avatar-placeholder">
+                {(freelancer.name || "F").charAt(0).toUpperCase()}
               </div>
+            )}
 
-              <h1>{service.title}</h1>
-
-              <div className="sd-seller-summary">
-                {freelancer.profileImage ? (
-                  <img
-                    src={getImageUrl(freelancer.profileImage)}
-                    alt={freelancer.name || "Freelancer"}
-                    className="sd-avatar"
-                  />
-                ) : (
-                  <div className="sd-avatar sd-avatar-placeholder">
-                    {(freelancer.name || "F").charAt(0).toUpperCase()}
-                  </div>
-                )}
-
-                <div className="sd-seller-name">
-                  <strong>{freelancer.name || "Freelancer"}</strong>
-                  <span>
-                    {freelancer.location || "Location not specified"}
-                  </span>
-                </div>
-
-                {freelancer._id && (
-                  <button
-                    type="button"
-                    className="sd-text-btn"
-                    onClick={() =>
-                      navigate(`/freelancer/${freelancer._id}`)
-                    }
-                  >
-                    View Profile
-                  </button>
-                )}
-              </div>
+            <div className="sd-seller-name">
+              <strong>{freelancer.name || "Freelancer"}</strong>
+              <span>
+                {freelancer.location || "Location not specified"}
+              </span>
             </div>
+
+            {freelancer._id && (
+              <button
+                type="button"
+                className="sd-text-btn"
+                onClick={() =>
+                  navigate(`/freelancer/${freelancer._id}`)
+                }
+              >
+                View Profile
+              </button>
+            )}
+          </div>
+        </div>
         <div className="sd-layout">
           {/* Main service information */}
           <main className="sd-main">
-            
+
 
             {/* Service images */}
             <section className="sd-gallery">
@@ -191,9 +195,8 @@ const ServiceDetails = () => {
                     <button
                       type="button"
                       key={`${image}-${index}`}
-                      className={`sd-thumbnail ${
-                        selectedImage === image ? "active" : ""
-                      }`}
+                      className={`sd-thumbnail ${selectedImage === image ? "active" : ""
+                        }`}
                       onClick={() => setSelectedImage(image)}
                       aria-label={`View service image ${index + 1}`}
                     >

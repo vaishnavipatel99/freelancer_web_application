@@ -58,11 +58,11 @@ const AdminFreelancerVerification = () => {
       //   "Unable to load pending freelancers."
       // );
       toast.error(
-      err.response?.data?.message ||
-      err.response?.data?.error ||
-      err.message ||
-      "Unable to load pending freelancers."
-    );
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        err.message ||
+        "Unable to load pending freelancers."
+      );
     } finally {
       setLoading(false);
     }
@@ -73,52 +73,113 @@ const AdminFreelancerVerification = () => {
   }, [fetchPendingFreelancers]);
 
   // Approve freelancer
-  const handleApprove = async (freelancer) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to approve ${freelancer.name}?`
-    );
+  // const handleApprove = async (freelancer) => {
+  //   const confirmed = window.confirm(
+  //     `Are you sure you want to approve ${freelancer.name}?`
+  //   );
 
-    if (!confirmed) return;
+  //   if (!confirmed) return;
 
-    setProcessingId(freelancer._id);
-    // setError("");
-    // setMessage("");
+  //   setProcessingId(freelancer._id);
+  //   // setError("");
+  //   // setMessage("");
 
-    try {
-      await request.put(
-        `/admins/freelancers/${freelancer._id}/verification`,
-        {
-          verificationStatus: "Approved",
-        }
-      );
+  //   try {
+  //     await request.put(
+  //       `/admins/freelancers/${freelancer._id}/verification`,
+  //       {
+  //         verificationStatus: "Approved",
+  //       }
+  //     );
 
-      setFreelancers((previous) =>
-        previous.filter((item) => item._id !== freelancer._id)
-      );
+  //     setFreelancers((previous) =>
+  //       previous.filter((item) => item._id !== freelancer._id)
+  //     );
 
-      setSelectedFreelancer(null);
-      // setMessage(
-      //   `${freelancer.name} has been approved successfully.`
-      // );
-      toast.success(
-      `${freelancer.name} has been approved successfully.`
-    );
-    } catch (err) {
-      // setError(
-      //   err.response?.data?.message ||
-      //   err.response?.data?.error ||
-      //   "Unable to approve this freelancer."
-      // );
-      toast.error(
-      err.response?.data?.message ||
-      err.response?.data?.error ||
-      "Unable to approve this freelancer."
-    );
-    } finally {
-      setProcessingId(null);
-    }
+  //     setSelectedFreelancer(null);
+  //     // setMessage(
+  //     //   `${freelancer.name} has been approved successfully.`
+  //     // );
+  //     toast.success(
+  //     `${freelancer.name} has been approved successfully.`
+  //   );
+  //   } catch (err) {
+  //     // setError(
+  //     //   err.response?.data?.message ||
+  //     //   err.response?.data?.error ||
+  //     //   "Unable to approve this freelancer."
+  //     // );
+  //     toast.error(
+  //     err.response?.data?.message ||
+  //     err.response?.data?.error ||
+  //     "Unable to approve this freelancer."
+  //   );
+  //   } finally {
+  //     setProcessingId(null);
+  //   }
+  // };
+
+  const handleApprove = (freelancer) => {
+    toast(`Approve ${freelancer.name}?`, {
+      description:
+        "Are you sure you want to approve this freelancer? They will be able to access freelancer features on the platform.",
+      duration: Infinity,
+
+      style: {
+        background: "#F0FDF4",
+        border: "1px solid #86EFAC",
+        color: "#166534",
+        borderRadius: "12px",
+        padding: "16px",
+      },
+
+      action: {
+        label: "Confirm",
+        onClick: async () => {
+          try {
+            setProcessingId(freelancer._id);
+
+            await request.put(
+              `/admins/freelancers/${freelancer._id}/verification`,
+              {
+                verificationStatus: "Approved",
+              }
+            );
+
+            setFreelancers((previous) =>
+              previous.filter((item) => item._id !== freelancer._id)
+            );
+
+            setSelectedFreelancer(null);
+
+            toast.success(
+              `${freelancer.name} has been approved successfully.`,
+              {
+                style: {
+                  background: "#DCFCE7",
+                  border: "1px solid #86EFAC",
+                  color: "#166534",
+                },
+              }
+            );
+          } catch (err) {
+            toast.error(
+              err.response?.data?.message ||
+              err.response?.data?.error ||
+              "Unable to approve this freelancer."
+            );
+          } finally {
+            setProcessingId(null);
+          }
+        },
+      },
+
+      cancel: {
+        label: "Cancel",
+        onClick: () => { },
+      },
+    });
   };
-
   // Open rejection modal
   const openRejectModal = (freelancer) => {
     setRejectingFreelancer(freelancer);
@@ -171,10 +232,10 @@ const AdminFreelancerVerification = () => {
       //   "Unable to reject this freelancer."
       // );
       toast.error(
-      err.response?.data?.message ||
-      err.response?.data?.error ||
-      "Unable to reject this freelancer."
-    );
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        "Unable to reject this freelancer."
+      );
     } finally {
       setProcessingId(null);
     }
@@ -339,7 +400,7 @@ const AdminFreelancerVerification = () => {
                     <td>
                       <div className="verification-skills">
                         {Array.isArray(freelancer.skills) &&
-                        freelancer.skills.length ? (
+                          freelancer.skills.length ? (
                           <>
                             {freelancer.skills
                               .slice(0, 3)
