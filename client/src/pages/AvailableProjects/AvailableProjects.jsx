@@ -229,11 +229,21 @@ const AvailableProjects = () => {
       return;
     }
 
+    // if (
+    //   !Number.isFinite(Number(proposalData.proposedBudget)) ||
+    //   Number(proposalData.proposedBudget) <= 0
+    // ) {
+    //   toast.warning("Please enter a valid proposed budget.");
+    //   return;
+    // }
+    const budget = Number(proposalData.proposedBudget);
+
     if (
-      !Number.isFinite(Number(proposalData.proposedBudget)) ||
-      Number(proposalData.proposedBudget) <= 0
+      proposalData.proposedBudget.trim() === "" ||
+      !Number.isFinite(budget) ||
+      budget <= 0
     ) {
-      toast.warning("Please enter a valid proposed budget.");
+      toast.warning("Proposed budget must be greater than ₹0.");
       return;
     }
 
@@ -724,6 +734,7 @@ const AvailableProjects = () => {
                   placeholder="Enter your proposed amount"
                   required
                 />
+                <small>Budget must be greater than ₹0.</small>
               </div>
 
               <div className="proposal-form-group">
