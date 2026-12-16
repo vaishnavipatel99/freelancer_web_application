@@ -214,13 +214,6 @@ const AdminOrders = () => {
 
         {loading ? (
           <div className="admin-orders-message">Loading all orders...</div>
-        ) : error ? (
-          <div className="admin-orders-message admin-orders-error">
-            <p>{error}</p>
-            <button type="button" onClick={fetchOrders}>
-              Try Again
-            </button>
-          </div>
         ) : filteredOrders.length === 0 ? (
           <div className="admin-orders-message">
             <FiPackage size={38} />
