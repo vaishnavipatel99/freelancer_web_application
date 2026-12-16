@@ -27,6 +27,7 @@ const AdminOrders = () => {
       // Uses the existing GET /api/orders endpoint.
       const response = await request.get("/orders");
       const data = response.data;
+      console.log("Admin Orders API Response:", data);
 
       const allOrders = Array.isArray(data)
         ? data
@@ -86,9 +87,18 @@ const AdminOrders = () => {
       order.freelancerId || order.freelancer,
       ""
     );
+    // const service = order.serviceId || order.service || {};
+    // const serviceName =
+    //   service.title || service.serviceName || service.name || "";
     const service = order.serviceId || order.service || {};
+    const project = order.projectId || {};
+
     const serviceName =
-      service.title || service.serviceName || service.name || "";
+      service.title ||
+      service.serviceName ||
+      service.name ||
+      project.title ||
+      "";
 
     const searchText = [
       getId(order._id || order.id),
@@ -243,6 +253,7 @@ const AdminOrders = () => {
               <tbody>
                 {filteredOrders.map((order) => {
                   const service = order.serviceId || order.service || {};
+                  const project = order.projectId || {};
                   const orderId = getId(order._id || order.id);
                   const status = order.status || "Unknown";
 
@@ -259,6 +270,7 @@ const AdminOrders = () => {
                           {service.title ||
                             service.serviceName ||
                             service.name ||
+                            project.title ||
                             "Service"}
                         </strong>
                       </td>
