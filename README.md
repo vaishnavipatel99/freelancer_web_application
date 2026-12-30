@@ -37,8 +37,3 @@ This project is a Full Stack MERN (MongoDB, Express, React, Node.js) application
 - Browse through available services, apply filters, and view details.
 - Purchase services using the integrated Stripe payment system.
 - Utilize the messaging system to communicate with sellers or users.
-
-## Demo
-
-[<img src="./client//public//img/demo.png" width="800"/>](https://youtu.be/gBrrWajSABY)
-click to watch demo on youtube
